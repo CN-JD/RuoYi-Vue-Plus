@@ -7,7 +7,7 @@
 在 [modules.json](../../script/baseline/modules.json) 追加一条记录。用已有用户组示例说明字段。
 
 ```json
-{"key":"userGroup", "model":"UserGroup", "table":"sys_user_group", "template":"crud", "route":"/system/userGroup", "shared":false}
+{"key":"userGroup", "model":"UserGroup", "table":"sys_user_group", "template":"crud", "route":"/system/userGroup", "shared":false, "dependsOn":["dataChange"], "paged":false, "readOnly":false, "removable":true}
 ```
 
 | 字段 | 用途 |
@@ -17,6 +17,10 @@
 | table | 迁移建表名，供实体检查和生成器读取 |
 | template | crud 或 tree，选择生成器模板 |
 | route | 浏览器访问路径，可包含上级菜单，如 /system/log/dataChange |
+| dependsOn | 直接依赖的登记模块，跨模块只调用其服务接口 |
+| paged | 列表请求是否携带分页查询参数 |
+| readOnly | 只读模块仅提供查询，拒绝写操作及对应权限 |
+| removable | 是否提供删除操作及按钮 |
 | shared | 为 true 时验证该模块联动全部已登记业务测试 |
 
 version 与前端 .ai-baseline-version 同步升级。migrations 按版本递增，放入 script/sql/update 下的完整文件名。每份迁移仅登记一次。数据库夹具、模板编译、结构检查和浏览器建库共用顺序。

@@ -1,9 +1,11 @@
 # PowerShell 7. Run from any directory. Scope "all" covers registered modules.
 [CmdletBinding()]
 param(
-    [Parameter(Position=0)][ValidateSet('verify','generate','diff','team')][string]$Action = 'verify',
+    [Parameter(Position=0)][ValidateSet('verify','generate','diff','team','context','doctor','impact','review')][string]$Action = 'verify',
     [Parameter(Position=1)][string]$Scope = 'all',
     [string]$UiRoot = (Join-Path $PSScriptRoot '../plus-ui'),
+    [string]$BaseRef = 'HEAD',
+    [string]$UiBaseRef = $BaseRef,
     [string]$Task,
     [string[]]$Paths,
     [string]$MySqlHome,
@@ -17,11 +19,10 @@ $registry = Get-Content -Raw "$PSScriptRoot/script/baseline/modules.json" | Conv
 $features = @($registry.modules.key)
 $tests = @{}
 foreach ($item in $registry.modules) { $tests[$item.key] = $item.model + 'Test' }
-$featurePattern = $features -join '|'
 $shared = @($registry.modules | Where-Object shared | ForEach-Object key)
 $commands = @('all','api','e2e','permissions','browsers','cluster','changed','system','gen','baseline')
 if ($Action -eq 'team') {
-    if ($Scope -notin @('status','start','check','review','staged','finish')) { throw 'Unknown team action' }
+    if ($Scope -notin @('status','list','conflicts','handoff','start','check','review','staged','finish')) { throw 'Unknown team action' }
     Push-Location $PSScriptRoot
     try {
         & node script/baseline/team.mjs $Scope.ToLowerInvariant() $UiRoot $Task @Paths
@@ -30,14 +31,6 @@ if ($Action -eq 'team') {
     return
 }
 if ($Scope -notin ($commands + $features)) { throw "Unknown scope: $Scope" }
-
-function Get-PilotChanges([string]$Root) {
-    $changes = git -C $Root diff --name-only HEAD
-    if ($LASTEXITCODE) { throw "Cannot inspect $Root" }
-    $new = git -C $Root ls-files --others --exclude-standard
-    if ($LASTEXITCODE) { throw "Cannot inspect untracked files in $Root" }
-    return @($changes) + @($new)
-}
 
 function Invoke-PilotTests {
     $modules = @()
@@ -73,8 +66,24 @@ Push-Location $PSScriptRoot
 try {
     $UiRoot = (Resolve-Path $UiRoot).Path
     if (!(Test-Path (Join-Path $UiRoot 'src/utils/request.ts'))) { throw "Invalid plus-ui root: $UiRoot" }
+    if ($Action -in @('context','impact','doctor')) {
+        if ($Action -eq 'doctor') {
+            if (!$MySqlHome) { $MySqlHome = $env:PILOT_MYSQL_HOME }
+            $level = if ($WithMatrix) { 'matrix' } else { 'core' }
+            & node script/baseline/agent.mjs doctor $UiRoot $level '-' "$MySqlHome" "$RedisHome"
+        } else {
+            & node script/baseline/agent.mjs $Action.ToLowerInvariant() $UiRoot $BaseRef $UiBaseRef
+        }
+        if ($LASTEXITCODE) { throw "$Action failed" }
+        return
+    }
     & node script/baseline/check.mjs $UiRoot @commands
     if ($LASTEXITCODE) { throw 'Baseline validation failed' }
+    if ($Action -in @('verify','review')) {
+        & node script/baseline/agent.mjs review $UiRoot
+        if ($LASTEXITCODE) { throw 'Review failed' }
+        if ($Action -eq 'review') { return }
+    }
     if ($Scope -eq 'baseline' -and ($Action -ne 'verify' -or $WithMatrix -or $WithE2E)) { throw 'Use verify baseline without browser flags' }
     if ($Action -eq 'verify' -and $Scope -in @('baseline','all','changed')) {
         & node --test script/baseline/*.test.mjs
@@ -98,21 +107,19 @@ try {
     $runGen = $Action -ne 'diff' -and ($full -or $Scope -eq 'gen')
     $selected = @($features | Where-Object { $Scope -in @('all','api','system',$_) })
     if ($Scope -eq 'changed') {
-        $paths = @(Get-PilotChanges $PSScriptRoot) + @(Get-PilotChanges $UiRoot)
-        $selected = @($features | Where-Object { $paths -match "/$_/" })
-        $runGen = [bool]($paths -match '/ruoyi-gen/|/tool/gen/')
-        # Shared, unknown or deleted infrastructure should never cause checks to be skipped.
-        if (!$paths.Count -or ($paths -notmatch "/($featurePattern|ruoyi-gen)/|/tool/gen/")) {
-            $full = $true
-            $selected = $features
-            $runGen = $true
-        }
+        $output = & node script/baseline/agent.mjs impact $UiRoot $BaseRef $UiBaseRef
+        if ($LASTEXITCODE) { throw 'Impact analysis failed' }
+        $plan = ($output | ConvertFrom-Json).impact
+        $full = $plan.full
+        $selected = @($plan.selected)
+        $runGen = $plan.templates
+        Write-Host "Recommended browser coverage: $($plan.browsers)"
     }
     if ($Action -eq 'diff') {
         $runGen = $false
         if (!$selected.Count) { $selected = $features }
     }
-    if ($Action -eq 'verify' -and ($selected | Where-Object { $_ -in $shared })) { $selected = $features }
+    if ($Action -eq 'verify' -and $Scope -ne 'changed' -and ($selected | Where-Object { $_ -in $shared })) { $selected = $features }
     Write-Host "Modules: $selected | templates: $runGen"
     if ($MySqlHome -and $Scope -ne 'api' -and $Action -eq 'verify' -and $selected.Count) {
         & ./script/test-mysql.ps1 -MySqlHome $MySqlHome -Verify { Invoke-PilotTests }

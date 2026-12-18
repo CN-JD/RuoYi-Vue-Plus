@@ -20,6 +20,18 @@ git -C ../plus-ui worktree add -b agent/tree ../task-tree/plus-ui HEAD
 
 新工作区按[基线入口](../../AI-BASELINE.md)准备依赖。不同 worktree 有独立索引和本地认领记录，合并时仍需检查共享文件。相同工作区的生成、构建和暂存由协调人串行执行，避免共用 target、dist 和 Git 索引互相影响。
 
+## 恢复任务和跨工作树检查
+
+```powershell
+./dev.ps1 team list
+./dev.ps1 team handoff -Task guide
+./dev.ps1 team conflicts
+```
+
+list 列出本工作树的任务。handoff 用于已认领任务，比较初始与当前文件、两端 HEAD、评审后的漂移，输出 JSON，不写入文件或转移所有权。stale 非空时须重新审查，drift 非空时先核对分支和提交。交接风险、待办和验收结果仍按任务单填写。
+
+conflicts 遍历本后端仓库的本地 worktree，按忽略大小写的逻辑路径检查重复认领，发现冲突返回非零。合并前协调相同文件的负责人。独立 clone、其他机器和未认领文件不在检查范围。
+
 ## 同一工作区的文件认领
 
 以下示例演示一项已授权的双仓文档任务。使用真实相对路径和准确大小写，列出每个预期新增、修改或删除的文件。移动文件列出新旧路径。使用自定义前端目录时，每条命令传相同的 -UiRoot。

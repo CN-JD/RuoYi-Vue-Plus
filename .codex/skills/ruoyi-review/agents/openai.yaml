@@ -1,0 +1,4 @@
+interface:
+  display_name: "RuoYi 独立审查"
+  short_description: "评审双仓差异、生成文件、权限或迁移时使用，识别阻断项与遗漏测试。"
+  default_prompt: "使用 $ruoyi-review 完成独立审查并列出证据和待验证项。"

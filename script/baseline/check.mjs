@@ -20,13 +20,18 @@ for (const migration of registry.migrations) {
   previous = version;
   file('script/sql/update/' + migration);
 }
-for (const {key, model, table, template, route, shared} of registry.modules) {
+for (const {key, model, table, template, route, shared, dependsOn, paged, readOnly, removable} of registry.modules) {
   assert.match(key, /^[a-z][a-zA-Z0-9]*$/);
   assert.match(model, /^[A-Z][a-zA-Z0-9]*$/);
   assert.match(table, /^sys_[a-z0-9_]+$/);
   assert.match(route, /^\/system\/(?:[a-zA-Z0-9]+\/)*[a-zA-Z0-9]+$/);
   assert.ok(['crud','tree'].includes(template));
-  assert.equal(typeof shared, 'boolean');
+  for (const flag of [shared, paged, readOnly, removable]) assert.equal(typeof flag, 'boolean', key);
+  assert.ok(!(readOnly && removable), key);
+  assert.ok(Array.isArray(dependsOn) && new Set(dependsOn).size === dependsOn.length, key);
+  for (const dep of dependsOn) {
+    assert.ok(dep !== key && registry.modules.some(item => item.key === dep), 'Invalid dependency ' + key + ' -> ' + dep);
+  }
   for (const value of [key, 'model:' + model, table, route]) {
     assert.ok(!seen.has(value.toLowerCase()), 'Duplicate or reserved ' + value);
     seen.add(value.toLowerCase());

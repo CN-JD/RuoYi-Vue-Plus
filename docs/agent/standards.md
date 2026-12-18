@@ -1,4 +1,4 @@
-# AI Agent 工程规范 v1.1.0
+# AI Agent 工程规范 v1.2.0
 
 适用范围为系统试点、plus-ui 配套页面和工程工具。存量模块延续原目录约定。先读两端 AGENTS.md，定位相近代码和调用方，再按[任务索引](../../AI-BASELINE.md)选择专项 Skill。
 
@@ -34,4 +34,4 @@ Vue 页面使用手写 index.ts 和 types.ts 承接适配。长整型标识符�
 | 角色和数据 | verify permissions | 菜单、按钮、接口、成员和审计结果 |
 | 基线发布 | verify all -WithMatrix | 生产构建、三浏览器、双节点和断流重连 |
 
-命令前加 ./dev.ps1。verify changed 面向未提交文件。提交或合并之后显式指定范围。记录运行环境、通过数、跳过或失败项和复现命令。按[协作流程](collaboration.md)限定 Git 范围。提交说明写明业务目的、配套提交及迁移影响，生成物与其来源一起评审。
+命令前加 ./dev.ps1。verify changed 默认检查双仓工作区，提交或合并后用 -BaseRef 和 -UiBaseRef 指定起点。详见[自动化指南](automation.md)。记录运行环境、通过数、跳过或失败项和复现命令。按[协作流程](collaboration.md)限定 Git 范围。提交说明写明业务目的、配套提交及迁移影响，生成物与其来源一起评审。

@@ -1,0 +1,4 @@
+interface:
+  display_name: "RuoYi 项目导航"
+  short_description: "接手项目、恢复中断任务、定位模块与双仓改动时使用，核对实际工作区。"
+  default_prompt: "使用 $ruoyi-navigator 完成项目导航并列出证据和待验证项。"

@@ -10,6 +10,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.dromara.system.support.FeatureRegistry;
 import org.springframework.core.ResolvableType;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 import java.lang.reflect.*;
@@ -60,6 +61,7 @@ class FeatureContractTest {
         assertTrue(sql.toString().contains("'system/" + key + "/index'"));
         for (Method method : controller.getDeclaredMethods()) {
             if (!Modifier.isPublic(method.getModifiers())) continue;
+            if (feature.readOnly()) assertNotNull(method.getAnnotation(GetMapping.class), method.toString());
             String action = method.getName().equals("preview") ? "list" : method.getName();
             String permission = "system:" + key + ":" + action;
             assertArrayEquals(new String[]{permission}, method.getAnnotation(SaCheckPermission.class).value(), method.toString());

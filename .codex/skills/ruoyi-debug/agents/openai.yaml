@@ -1,0 +1,4 @@
+interface:
+  display_name: "RuoYi 回归故障定位"
+  short_description: "定位构建、接口漂移、登录、权限或 SSE 回归故障时使用，按层复现。"
+  default_prompt: "使用 $ruoyi-debug 完成回归故障定位并列出证据和待验证项。"

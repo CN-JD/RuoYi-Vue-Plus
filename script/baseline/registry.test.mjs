@@ -45,7 +45,7 @@ test('registration rejects duplicate identifiers, reserved scopes and out-of-ord
   for (const file of ['check.mjs','registry.mjs']) copyFileSync('script/baseline/' + file, join(root,file));
 
   // Reuse the real files for the first module. Reject the second before reading any new path.
-  const first = registry.modules[0];
+  const first = {...registry.modules[0], dependsOn:[]};
   writeFileSync(join(root,'.ai-baseline-version'),registry.version);
   for (const [dir, file] of [['views','index.vue'], ['api','index.ts']]) {
     const folder = join(root,'src',dir,'system',first.key);
@@ -57,6 +57,7 @@ test('registration rejects duplicate identifiers, reserved scopes and out-of-ord
     execFileSync(process.execPath,[join(root,'check.mjs'),root,'all'],{stdio:'pipe'});
   };
   run({...registry, modules:[first]});
+  assert.throws(() => run({...registry, modules:[{...first,dependsOn:['missing']}]}), /Invalid dependency/);
   assert.throws(() => run({...registry, modules:[first,first]}), /Duplicate or reserved/);
   assert.throws(() => run({...registry, modules:[{...first,key:'all'}]}), /Duplicate or reserved/);
   assert.throws(() => run({...registry, migrations:[...registry.migrations].reverse()}), /unordered migration/);

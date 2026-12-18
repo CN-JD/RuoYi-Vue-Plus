@@ -1,0 +1,71 @@
+name: AI baseline (backend)
+on:
+  pull_request:
+    branches: [6.X-AI]
+  push:
+    branches: [6.X-AI]
+  schedule:
+    - cron: '17 18 * * *'
+  workflow_dispatch:
+    inputs:
+      peer_ref:
+        description: Paired repository branch, tag or full SHA
+        required: true
+        default: 6.X-AI
+        type: string
+      matrix:
+        description: Include isolated MySQL, Redis and browser matrix
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  paired:
+    runs-on: windows-2025
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v5
+        id: source
+        with:
+          ref: ${{ github.event_name == 'schedule' && '6.X-AI' || github.sha }}
+          path: RuoYi-Vue-Plus
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        id: peer
+        with:
+          repository: CN-JD/plus-ui
+          ref: ${{ inputs.peer_ref || '6.X-AI' }}
+          path: plus-ui
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Verify both repositories
+        shell: pwsh
+        working-directory: RuoYi-Vue-Plus
+        env:
+          EVENT_SHA: ${{ github.event_name == 'schedule' && steps.source.outputs.commit || github.sha }}
+          PEER_SHA: ${{ steps.peer.outputs.commit }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          MATRIX: ${{ github.event_name == 'schedule' || inputs.matrix == true }}
+        run: |
+          ./script/ci/pair.ps1 -Source backend -EventSha $env:EVENT_SHA -PeerSha $env:PEER_SHA -BaseSha "$env:BASE_SHA" -Matrix:($env:MATRIX -eq 'true')
+      - name: Collect test counts
+        if: always()
+        shell: pwsh
+        run: |
+          Get-ChildItem RuoYi-Vue-Plus/ruoyi-modules/*/target/surefire-reports/TEST-*.xml -ErrorAction SilentlyContinue |
+            ForEach-Object {
+              $suite = ([xml](Get-Content -Raw $_.FullName)).testsuite
+              "- $($suite.name) tests=$($suite.tests) errors=$($suite.errors) failures=$($suite.failures) skipped=$($suite.skipped)" |
+                Add-Content $env:GITHUB_STEP_SUMMARY
+            }

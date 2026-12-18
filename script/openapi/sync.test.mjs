@@ -77,7 +77,7 @@ test('wire types retain nullability, enums and long precision', () => {
   assert.match(types('userGroup'), /userIds: \(number \| string\)\[\];/);
 });
 
-for (const {key, model: name} of modules) {
+for (const {key, model: name, paged, readOnly, removable} of modules) {
   test(key + ' request mapping', () => {
     const api = {};
     const code = render(contract(source, key))['api.ts'];
@@ -90,14 +90,15 @@ for (const {key, model: name} of modules) {
     const url = '/system/' + key;
     const params = {pageNum: 2};
     const data = {code: 'DEMO'};
-    const paged = key === 'serial' || key === 'dataChange';
     assert.deepEqual(api['list' + name](params), {url: url + '/list', method: 'get', ...(paged ? {params} : {})});
-    if (key === 'dataChange') return assert.deepEqual(Object.keys(api), ['listDataChange']);
+    if (readOnly) return assert.deepEqual(Object.keys(api), ['list' + name]);
     assert.deepEqual(api['add' + name](data), {url, method: 'post', data});
     assert.deepEqual(api['edit' + name](data), {url, method: 'put', data});
     if (key === 'serial') {
       assert.deepEqual(api.previewSerialRule(data), {url: url + '/preview', method: 'post', data});
-    } else {
+    }
+    assert.equal(Boolean(api['remove' + name]), removable);
+    if (removable) {
       assert.deepEqual(api['remove' + name]('a/b #'), {url: url + '/a%2Fb%20%23', method: 'delete'});
     }
   });

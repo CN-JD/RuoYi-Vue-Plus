@@ -13,7 +13,8 @@ public record FeatureRegistry(List<Feature> modules, List<String> migrations, St
         return JsonMapper.builder().build().readValue(Path.of("../../script/baseline/modules.json").toFile(), FeatureRegistry.class);
     }
 
-    public record Feature(String key, String model, String table, String template, String route, boolean shared) {
+    public record Feature(String key, String model, String table, String template, String route, boolean shared,
+                          List<String> dependsOn, boolean paged, boolean readOnly, boolean removable) {
         public String packageName() {
             return "org.dromara.system." + key.toLowerCase(Locale.ROOT);
         }
