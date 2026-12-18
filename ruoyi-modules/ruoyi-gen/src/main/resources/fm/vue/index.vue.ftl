@@ -233,7 +233,11 @@
     <el-dialog :title="dialog.title" v-model="dialog.visible" width="500px" append-to-body>
       <el-form ref="${businessName}FormRef" :model="form" :rules="rules" label-width="80px">
 <#list columns as column>
-<#if (column.insert || column.edit) && !column.pk>
+<#if inputKey && column.pk>
+        <el-form-item label="${column.columnLabel}" prop="${column.javaField}" required>
+          <el-input v-model="form.${column.javaField}" :disabled="editingKey" />
+        </el-form-item>
+<#elseif (column.insert || column.edit) && !column.pk>
 <#if column.htmlType == "input">
         <el-form-item label="${column.columnLabel}" prop="${column.javaField}">
           <el-input v-model="form.${column.javaField}" placeholder="请输入${column.columnLabel}" />
@@ -520,12 +524,21 @@ reset${column.capJavaField}DateRange();
 });
 
 /** 新增按钮操作 */
+<#if inputKey>
+const editingKey = ref(false);
+</#if>
 const handleAdd = () => {
+<#if inputKey>
+  editingKey.value = false;
+</#if>
   openDialog('添加${functionName}');
 };
 
 /** 修改按钮操作 */
 const handleUpdate = async (row?: Partial<${BusinessName}VO>) => {
+<#if inputKey>
+  editingKey.value = true;
+</#if>
   reset();
   const _${pkColumn.javaField} = row?.${pkColumn.javaField} || ids.value[0];
   const res = await get${BusinessName}(_${pkColumn.javaField});
@@ -548,7 +561,7 @@ const submitForm = () => {
         form.value.${column.javaField} = form.value.${column.javaField}.join(",");
         </#if>
       </#list>
-      if (form.value.${pkColumn.javaField}) {
+      if (<#if inputKey>editingKey.value<#else>form.value.${pkColumn.javaField}</#if>) {
         await update${BusinessName}(form.value).finally(() => (buttonLoading.value = false));
       } else {
         await add${BusinessName}(form.value).finally(() => (buttonLoading.value = false));

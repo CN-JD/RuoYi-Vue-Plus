@@ -92,7 +92,7 @@ public class TemplateEngineUtils {
         Dict context = new Dict();
         String moduleName = genTable.getModuleName();
         String businessName = genTable.getBusinessName();
-        String packageName = genTable.getPackageName();
+        String packageName = resolvePackage(genTable);
         String tplCategory = genTable.getTplCategory();
         String functionName = genTable.getFunctionName();
 
@@ -107,6 +107,10 @@ public class TemplateEngineUtils {
         context.put("businessName", businessName);
         context.put("basePackage", getPackagePrefix(packageName));
         context.put("packageName", packageName);
+        boolean feature = genTable.getPackageName().endsWith(".{business}");
+        context.put("featurePackage", feature);
+        context.put("inputKey", feature && genTable.getPkColumn() != null
+            && GenConstants.TYPE_STRING.equals(genTable.getPkColumn().getJavaType()));
         context.put("author", genTable.getFunctionAuthor());
         context.put("datetime", DateUtils.now());
         context.put("pkColumn", genTable.getPkColumn());
@@ -287,6 +291,10 @@ public class TemplateEngineUtils {
      * @return 模板列表
      */
     public static List<PathNamedTemplate> getTemplateList(String tplCategory, String dsName, String frontendType) {
+        return templatesFor(tplCategory, DataBaseHelper.getDataBaseType(dsName), frontendType);
+    }
+
+    static List<PathNamedTemplate> templatesFor(String tplCategory, DataBaseType dataBaseType, String frontendType) {
         List<PathNamedTemplate> templates = new ArrayList<>();
         // 后端源码模板
         templates.add(TEMPLATE_MAPPER.get(GenConstants.JAVA_DOMAIN_TEMPLATE_PATH));
@@ -302,7 +310,6 @@ public class TemplateEngineUtils {
         templates.add(getTemplate(getFrontendApiTemplatePath(frontendType)));
         templates.add(getTemplate(getFrontendTypesTemplatePath(frontendType)));
         // 数据库模板
-        DataBaseType dataBaseType = DataBaseHelper.getDataBaseType(dsName);
         if (dataBaseType.isOracle()) {
             templates.add(TEMPLATE_MAPPER.get(GenConstants.SQL_ORACLE_TEMPLATE_PATH));
         } else if (dataBaseType.isPostgreSql()) {
@@ -347,7 +354,7 @@ public class TemplateEngineUtils {
         // 文件名称
         String fileName = "";
         // 包路径
-        String packageName = genTable.getPackageName();
+        String packageName = resolvePackage(genTable);
         // 模块名
         String moduleName = genTable.getModuleName();
         // 大写类名
@@ -356,7 +363,8 @@ public class TemplateEngineUtils {
         String businessName = genTable.getBusinessName();
 
         String javaPath = PROJECT_PATH + "/" + StringUtils.replace(packageName, ".", "/");
-        String mybatisPath = MYBATIS_PATH + "/" + moduleName;
+        String mybatisPath = MYBATIS_PATH + "/" + moduleName
+            + (genTable.getPackageName().endsWith(".{business}") ? "/" + businessName.toLowerCase(Locale.ROOT) : "");
         String frontendPath = getFrontendPath(genTable.getFrontendType());
         String frontendPagePath = getFrontendPagePath(genTable.getFrontendType());
         // templatePath
@@ -759,5 +767,19 @@ public class TemplateEngineUtils {
             return value;
         }
         return "'" + value + "'";
+    }
+
+    /** 生成包路径以 .{business} 结尾时，Java 和 XML 同时按业务归档。 */
+    private static String resolvePackage(GenTable table) {
+        String path = table.getPackageName();
+        if (!path.endsWith(".{business}")) {
+            return path;
+        }
+        String business = table.getBusinessName();
+        if (business == null || !business.matches("[a-z][A-Za-z0-9_]*")
+            || javax.lang.model.SourceVersion.isKeyword(business.toLowerCase(Locale.ROOT))) {
+            throw new IllegalArgumentException("业务分包名称必须为小写字母开头的合法 Java 标识符");
+        }
+        return path.replace("{business}", business.toLowerCase(Locale.ROOT));
     }
 }

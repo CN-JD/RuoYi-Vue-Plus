@@ -16,6 +16,9 @@ import org.dromara.common.mybatis.core.query.QueryBuilder;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+<#if featurePackage>
+import org.springframework.transaction.annotation.Transactional;
+</#if>
 import ${packageName}.domain.bo.${ClassName}Bo;
 import ${packageName}.domain.vo.${ClassName}Vo;
 import ${packageName}.domain.${ClassName};
@@ -175,6 +178,9 @@ public class ${ClassName}ServiceImpl implements I${ClassName}Service {
      * @return 是否新增成功
      */
     @Override
+<#if featurePackage>
+    @Transactional(rollbackFor = Exception.class)
+</#if>
     public Boolean insertByBo(${ClassName}Bo bo) {
         ${ClassName} add = MapstructUtils.convert(bo, ${ClassName}.class);
 <#if table.tree>
@@ -195,6 +201,9 @@ public class ${ClassName}ServiceImpl implements I${ClassName}Service {
      * @return 是否修改成功
      */
     @Override
+<#if featurePackage>
+    @Transactional(rollbackFor = Exception.class)
+</#if>
     public Boolean updateByBo(${ClassName}Bo bo) {
         ${ClassName} update = MapstructUtils.convert(bo, ${ClassName}.class);
 <#if table.tree>
@@ -336,6 +345,9 @@ public class ${ClassName}ServiceImpl implements I${ClassName}Service {
      * @return 是否删除成功
      */
     @Override
+<#if featurePackage>
+    @Transactional(rollbackFor = Exception.class)
+</#if>
     public Boolean deleteWithValidByIds(Collection<${pkColumn.javaType}> ids, Boolean isValid) {
         if (isValid) {
             // 可在此扩展删除前业务校验

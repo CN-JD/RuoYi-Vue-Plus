@@ -266,6 +266,7 @@ public class GenUtils {
      * @return 模块名
      */
     public static String getModuleName(String packageName) {
+        packageName = StringUtils.removeEnd(packageName, ".{business}");
         int lastIndex = packageName.lastIndexOf(".");
         int nameLength = packageName.length();
         return StringUtils.substring(packageName, lastIndex + 1, nameLength);

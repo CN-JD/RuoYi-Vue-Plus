@@ -23,7 +23,7 @@ export interface ${BusinessName}VO {
 
 export interface ${BusinessName}Form extends BaseEntity {
 <#list columns as column>
-<#if column.insert || column.edit>
+<#if (inputKey && column.pk) || column.insert || column.edit>
   /**
    * ${column.columnComment}
    */

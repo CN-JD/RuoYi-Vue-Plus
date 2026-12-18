@@ -36,7 +36,7 @@ public class ${ClassName} extends BaseEntity {
     @Version
 </#if>
 <#if column.pk>
-    @TableId(value = "${column.columnName}")
+    @TableId(value = "${column.columnName}"<#if inputKey>, type = IdType.INPUT<#elseif featurePackage && column.increment>, type = IdType.AUTO</#if>)
 <#elseif column.needTableField>
     @TableField(value = "${column.columnName}")
 </#if>
