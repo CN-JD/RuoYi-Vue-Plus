@@ -53,9 +53,9 @@ function Get-FreePort {
         }
         $hash = & node --input-type=module -e "import bcrypt from './script/e2e/node_modules/bcryptjs/index.js'; console.log(bcrypt.hashSync(process.env.PILOT_LOGIN_PASSWORD,10))"
         if ($LASTEXITCODE -or !$hash) { throw 'Could not prepare login fixture' }
-        $scripts = @('ry_vue.sql','ry_workflow.sql','ry_job.sql','ry_ai.sql',
-            'update/V20261218_001__serial_rule.sql','update/V20261218_002__groups_categories_changes.sql',
-            'update/V20261218_003__foundation_audit.sql')
+        $scripts = @('ry_vue.sql','ry_workflow.sql','ry_job.sql','ry_ai.sql')
+        $registry = Get-Content -Raw "$PSScriptRoot/../baseline/modules.json" | ConvertFrom-Json
+        $scripts += @($registry.migrations | ForEach-Object { "update/$_" })
         $sql = @('CREATE DATABASE pilot CHARACTER SET utf8mb4;', 'USE pilot;')
         foreach ($file in $scripts) { $sql += Get-Content -Raw -Encoding utf8 "script/sql/$file" }
         $sql += "UPDATE sys_user SET password='$hash' WHERE user_name='admin';"

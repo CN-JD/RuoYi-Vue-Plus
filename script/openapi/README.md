@@ -29,4 +29,4 @@
 - 为 Controller 方法声明稳定、唯一的 @Operation(operationId)，在 BO 上维护校验约束，在 VO 上明确 requiredProperties 和 nullable。可选与允许 null 分别建模。
 - 支持四个试点使用的 GET、POST、PUT、DELETE、路径和查询参数、必填 JSON 请求体、HTTP 200 的 R<T>、列表及分页。模型支持命名引用、基本类型、数组和枚举。int64 默认映射为 number | string，明确落在 JS 安全整数范围时使用 number。
 - 复杂联合类型、文件上传、非 JSON 响应等需先扩展渲染和测试。当前生成器不负责客户端运行时校验。请求映射测试通过替换 request 检查方法、URL、路径编码和参数，实际登录及网络链路另行联调。
-- 接入新模块时更新 dev.ps1 的清单、OpenApiExportTest 的导入和模拟依赖、FeatureContractTest 的结构检查及 sync.test.mjs 的请求用例。先运行 diff，再生成并核对两端改动。
+- 接入新模块时按[接入清单](../../docs/agent/onboarding.md)登记模块。OpenApiExportTest 自动加载控制器及对应的模拟服务。额外依赖和 sync.test.mjs 的特殊请求用例需单独维护。先运行 diff，再生成并核对两端改动。

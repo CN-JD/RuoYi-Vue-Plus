@@ -1,0 +1,4 @@
+interface:
+  display_name: "RuoYi 业务模块接入"
+  short_description: "接入系统模块或调整登记表、生成模板时使用，核对新包与兼容布局。"
+  default_prompt: "使用 $ruoyi-module 完成业务模块接入，核对相关示例并报告检查结果。"

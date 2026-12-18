@@ -1,3 +1,4 @@
+import { keys } from '../baseline/registry.mjs';
 import { test, expect, login, request, visit, button, dialog, row, save } from './browser.mjs';
 
 const lists = ['serial', 'category', 'userGroup'];
@@ -8,7 +9,7 @@ const samples = {
 };
 
 function checkPermissions(user, actions) {
-  const actual = user.permissions.filter(p => /^system:(serial|category|userGroup|dataChange):/.test(p) || p === 'system:user:query');
+  const actual = user.permissions.filter(p => (p.startsWith('system:') && keys.includes(p.split(':')[1])) || p === 'system:user:query');
   expect(actual.sort()).toEqual(actions.map(action => 'system:' + action).sort());
 }
 

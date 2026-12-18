@@ -1,5 +1,6 @@
 package org.dromara.system.support;
 
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.MybatisSqlSessionFactoryBuilder;
 import com.baomidou.mybatisplus.core.config.GlobalConfig;
@@ -12,18 +13,10 @@ import org.apache.ibatis.mapping.Environment;
 import org.dromara.common.core.utils.SpringUtils;
 import org.dromara.common.mybatis.core.page.PageQuery;
 import org.dromara.common.mybatis.handler.InjectionMetaObjectHandler;
-import org.dromara.system.category.mapper.CategoryMapper;
-import org.dromara.system.category.service.impl.CategoryServiceImpl;
 import org.dromara.system.datachange.domain.bo.DataChangeBo;
-import org.dromara.system.datachange.mapper.DataChangeMapper;
 import org.dromara.system.datachange.service.IDataChangeService;
-import org.dromara.system.datachange.service.impl.DataChangeServiceImpl;
-import org.dromara.system.serial.mapper.SerialRuleMapper;
-import org.dromara.system.serial.service.impl.SerialRuleServiceImpl;
 import org.dromara.system.service.ISysUserService;
-import org.dromara.system.usergroup.mapper.UserGroupMapper;
 import org.dromara.system.usergroup.mapper.UserGroupMemberMapper;
-import org.dromara.system.usergroup.service.impl.UserGroupServiceImpl;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.mybatis.spring.SqlSessionTemplate;
@@ -39,6 +32,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.UUID;
 
@@ -84,13 +79,13 @@ public abstract class FeatureDatabaseTest {
             int start = base.indexOf("create table " + table + " (");
             jdbc.execute(base.substring(start, base.indexOf(";", start)));
         }
-        for (String migration : List.of("001__serial_rule", "002__groups_categories_changes", "003__foundation_audit")) {
-            if (migration.startsWith("003")) {
+        var registry = FeatureRegistry.load();
+        for (String migration : registry.migrations()) {
+            if (migration.equals("V20261218_003__foundation_audit.sql")) {
                 beforeAuditMigration();
             }
-            ScriptUtils.executeSqlScript(ddl, new FileSystemResource(sql.resolve("update/V20261218_" + migration + ".sql")));
+            ScriptUtils.executeSqlScript(ddl, new FileSystemResource(sql.resolve("update/" + migration)));
         }
-        assertEquals(12, jdbc.queryForObject("SELECT COUNT(DISTINCT perms) FROM sys_menu", Integer.class));
 
         var config = new MybatisConfiguration();
         config.setEnvironment(new Environment("pilot", new SpringManagedTransactionFactory(), ds));
@@ -100,14 +95,25 @@ public abstract class FeatureDatabaseTest {
         config.addInterceptor(plugins);
         GlobalConfigUtils.setGlobalConfig(config, new GlobalConfig().setDbConfig(new GlobalConfig.DbConfig())
             .setSqlInjector(new MPJSqlInjector()).setMetaObjectHandler(new InjectionMetaObjectHandler()));
-        var mappers = List.<Class<?>>of(UserGroupMapper.class, UserGroupMemberMapper.class,
-            CategoryMapper.class, DataChangeMapper.class, SerialRuleMapper.class);
+        var mappers = new ArrayList<Class<?>>();
+        mappers.add(UserGroupMemberMapper.class);
+        var permissions = new HashSet<String>();
+        for (var feature : registry.modules()) {
+            String pkg = feature.packageName();
+            String name = feature.model();
+            mappers.add(Class.forName(pkg + ".mapper." + name + "Mapper"));
+            context.register(Class.forName(pkg + ".service.impl." + name + "ServiceImpl"));
+            for (var method : Class.forName(pkg + ".controller." + name + "Controller").getDeclaredMethods()) {
+                var grant = method.getAnnotation(SaCheckPermission.class);
+                if (grant != null) permissions.addAll(List.of(grant.value()));
+            }
+        }
+        assertEquals(permissions, new HashSet<>(jdbc.queryForList("SELECT DISTINCT perms FROM sys_menu", String.class)));
         mappers.forEach(config::addMapper);
         var session = new SqlSessionTemplate(new MybatisSqlSessionFactoryBuilder().build(config));
         var manager = new DataSourceTransactionManager(ds);
         tx = new TransactionTemplate(manager);
-        context.register(Transactions.class, SerialRuleServiceImpl.class, UserGroupServiceImpl.class,
-            CategoryServiceImpl.class, DataChangeServiceImpl.class);
+        context.register(Transactions.class);
         context.registerBean(DataSourceTransactionManager.class, () -> manager);
         context.registerBean(ISysUserService.class, () -> users);
         context.registerBean(Converter.class, () -> new Converter());

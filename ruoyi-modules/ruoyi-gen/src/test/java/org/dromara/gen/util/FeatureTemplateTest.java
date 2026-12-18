@@ -37,15 +37,20 @@ class FeatureTemplateTest {
             try (var stmt = db.createStatement()) {
                 stmt.execute(base.substring(start, base.indexOf(";", start)));
             }
-            for (String migration : List.of("001__serial_rule", "002__groups_categories_changes", "003__foundation_audit")) {
-                ScriptUtils.executeSqlScript(db, new FileSystemResource(sql.resolve("update/V20261218_" + migration + ".sql")));
+            var registry = JsonMapper.builder().build().readTree(Path.of("../../script/baseline/modules.json").toFile());
+            for (var migration : registry.get("migrations")) {
+                ScriptUtils.executeSqlScript(db, new FileSystemResource(sql.resolve("update/" + migration.asString())));
             }
             List<Path> sources = new ArrayList<>();
-            var serial = table(db, "sys_serial_rule", "serial", "SerialRule");
-            sources.addAll(render(serial));
-            sources.addAll(render(table(db, "sys_category", "category", "Category")));
-            sources.addAll(render(table(db, "sys_user_group", "userGroup", "UserGroup")));
-            sources.addAll(render(table(db, "sys_data_change", "dataChange", "DataChange")));
+            GenTable legacy = null;
+            for (var module : registry.get("modules")) {
+                String key = module.get("key").asString();
+                var fixture = table(db, module.get("table").asString(), key, module.get("model").asString(),
+                    module.get("template").asString());
+                sources.addAll(render(fixture));
+                if (key.equals("serial")) legacy = fixture;
+            }
+            var serial = Objects.requireNonNull(legacy);
             serial.setPackageName("org.dromara.system");
             sources.addAll(render(serial));
             compile(sources);
@@ -55,7 +60,7 @@ class FeatureTemplateTest {
         }
     }
 
-    private GenTable table(Connection db, String name, String business, String className) throws SQLException {
+    private GenTable table(Connection db, String name, String business, String className, String template) throws SQLException {
         var table = new GenTable();
         table.setPackageName("org.dromara.system.{business}");
         table.setModuleName(GenUtils.getModuleName(table.getPackageName()));
@@ -64,7 +69,7 @@ class FeatureTemplateTest {
         table.setClassName(className);
         table.setFunctionAuthor("test");
         table.setFunctionName(className);
-        table.setTplCategory(business.equals("category") ? "tree" : "crud");
+        table.setTplCategory(template);
         table.setOptions(table.isTree() ? """
             {"treeCode":"code","treeParentCode":"parent_code","treeName":"name","treeOrderField":"sort_num"}
             """ : "{}");

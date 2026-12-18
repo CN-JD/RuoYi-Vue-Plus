@@ -1,3 +1,4 @@
+import {keys, modules} from '../baseline/registry.mjs';
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {createRequire} from 'node:module';
@@ -9,7 +10,7 @@ import {sync} from './sync.mjs';
 
 const ts = createRequire(resolve(process.argv[2] || '../plus-ui', 'package.json'))('typescript');
 const source = JSON.parse(readFileSync('ruoyi-modules/ruoyi-system/target/openapi.json'));
-const keys = ['serial', 'category', 'userGroup', 'dataChange'];
+
 function sandbox(t) {
   const root = mkdtempSync(join(tmpdir(), 'pilot-api-'));
   t.after(() => rmSync(root, {recursive: true, force: true}));
@@ -76,7 +77,7 @@ test('wire types retain nullability, enums and long precision', () => {
   assert.match(types('userGroup'), /userIds: \(number \| string\)\[\];/);
 });
 
-for (const [key, name] of Object.entries({serial: 'SerialRule', category: 'Category', userGroup: 'UserGroup', dataChange: 'DataChange'})) {
+for (const {key, model: name} of modules) {
   test(key + ' request mapping', () => {
     const api = {};
     const code = render(contract(source, key))['api.ts'];

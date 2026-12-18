@@ -1,3 +1,4 @@
+import { keys } from '../baseline/registry.mjs';
 import { test, expect } from '@playwright/test';
 import { writeFileSync, rmSync } from 'node:fs';
 import { login, button, dialog, request } from './browser.mjs';
@@ -32,7 +33,7 @@ test('跨节点公告 · B 发布 A 接收，断流后自动连接 B 并接收 A
   });
   // Let the dashboard finish its own handshake before recording the notice page.
   const events = () => page.evaluate(() => window.events);
-  await login(page, 'admin', ['serial','category','userGroup','dataChange']);
+  await login(page, 'admin', keys);
   await expect.poll(events).toMatchObject({opens:1, interruptions:0});
   page.on('response', r => {
     if (new URL(r.url()).pathname === '/dev-api/resource/message' && r.status() === 200) nodes.push(r.headers()['x-pilot-node']);

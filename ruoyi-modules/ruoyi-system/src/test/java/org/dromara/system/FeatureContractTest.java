@@ -6,7 +6,8 @@ import org.dromara.common.core.domain.R;
 import org.dromara.common.mybatis.core.domain.BaseEntity;
 import org.dromara.common.mybatis.core.mapper.BaseMapperPlus;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.dromara.system.support.FeatureRegistry;
 import org.springframework.core.ResolvableType;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -20,15 +21,17 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** 验证实际业务包的依赖、权限和读写边界。 */
 class FeatureContractTest {
+    static List<FeatureRegistry.Feature> features() throws Exception {
+        return FeatureRegistry.load().modules();
+    }
+
     @ParameterizedTest
-    @CsvSource({
-        "serial, SerialRule, sys_serial_rule",
-        "category, Category, sys_category",
-        "userGroup, UserGroup, sys_user_group",
-        "dataChange, DataChange, sys_data_change"
-    })
-    void verifyFeature(String key, String name, String table) throws Exception {
-        String pkg = "org.dromara.system." + key.toLowerCase(Locale.ROOT);
+    @MethodSource("features")
+    void verifyFeature(FeatureRegistry.Feature feature) throws Exception {
+        String key = feature.key();
+        String name = feature.model();
+        String table = feature.table();
+        String pkg = feature.packageName();
         Class<?> entity = Class.forName(pkg + ".domain." + name);
         Class<?> bo = Class.forName(pkg + ".domain.bo." + name + "Bo");
         Class<?> vo = Class.forName(pkg + ".domain.vo." + name + "Vo");
@@ -50,15 +53,17 @@ class FeatureContractTest {
         }
         String route = controller.getAnnotation(RequestMapping.class).value()[0];
         assertEquals("/system/" + key, route);
-        String sql = Files.readString(Path.of("../../script/sql/update/V20261218_001__serial_rule.sql"))
-            + Files.readString(Path.of("../../script/sql/update/V20261218_002__groups_categories_changes.sql"));
-        assertTrue(sql.contains("'system/" + key + "/index'"));
+        StringBuilder sql = new StringBuilder();
+        for (String migration : FeatureRegistry.load().migrations()) {
+            sql.append(Files.readString(Path.of("../../script/sql/update", migration)));
+        }
+        assertTrue(sql.toString().contains("'system/" + key + "/index'"));
         for (Method method : controller.getDeclaredMethods()) {
             if (!Modifier.isPublic(method.getModifiers())) continue;
             String action = method.getName().equals("preview") ? "list" : method.getName();
             String permission = "system:" + key + ":" + action;
             assertArrayEquals(new String[]{permission}, method.getAnnotation(SaCheckPermission.class).value(), method.toString());
-            assertTrue(sql.contains("'" + permission + "'"), permission);
+            assertTrue(sql.toString().contains("'" + permission + "'"), permission);
             assertEquals(R.class, method.getReturnType());
         }
         if (key.equals("dataChange")) {

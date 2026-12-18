@@ -1,0 +1,4 @@
+interface:
+  display_name: "RuoYi 接口契约同步"
+  short_description: "处理 OpenAPI 漂移、生成 TypeScript 客户端或排查生成物冲突时使用。"
+  default_prompt: "使用 $ruoyi-api 完成接口契约同步，核对相关示例并报告检查结果。"

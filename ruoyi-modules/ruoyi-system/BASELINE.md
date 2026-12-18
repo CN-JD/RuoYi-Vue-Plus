@@ -45,5 +45,5 @@
 1. 在代码生成器配置模块 system、业务名和包路径 org.dromara.system，点击“按业务分包”。包路径末尾的 .{business} 在生成时替换为小写业务名。普通路径继续沿用传统布局。确认主键类型，字符串业务主键在新增时输入，修改时锁定。
 2. 以生成的 controller、domain、domain/bo、domain/vo、mapper、service、service/impl 为起点。默认 Entity 继承 BaseEntity，表需要 create_dept、create_by、create_time、update_by、update_time。关联表只有复合键时单独维护关系 Mapper。
 3. 用 BO 限制可写字段，VO 限制响应。只读接口可用查询 BO。按业务裁剪生成的通用 CRUD、权限和页面。发号、可见成员差集、分类树校验和只读审计均为手写规则，不能由表结构推导。
-4. 在 src/test/java/org/dromara/system 下按包编写测试，复用 support/FeatureDatabaseTest。用户范围由测试替身控制。MyBatis-Plus、MPJ 注入器、分页、自动填充、MapStruct 和 Spring 事务都会实际执行。加入 FeatureContractTest 的业务清单、dev.ps1 测试映射与 FeatureTemplateTest 样例，按需扩展契约校验。
+4. 在 src/test/java/org/dromara/system 下按包编写测试，复用 support/FeatureDatabaseTest。用户范围由测试替身控制。MyBatis-Plus、MPJ 注入器、分页、自动填充、MapStruct 和 Spring 事务都会实际执行。按[接入清单](../../docs/agent/onboarding.md)登记 script/baseline/modules.json，按需补充业务专用契约校验。
 5. 将增量 SQL、菜单和前端操作权限一起核对。执行生成并查看差异，运行验证命令。上线顺序与权限见 [部署说明](../../script/sql/update/README-foundation.md)。通过 verify all -WithE2E 验证管理员、非管理员及多角色组合的实际登录、操作与数据权限。verify all -WithMatrix 覆盖三引擎、双 JVM、跨节点 SSE 推送和断流重连，首次执行请先按浏览器回归说明安装引擎。图形验证码及生产高可用环境另行联调。

@@ -1,0 +1,14 @@
+{
+  "version": "1.1.0",
+  "migrations": [
+    "V20261218_001__serial_rule.sql",
+    "V20261218_002__groups_categories_changes.sql",
+    "V20261218_003__foundation_audit.sql"
+  ],
+  "modules": [
+    {"key":"serial", "model":"SerialRule", "table":"sys_serial_rule", "template":"crud", "route":"/system/serial", "shared":false},
+    {"key":"category", "model":"Category", "table":"sys_category", "template":"tree", "route":"/system/category", "shared":false},
+    {"key":"userGroup", "model":"UserGroup", "table":"sys_user_group", "template":"crud", "route":"/system/userGroup", "shared":false},
+    {"key":"dataChange", "model":"DataChange", "table":"sys_data_change", "template":"crud", "route":"/system/log/dataChange", "shared":true}
+  ]
+}

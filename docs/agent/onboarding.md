@@ -1,0 +1,30 @@
+# 标准模块接入清单
+
+适用于 ruoyi-system 按业务分包的模块。接入前先按[任务单](task.md)写明范围和验收条件。参考流水号的并发、分类树、用户组关系和日志只读场景，选最接近的实现。
+
+## 统一登记
+
+在 [modules.json](../../script/baseline/modules.json) 追加一条记录。用已有用户组示例说明字段。
+
+```json
+{"key":"userGroup", "model":"UserGroup", "table":"sys_user_group", "template":"crud", "route":"/system/userGroup", "shared":false}
+```
+
+| 字段 | 用途 |
+| --- | --- |
+| key | 命令范围、API 路径、菜单组件、前端目录，转全小写得到 Java 包 |
+| model | 实体名，派生 Controller、Mapper、I…Service、…ServiceImpl 和 …Test |
+| table | 迁移建表名，供实体检查和生成器读取 |
+| template | crud 或 tree，选择生成器模板 |
+| route | 浏览器访问路径，可包含上级菜单，如 /system/log/dataChange |
+| shared | 为 true 时验证该模块联动全部已登记业务测试 |
+
+version 与前端 .ai-baseline-version 同步升级。migrations 按版本递增，放入 script/sql/update 下的完整文件名。每份迁移仅登记一次。数据库夹具、模板编译、结构检查和浏览器建库共用顺序。
+
+## 从骨架到验收
+
+1. 评审业务规则、表和权限。按[业务参考](../../ruoyi-modules/ruoyi-system/BASELINE.md)在临时目录生成代码，核对 Java 包、菜单组件、前端页面和手写适配入口。建立对应业务测试。登记检查要求这些文件存在。
+2. 运行 `./dev.ps1 verify baseline` 和 `./dev.ps1 verify gen`。核对版本、唯一性、菜单、模板编译。主 Mapper 与 Service 自动注册，附加关系 Mapper、外部依赖和历史数据准备在 FeatureDatabaseTest 显式处理。额外控制器依赖在 OpenApiExportTest 单独模拟。
+3. 运行 `./dev.ps1 diff userGroup`，评审并按[契约说明](../../script/openapi/README.md)生成。新增独立请求断言，尤其核对分页、特殊动作、只读限制和路径编码。业务测试至少含成功、非法输入、权限边界和失败后的持久化状态。
+4. 在 script/e2e/roles.sql、permissions.spec.mjs 和 pilots.spec.mjs 中补真实授权、拒绝访问及业务结果。登记表自动提供菜单遍历和访问路由。角色预期与业务断言独立编写，避免测试仅重复实现。
+5. 运行 `./dev.ps1 verify userGroup` 和 `./dev.ps1 verify all -WithMatrix`，将示例业务名替换成实际 key。审阅两仓差异，按任务单记录迁移、验证结果和未覆盖项。

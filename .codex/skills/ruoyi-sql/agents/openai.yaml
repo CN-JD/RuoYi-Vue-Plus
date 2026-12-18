@@ -1,0 +1,4 @@
+interface:
+  display_name: "RuoYi 数据库迁移"
+  short_description: "编写增量 SQL、变更菜单或准备数据库回退时使用，检查执行顺序和数据保护。"
+  default_prompt: "使用 $ruoyi-sql 完成数据库迁移，核对相关示例并报告检查结果。"

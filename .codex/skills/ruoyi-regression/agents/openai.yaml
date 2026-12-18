@@ -1,0 +1,4 @@
+interface:
+  display_name: "RuoYi 完整回归"
+  short_description: "执行四试点回归或定位真实登录、多浏览器、SSE 跨节点故障时使用。"
+  default_prompt: "使用 $ruoyi-regression 完成完整回归，核对相关示例并报告检查结果。"

@@ -5,6 +5,8 @@ description: 在仓库内按代码生成器模板、项目 reference 文档和�
 
 # RuoYi Plus AI 编码规范
 
+系统试点先读[专项 Skills 索引](../../../AI-BASELINE.md#专项-skills)，仅展开当前任务相关的指引。按[工程规范](../../../docs/agent/standards.md)核对约束，跨仓或多人改动使用[任务单](../../../docs/agent/task.md)。试点按业务分包，API 由 OpenAPI 生成，优先采用专项流程。
+
 先对齐代码生成器产物，再叠加仓库里真实业务代码已经形成的更强约定。
 
 ## 适用场景

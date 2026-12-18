@@ -1,0 +1,4 @@
+interface:
+  display_name: "RuoYi 后端业务边界"
+  short_description: "修改业务包、Mapper 查询、BO 可写字段或 Service 事务时使用，验证持久化行为。"
+  default_prompt: "使用 $ruoyi-java 完成后端业务边界，核对相关示例并报告检查结果。"

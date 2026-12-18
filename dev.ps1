@@ -1,9 +1,11 @@
-# PowerShell 7. Run from any directory. Scope "all" covers the four reference modules.
+# PowerShell 7. Run from any directory. Scope "all" covers registered modules.
 [CmdletBinding()]
 param(
-    [Parameter(Position=0)][ValidateSet('verify','generate','diff')][string]$Action = 'verify',
-    [Parameter(Position=1)][ValidateSet('all','api','e2e','permissions','browsers','cluster','changed','system','serial','category','userGroup','dataChange','gen')][string]$Scope = 'all',
+    [Parameter(Position=0)][ValidateSet('verify','generate','diff','team')][string]$Action = 'verify',
+    [Parameter(Position=1)][string]$Scope = 'all',
     [string]$UiRoot = (Join-Path $PSScriptRoot '../plus-ui'),
+    [string]$Task,
+    [string[]]$Paths,
     [string]$MySqlHome,
     [string]$RedisHome = $env:PILOT_REDIS_HOME,
     [switch]$WithE2E,
@@ -11,8 +13,23 @@ param(
     [switch]$Offline
 )
 $ErrorActionPreference = 'Stop'
-$features = @('serial','category','userGroup','dataChange')
-$tests = @{serial='SerialRuleTest'; category='CategoryTest'; userGroup='UserGroupTest'; dataChange='DataChangeTest'}
+$registry = Get-Content -Raw "$PSScriptRoot/script/baseline/modules.json" | ConvertFrom-Json
+$features = @($registry.modules.key)
+$tests = @{}
+foreach ($item in $registry.modules) { $tests[$item.key] = $item.model + 'Test' }
+$featurePattern = $features -join '|'
+$shared = @($registry.modules | Where-Object shared | ForEach-Object key)
+$commands = @('all','api','e2e','permissions','browsers','cluster','changed','system','gen','baseline')
+if ($Action -eq 'team') {
+    if ($Scope -notin @('status','start','check','review','staged','finish')) { throw 'Unknown team action' }
+    Push-Location $PSScriptRoot
+    try {
+        & node script/baseline/team.mjs $Scope.ToLowerInvariant() $UiRoot $Task @Paths
+        if ($LASTEXITCODE) { throw 'Team check failed' }
+    } finally { Pop-Location }
+    return
+}
+if ($Scope -notin ($commands + $features)) { throw "Unknown scope: $Scope" }
 
 function Get-PilotChanges([string]$Root) {
     $changes = git -C $Root diff --name-only HEAD
@@ -56,6 +73,14 @@ Push-Location $PSScriptRoot
 try {
     $UiRoot = (Resolve-Path $UiRoot).Path
     if (!(Test-Path (Join-Path $UiRoot 'src/utils/request.ts'))) { throw "Invalid plus-ui root: $UiRoot" }
+    & node script/baseline/check.mjs $UiRoot @commands
+    if ($LASTEXITCODE) { throw 'Baseline validation failed' }
+    if ($Scope -eq 'baseline' -and ($Action -ne 'verify' -or $WithMatrix -or $WithE2E)) { throw 'Use verify baseline without browser flags' }
+    if ($Action -eq 'verify' -and $Scope -in @('baseline','all','changed')) {
+        & node --test script/baseline/*.test.mjs
+        if ($LASTEXITCODE) { throw 'Baseline tests failed' }
+        if ($Scope -eq 'baseline') { Write-Host 'Completed verify baseline'; return }
+    }
     if ($WithMatrix) { $WithE2E = $true }
     if ($Scope -in @('e2e','permissions','browsers','cluster') -or $WithE2E) {
         if ($Action -ne 'verify') { throw 'Use verify e2e or verify all -WithE2E' }
@@ -77,7 +102,7 @@ try {
         $selected = @($features | Where-Object { $paths -match "/$_/" })
         $runGen = [bool]($paths -match '/ruoyi-gen/|/tool/gen/')
         # Shared, unknown or deleted infrastructure should never cause checks to be skipped.
-        if (!$paths.Count -or ($paths -notmatch '/(serial|category|userGroup|dataChange|ruoyi-gen)/|/tool/gen/')) {
+        if (!$paths.Count -or ($paths -notmatch "/($featurePattern|ruoyi-gen)/|/tool/gen/")) {
             $full = $true
             $selected = $features
             $runGen = $true
@@ -87,7 +112,7 @@ try {
         $runGen = $false
         if (!$selected.Count) { $selected = $features }
     }
-    if ($Action -eq 'verify' -and $selected -contains 'dataChange') { $selected = $features }
+    if ($Action -eq 'verify' -and ($selected | Where-Object { $_ -in $shared })) { $selected = $features }
     Write-Host "Modules: $selected | templates: $runGen"
     if ($MySqlHome -and $Scope -ne 'api' -and $Action -eq 'verify' -and $selected.Count) {
         & ./script/test-mysql.ps1 -MySqlHome $MySqlHome -Verify { Invoke-PilotTests }

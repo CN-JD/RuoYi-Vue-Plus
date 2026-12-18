@@ -1,13 +1,6 @@
 package org.dromara.system;
 
-import org.dromara.system.category.controller.CategoryController;
-import org.dromara.system.category.service.ICategoryService;
-import org.dromara.system.datachange.controller.DataChangeController;
-import org.dromara.system.datachange.service.IDataChangeService;
-import org.dromara.system.serial.controller.SerialRuleController;
-import org.dromara.system.serial.service.ISerialRuleService;
-import org.dromara.system.usergroup.controller.UserGroupController;
-import org.dromara.system.usergroup.service.IUserGroupService;
+import org.dromara.system.support.FeatureRegistry;
 import org.junit.jupiter.api.Test;
 import org.springdoc.core.configuration.SpringDocConfiguration;
 import org.springdoc.core.properties.SpringDocConfigProperties;
@@ -32,13 +25,8 @@ class OpenApiExportTest {
     @Configuration(proxyBeanMethods = false)
     @EnableWebMvc
     @EnableConfigurationProperties(SpringDocConfigProperties.class)
-    @Import({SpringDocConfiguration.class, SpringDocWebMvcConfiguration.class,
-        CategoryController.class, DataChangeController.class, SerialRuleController.class, UserGroupController.class})
+    @Import({SpringDocConfiguration.class, SpringDocWebMvcConfiguration.class})
     static class ApiConfig {
-        @Bean ICategoryService categories() { return mock(ICategoryService.class); }
-        @Bean IDataChangeService changes() { return mock(IDataChangeService.class); }
-        @Bean ISerialRuleService rules() { return mock(ISerialRuleService.class); }
-        @Bean IUserGroupService groups() { return mock(IUserGroupService.class); }
     }
 
     @Test
@@ -49,6 +37,12 @@ class OpenApiExportTest {
                 "springdoc.default-flat-param-object=true", "springdoc.api-docs.version=OPENAPI_3_0",
                 "springdoc.default-produces-media-type=application/json");
             context.register(ApiConfig.class);
+            for (var feature : FeatureRegistry.load().modules()) {
+                String pkg = feature.packageName();
+                context.register(Class.forName(pkg + ".controller." + feature.model() + "Controller"));
+                var service = Class.forName(pkg + ".service.I" + feature.model() + "Service");
+                context.addBeanFactoryPostProcessor(factory -> factory.registerSingleton(service.getName(), mock(service)));
+            }
             context.refresh();
             var response = MockMvcBuilders.webAppContextSetup(context).build().perform(get("/v3/api-docs"))
                 .andExpect(status().isOk()).andReturn().getResponse();

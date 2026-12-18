@@ -1,7 +1,8 @@
+import { keys } from '../baseline/registry.mjs';
 import { test, expect, login, request, button, dialog, field, row, save, visit } from './browser.mjs';
 
 test.beforeEach(async ({ page }) => {
-  await login(page, 'admin', ['serial', 'category', 'userGroup', 'dataChange']);
+  await login(page, 'admin', keys);
 });
 
 async function identify(page, name, code) {

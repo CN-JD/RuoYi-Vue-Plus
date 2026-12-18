@@ -1,0 +1,4 @@
+interface:
+  display_name: "RuoYi 双仓并行协作"
+  short_description: "多个 Agent 分工、文件认领、工作树交接或提交范围检查时使用。"
+  default_prompt: "使用 $ruoyi-team 完成双仓并行协作，核对相关示例并报告检查结果。"
