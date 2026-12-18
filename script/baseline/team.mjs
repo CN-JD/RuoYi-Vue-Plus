@@ -6,13 +6,13 @@ import assert from 'node:assert/strict';
 import {tasks,conflicts} from './impact.mjs';
 
 const [, , action, ui, task, ...paths] = process.argv;
-const roots = {backend: realpathSync('.'), ui: realpathSync(ui)};
+const roots = {backend: realpathSync.native('.'), ui: realpathSync.native(ui)};
 const git = (root, ...args) => execFileSync('git', ['--literal-pathspecs', ...args], {cwd:root, encoding:'utf8'}).trimEnd();
 const digest = data => createHash('sha256').update(data).digest('hex');
 const state = {};
 const dirs = {};
 for (const [name, root] of Object.entries(roots)) {
-  assert.equal(realpathSync(git(root, 'rev-parse', '--show-toplevel')), root);
+  assert.equal(realpathSync.native(git(root, 'rev-parse', '--show-toplevel')), root);
   dirs[name] = join(git(root, 'rev-parse', '--absolute-git-dir'), 'ai-tasks');
   state[name] = {root, head:git(root, 'rev-parse', 'HEAD'), branch:git(root, 'branch', '--show-current')};
   if (action === 'status') console.log(name, state[name], git(root, 'status', '--short'));

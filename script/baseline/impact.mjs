@@ -7,7 +7,7 @@ const git = (cwd,...args) => execFileSync('git',args,{cwd,encoding:'utf8',stdio:
 const names = data => data.split('\0').filter(Boolean);
 
 export function inspect(root,ref='HEAD') {
-  if (realpathSync(git(root,'rev-parse','--show-toplevel').trim()) !== realpathSync(root)) throw Error('Expected repository root ' + root);
+  if (realpathSync.native(git(root,'rev-parse','--show-toplevel').trim()) !== realpathSync.native(root)) throw Error('Expected repository root ' + root);
   const head = git(root,'rev-parse','HEAD').trim();
   const base = git(root,'rev-parse','--verify','--end-of-options',ref + '^{commit}').trim();
   const diff = (...args) => names(git(root,'diff','--name-only','--no-renames','-z',...args,'--'));
@@ -75,7 +75,7 @@ export function plan(files, modules=registry.modules) {
 }
 
 export function workspace(ui,backendRef,uiRef) {
-  if (realpathSync('.') === realpathSync(ui)) throw Error('Expected two repositories');
+  if (realpathSync.native('.') === realpathSync.native(ui)) throw Error('Expected two repositories');
   const repos = {backend:inspect('.',backendRef),ui:inspect(ui,uiRef)};
   const files = Object.entries(repos).flatMap(([repo,state]) => state.files.map(path => repo + '/' + path));
   return {repos,impact:plan(files)};
