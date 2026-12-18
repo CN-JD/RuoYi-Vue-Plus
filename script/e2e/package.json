@@ -1,0 +1,1 @@
+{"name":"pilot-browser-tests","private":true,"type":"module","devDependencies":{"@playwright/test":"1.66.1","bcryptjs":"3.0.3"}}
