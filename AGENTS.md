@@ -4,3 +4,9 @@
 
 - 新增工具类或通用辅助方法前，必须检索同模块、`ruoyi-common` 和已有依赖中的同类能力；满足业务语义且当前模块可用时直接复用，不添加无业务语义的包装。
 - 检索流程、后端语义核对与交付自检见 `.codex/skills/ruoyi-plus-ai-coding/SKILL.md` 及其适用 reference。
+
+## AI Agent 开发基线
+
+- 四个试点先读 [基线入口](AI-BASELINE.md) 和 [系统模块约定](ruoyi-modules/ruoyi-system/AGENTS.md)。改动 plus-ui 时同时核对前端 AGENTS.md。存量模块沿用所在目录的约定。
+- 开始和交付时分别检查两个仓库的 Git 状态。区分已有改动与本次变更，按路径暂存。前后端契约、迁移和测试按同一版本交付。
+- 按改动范围选择 dev.ps1 验证命令。交付说明列出实际执行的命令、结果及未验证项，未跑的检查不能算作通过。

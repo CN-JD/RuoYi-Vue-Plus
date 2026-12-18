@@ -5,6 +5,8 @@
 
 ## 平台简介
 
+本项目的四个业务试点使用 [AI Agent 开发基线 v1.0.0](AI-BASELINE.md)。从这里查看前后端配套版本、开发流程和验收命令。
+
 [![码云Gitee](https://gitee.com/dromara/RuoYi-Vue-Plus/badge/star.svg?theme=blue)](https://gitee.com/dromara/RuoYi-Vue-Plus)
 [![GitHub](https://img.shields.io/github/stars/dromara/RuoYi-Vue-Plus?style=social&label=Github%20Stars)](https://github.com/dromara/RuoYi-Vue-Plus)
 [![Star](https://gitcode.com/dromara/RuoYi-Vue-Plus/star/badge.svg)](https://gitcode.com/dromara/RuoYi-Vue-Plus)
