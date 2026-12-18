@@ -1,0 +1,341 @@
+{
+  "components": {
+    "schemas": {
+      "PageResultSerialRuleVo": {
+        "properties": {
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/SerialRuleVo"
+            },
+            "type": "array"
+          },
+          "total": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "RPageResultSerialRuleVo": {
+        "properties": {
+          "code": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "data": {
+            "$ref": "#/components/schemas/PageResultSerialRuleVo"
+          },
+          "msg": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "RString": {
+        "properties": {
+          "code": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "data": {
+            "type": "string"
+          },
+          "msg": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "RVoid": {
+        "properties": {
+          "code": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "data": {
+            "type": "object"
+          },
+          "msg": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "SerialRuleBo": {
+        "properties": {
+          "code": {
+            "minLength": 1,
+            "pattern": "[A-Z][A-Z0-9_]{0,47}",
+            "type": "string"
+          },
+          "cycle": {
+            "enum": [
+              "DAY",
+              "MONTH",
+              "NONE",
+              "YEAR"
+            ],
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "incrementBy": {
+            "format": "int64",
+            "maximum": 999999999999999,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "initialValue": {
+            "format": "int64",
+            "maximum": 999999999999999,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "name": {
+            "maxLength": 64,
+            "minLength": 0,
+            "type": "string"
+          },
+          "prefix": {
+            "pattern": "[A-Z0-9_-]{0,24}",
+            "type": "string"
+          },
+          "width": {
+            "format": "int32",
+            "maximum": 15,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "code",
+          "cycle",
+          "enabled",
+          "incrementBy",
+          "initialValue",
+          "name",
+          "prefix",
+          "width"
+        ],
+        "type": "object"
+      },
+      "SerialRuleVo": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "cycle": {
+            "enum": [
+              "DAY",
+              "MONTH",
+              "NONE",
+              "YEAR"
+            ],
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "incrementBy": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "initialValue": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "issuedValue": {
+            "format": "int64",
+            "nullable": true,
+            "type": "integer"
+          },
+          "lastPeriod": {
+            "nullable": true,
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "prefix": {
+            "type": "string"
+          },
+          "width": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "code",
+          "cycle",
+          "enabled",
+          "incrementBy",
+          "initialValue",
+          "name",
+          "prefix",
+          "width"
+        ],
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "title": "serial",
+    "version": "v0"
+  },
+  "openapi": "3.0.1",
+  "paths": {
+    "/system/serial": {
+      "post": {
+        "operationId": "addSerialRule",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SerialRuleBo"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "serial-rule-controller"
+        ]
+      },
+      "put": {
+        "operationId": "editSerialRule",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SerialRuleBo"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RVoid"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "serial-rule-controller"
+        ]
+      }
+    },
+    "/system/serial/list": {
+      "get": {
+        "operationId": "listSerialRule",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "isAsc",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "keyword",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "orderByColumn",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageNum",
+            "required": false,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RPageResultSerialRuleVo"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "serial-rule-controller"
+        ]
+      }
+    },
+    "/system/serial/preview": {
+      "post": {
+        "operationId": "previewSerialRule",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SerialRuleBo"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RString"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "serial-rule-controller"
+        ]
+      }
+    }
+  }
+}

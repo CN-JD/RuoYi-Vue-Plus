@@ -1,0 +1,155 @@
+{
+  "components": {
+    "schemas": {
+      "DataChangeVo": {
+        "properties": {
+          "actor": {
+            "type": "string"
+          },
+          "bizKey": {
+            "type": "string"
+          },
+          "changedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "fieldName": {
+            "type": "string"
+          },
+          "moduleKey": {
+            "type": "string"
+          },
+          "newValue": {
+            "nullable": true,
+            "type": "string"
+          },
+          "oldValue": {
+            "nullable": true,
+            "type": "string"
+          },
+          "operation": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "actor",
+          "bizKey",
+          "changedAt",
+          "fieldName",
+          "moduleKey",
+          "operation"
+        ],
+        "type": "object"
+      },
+      "PageResultDataChangeVo": {
+        "properties": {
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/DataChangeVo"
+            },
+            "type": "array"
+          },
+          "total": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "RPageResultDataChangeVo": {
+        "properties": {
+          "code": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "data": {
+            "$ref": "#/components/schemas/PageResultDataChangeVo"
+          },
+          "msg": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "title": "dataChange",
+    "version": "v0"
+  },
+  "openapi": "3.0.1",
+  "paths": {
+    "/system/dataChange/list": {
+      "get": {
+        "operationId": "listDataChange",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "code",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "isAsc",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "module",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "orderByColumn",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageNum",
+            "required": false,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RPageResultDataChangeVo"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "data-change-controller"
+        ]
+      }
+    }
+  }
+}
