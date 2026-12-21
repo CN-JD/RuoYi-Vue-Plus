@@ -57,7 +57,9 @@ public interface FlwTaskMapper extends BaseMapperPlus<FlowTask, FlowTaskVo>, MPJ
             .inIfNotEmpty("d", FlowDefinition::getCategory, categoryIds)
             .betweenParams("t", FlowTask::getCreateTime, params, "beginTime", "endTime")
             .eqIfText("uu", FlowUser::getProcessedBy, userId)
-            .eq(userId != null && !userId.isBlank(), "i", FlowInstance::getFlowStatus, BusinessStatusEnum.WAITING.getStatus())
+            .apply(userId != null && !userId.isBlank(),
+                "(i.flow_status = {0} OR (i.business_id LIKE 'doc:%' AND i.flow_status IN ({1},{2})))",
+                BusinessStatusEnum.WAITING.getStatus(), BusinessStatusEnum.BACK.getStatus(), BusinessStatusEnum.CANCEL.getStatus())
             .orderByDesc("t", FlowTask::getCreateTime)
             .orderByDesc("t", FlowTask::getUpdateTime)
             .page(page, FlowTaskVo.class);

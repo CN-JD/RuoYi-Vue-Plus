@@ -1,0 +1,6 @@
+{
+  "name": "application-definition-experiment",
+  "private": true,
+  "scripts": { "test": "node --test check.test.mjs loan.test.mjs storage.test.mjs registration.test.mjs view.test.mjs release.test.mjs codegen.test.mjs creation/creation.test.mjs", "check": "node check.mjs" },
+  "dependencies": { "ajv": "8.20.0", "jsonc-parser": "3.3.1" }
+}

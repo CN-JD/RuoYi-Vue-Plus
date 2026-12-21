@@ -1,0 +1,59 @@
+{
+  "model": "Qwen3-1.7B-Q8_0",
+  "ms": 34750,
+  "usage": {
+    "completion_tokens": 214,
+    "prompt_tokens": 462,
+    "total_tokens": 676,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    }
+  },
+  "output": {
+    "fields": [
+      "applyDate",
+      "reason",
+      "items"
+    ],
+    "columns": [
+      "lineNo",
+      "itemCode",
+      "specification",
+      "unit",
+      "quantity"
+    ],
+    "summary": [
+      "applicantName",
+      "status",
+      "version"
+    ],
+    "approveLabel": "批准",
+    "opinion": "required",
+    "workflow": [
+      "add",
+      "edit",
+      "submit",
+      "withdraw",
+      "approve",
+      "reject",
+      "void"
+    ],
+    "tests": [
+      {
+        "action": "add",
+        "scenario": "正常新增申请",
+        "expected": "申请单号生成，状态为 DRAFT，申请人填写，版本更新"
+      },
+      {
+        "action": "submit",
+        "scenario": "提交申请",
+        "expected": "申请状态变为 PENDING，提交时间记录"
+      },
+      {
+        "action": "approve",
+        "scenario": "批准申请",
+        "expected": "状态变为 APPROVED，批准意见填写，审批人签注"
+      }
+    ]
+  }
+}

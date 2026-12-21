@@ -1,0 +1,127 @@
+{
+  "previous": {
+    "fields": [
+      "applyDate",
+      "reason",
+      "items"
+    ],
+    "columns": [
+      "lineNo",
+      "itemCode",
+      "specification",
+      "unit",
+      "quantity"
+    ],
+    "summary": [
+      "applicantName",
+      "status",
+      "version"
+    ],
+    "approveLabel": "批准",
+    "opinion": "required",
+    "workflow": [
+      "add",
+      "edit",
+      "submit",
+      "withdraw",
+      "approve",
+      "reject",
+      "void"
+    ],
+    "tests": [
+      {
+        "action": "add",
+        "scenario": "正常新增申请",
+        "expected": "申请单号生成，状态为 DRAFT，申请人填写，版本更新"
+      },
+      {
+        "action": "submit",
+        "scenario": "提交申请",
+        "expected": "申请状态变为 PENDING，提交时间记录"
+      },
+      {
+        "action": "approve",
+        "scenario": "批准申请",
+        "expected": "状态变为 APPROVED，批准意见填写，审批人签注"
+      }
+    ]
+  },
+  "feedback": "将 summary 调整为版本 version、状态 status、申请人 applicantName。approveLabel 必须为“批准并签注”。opinion 保持 required。tests 必须包括有意见批准、空白意见拒绝且不新增历史、本人自审拒绝。",
+  "model": "Qwen3-1.7B-Q8_0",
+  "ms": 40758,
+  "usage": {
+    "completion_tokens": 364,
+    "prompt_tokens": 243,
+    "total_tokens": 607,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    }
+  },
+  "output": {
+    "fields": [
+      "applyDate",
+      "reason",
+      "items"
+    ],
+    "columns": [
+      "lineNo",
+      "itemCode",
+      "specification",
+      "unit",
+      "quantity"
+    ],
+    "summary": [
+      "version",
+      "status",
+      "applicantName"
+    ],
+    "approveLabel": "批准并签注",
+    "opinion": "required",
+    "workflow": [
+      "add",
+      "edit",
+      "submit",
+      "withdraw",
+      "approve",
+      "reject",
+      "void"
+    ],
+    "tests": [
+      {
+        "action": "add",
+        "scenario": "正常新增申请",
+        "expected": "申请单号生成，状态为 DRAFT，申请人填写，版本更新"
+      },
+      {
+        "action": "submit",
+        "scenario": "提交申请",
+        "expected": "申请状态变为 PENDING，提交时间记录"
+      },
+      {
+        "action": "approve",
+        "scenario": "批准申请",
+        "expected": "状态变为 APPROVED，批准意见填写，审批人签注"
+      },
+      {
+        "action": "approve",
+        "scenario": "意见批准",
+        "expected": "状态变为 APPROVED，批准意见填写，审批人签注"
+      },
+      {
+        "action": "reject",
+        "scenario": "空白意见拒绝",
+        "expected": "状态变为 REJECTED，无意见填写，审批人签注"
+      },
+      {
+        "action": "reject",
+        "scenario": "本人自审拒绝",
+        "expected": "状态变为 REJECTED，无意见填写，审批人签注"
+      },
+      {
+        "action": "withdraw",
+        "scenario": "不新增历史",
+        "expected": "不新增历史记录"
+      }
+    ]
+  }
+}

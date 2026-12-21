@@ -1,0 +1,23 @@
+[
+  {
+    "version": "2.0.0",
+    "changes": {
+      "/lifecycle/actions/approve/label": "复核并调账"
+    }
+  },
+  {
+    "version": "3.0.0",
+    "changes": {
+      "/lifecycle/actions/approve/label": "确认盘点差异"
+    }
+  },
+  {
+    "version": "4.0.0",
+    "changes": {
+      "/lifecycle/actions/submit/requireNonBlank": [
+        "note"
+      ],
+      "/lifecycle/actions/submit/label": "填写说明并提交"
+    }
+  }
+]

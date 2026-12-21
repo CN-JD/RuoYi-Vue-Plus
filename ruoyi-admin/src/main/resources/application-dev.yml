@@ -323,3 +323,16 @@ justauth:
       client-id: 10**********6
       client-secret: 1f7d08**********5b7**********29e
       redirect-uri: ${justauth.address}/social-callback?source=gitea
+erp:
+  requisition:
+    assistant:
+      enabled: true
+      users: ""
+--- # 本地大模型抽取配置
+ai:
+  extraction:
+    enabled: true
+    endpoint: http://127.0.0.1:7863/v1/chat/completions
+    model: cn:hy4flash-free
+    key: ${AI_EXTRACTION_KEY:}
+    timeout-ms: 10000

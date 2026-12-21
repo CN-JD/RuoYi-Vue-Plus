@@ -18,6 +18,8 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <java.version>21</java.version>
+        <!-- The editor owns target/classes and target/generated-sources. CLI verification uses a separate tree. -->
+        <pilot.output>target</pilot.output>
 
         <!-- Spring 生态依赖版本 -->
         <spring-boot.version>4.1.2</spring-boot.version>
@@ -484,6 +486,7 @@
     <packaging>pom</packaging>
 
     <build>
+        <directory>${pilot.output}</directory>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

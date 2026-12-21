@@ -1,0 +1,96 @@
+[
+  {
+    "model": "cn:hy4flash-free",
+    "results": [
+      {
+        "i": 0,
+        "name": "requisition",
+        "status": 200,
+        "tokens": 507,
+        "bareJSON": true,
+        "plan": {
+          "fields": [
+            "applyDate",
+            "reason",
+            "items"
+          ],
+          "columns": [
+            "lineNo",
+            "itemCode",
+            "specification",
+            "unit",
+            "quantity"
+          ]
+        },
+        "correct": true,
+        "ms": 2962
+      },
+      {
+        "i": 1,
+        "name": "requisition",
+        "status": 503,
+        "ms": 217
+      }
+    ]
+  },
+  {
+    "model": "cn:hy4flash-free",
+    "results": [
+      {
+        "i": 0,
+        "name": "requisition",
+        "attempts": [
+          503,
+          503,
+          503
+        ],
+        "status": 503,
+        "ms": 15648
+      },
+      {
+        "i": 1,
+        "name": "requisition",
+        "attempts": [
+          503,
+          503,
+          503
+        ],
+        "status": 503,
+        "ms": 15722
+      },
+      {
+        "i": 2,
+        "name": "equipment-loan",
+        "attempts": [
+          503,
+          503,
+          503
+        ],
+        "status": 503,
+        "ms": 15629
+      },
+      {
+        "i": 3,
+        "name": "equipment-loan",
+        "attempts": [
+          503,
+          503
+        ],
+        "error": "ECONNREFUSED",
+        "ms": 15393
+      }
+    ]
+  },
+  {
+    "model": "cn:hy4flash-free",
+    "results": [
+      {
+        "i": 0,
+        "name": "requisition",
+        "attempts": [],
+        "error": "ECONNREFUSED",
+        "ms": 18
+      }
+    ]
+  }
+]

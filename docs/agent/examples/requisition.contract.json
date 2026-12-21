@@ -1,0 +1,27 @@
+{
+  "profile": "document",
+  "applicationId": "erp.requisition",
+  "root": "request",
+  "collections": {
+    "items": "line"
+  },
+  "sources": {
+    "request": {
+      "documentNo": "serial",
+      "applicantId": "actor.id",
+      "applicantName": "actor.username",
+      "deptId": "actor.department",
+      "definitionVersion": "generated",
+      "submitTime": "effect",
+      "approveBy": "effect",
+      "approveTime": "effect"
+    },
+    "line": {
+      "lineNo": "position",
+      "categoryCode": "snapshot",
+      "itemName": "snapshot",
+      "specification": "snapshot",
+      "unit": "snapshot"
+    }
+  }
+}

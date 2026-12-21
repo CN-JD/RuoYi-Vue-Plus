@@ -1,0 +1,3692 @@
+{
+  "1": {
+    "formatVersion": "0.2",
+    "application": {
+      "id": "erp.requisition",
+      "definitionVersion": "0.1.0",
+      "label": "办公物品领用申请",
+      "root": "request",
+      "scope": "singleOrganization"
+    },
+    "entities": {
+      "request": {
+        "key": "id",
+        "fields": {
+          "id": {
+            "type": "id",
+            "source": "generated"
+          },
+          "documentNo": {
+            "type": "string",
+            "label": "申请单号",
+            "source": "serial",
+            "unique": true
+          },
+          "applicantId": {
+            "type": "id",
+            "source": "actor.id",
+            "capture": "create"
+          },
+          "applicantName": {
+            "type": "string",
+            "label": "申请人",
+            "source": "actor.username",
+            "capture": "create"
+          },
+          "deptId": {
+            "type": "id",
+            "source": "actor.department",
+            "capture": "create",
+            "missing": "0"
+          },
+          "applyDate": {
+            "type": "date",
+            "label": "申请日期",
+            "source": "input",
+            "required": true,
+            "initial": "client.today"
+          },
+          "reason": {
+            "type": "string",
+            "label": "领用事由",
+            "source": "input",
+            "required": true,
+            "nonBlank": true,
+            "maxLength": 200
+          },
+          "status": {
+            "type": "state",
+            "label": "状态",
+            "source": "transition"
+          },
+          "definitionVersion": {
+            "type": "integer",
+            "source": "generated",
+            "min": 1
+          },
+          "version": {
+            "type": "integer",
+            "label": "版本",
+            "source": "revision",
+            "min": 1
+          },
+          "submitTime": {
+            "type": "datetime",
+            "source": "effect",
+            "nullable": true
+          },
+          "approveBy": {
+            "type": "id",
+            "source": "effect",
+            "nullable": true
+          },
+          "approveTime": {
+            "type": "datetime",
+            "source": "effect",
+            "nullable": true
+          },
+          "allowedActions": {
+            "type": "actionSet",
+            "source": "authorization",
+            "transient": true
+          }
+        },
+        "collections": {
+          "items": {
+            "label": "领用明细",
+            "entity": "line",
+            "ownership": "exclusive",
+            "minItems": 1,
+            "maxItems": 100,
+            "uniqueBy": [
+              "itemCode"
+            ],
+            "orderBy": "lineNo",
+            "write": "replaceAll",
+            "rowKey": {
+              "new": "omit",
+              "retained": "echoOwnedPositiveId"
+            },
+            "catalog": {
+              "query": "supplies",
+              "key": "itemCode",
+              "capture": "newRow"
+            }
+          }
+        }
+      },
+      "line": {
+        "key": "id",
+        "fields": {
+          "id": {
+            "type": "id",
+            "source": "generated"
+          },
+          "lineNo": {
+            "type": "integer",
+            "label": "行",
+            "source": "position",
+            "min": 1
+          },
+          "itemCode": {
+            "type": "string",
+            "label": "办公用品",
+            "source": "input",
+            "required": true,
+            "nonBlank": true,
+            "immutable": true
+          },
+          "categoryCode": {
+            "type": "string",
+            "source": "snapshot"
+          },
+          "itemName": {
+            "type": "string",
+            "label": "名称",
+            "source": "snapshot"
+          },
+          "specification": {
+            "type": "string",
+            "label": "规格",
+            "source": "snapshot"
+          },
+          "unit": {
+            "type": "string",
+            "label": "单位",
+            "source": "snapshot"
+          },
+          "quantity": {
+            "type": "integer",
+            "label": "数量",
+            "source": "input",
+            "required": true,
+            "min": 1,
+            "max": 1000000,
+            "initial": 1
+          }
+        }
+      }
+    },
+    "queries": {
+      "list": {
+        "permission": "list",
+        "scope": "visible",
+        "operation": "listRequisition",
+        "filters": {
+          "keyword": {
+            "field": "documentNo",
+            "match": "contains",
+            "trim": true
+          },
+          "status": {
+            "field": "status",
+            "match": "equal"
+          }
+        },
+        "page": {
+          "first": 1,
+          "size": 10,
+          "maxSize": 100
+        },
+        "sort": [
+          {
+            "field": "id",
+            "direction": "desc"
+          }
+        ]
+      },
+      "detail": {
+        "permission": "query",
+        "scope": "visible",
+        "operation": "getRequisition"
+      },
+      "history": {
+        "permission": "history",
+        "scope": "visible",
+        "operation": "getRequisitionHistory"
+      },
+      "supplies": {
+        "permission": "list",
+        "scope": "catalog",
+        "operation": "getSupplies",
+        "provider": "erp.officeSupplies",
+        "requiresCategory": {
+          "kind": "ERP_SUPPLY",
+          "code": "OFFICE"
+        },
+        "columns": [
+          "itemCode",
+          "itemName",
+          "categoryCode",
+          "specification",
+          "unit"
+        ]
+      }
+    },
+    "access": {
+      "permissionPrefix": "erp:requisition:",
+      "roles": {
+        "owner": {
+          "actorMatches": "applicantId"
+        },
+        "admin": {
+          "principal": "superAdmin"
+        },
+        "auditor": {
+          "permission": "audit"
+        },
+        "departmentReviewer": {
+          "all": [
+            {
+              "anyPermission": [
+                "approve",
+                "reject"
+              ]
+            },
+            {
+              "activeGroup": "ERP_APPROVER"
+            },
+            {
+              "positiveDepartmentMatches": "deptId"
+            }
+          ]
+        }
+      },
+      "policies": {
+        "visible": {
+          "any": [
+            {
+              "role": "owner"
+            },
+            {
+              "role": "admin"
+            },
+            {
+              "role": "auditor"
+            },
+            {
+              "all": [
+                {
+                  "role": "departmentReviewer"
+                },
+                {
+                  "not": {
+                    "state": "DRAFT"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "reviewOther": {
+          "all": [
+            {
+              "not": {
+                "role": "owner"
+              }
+            },
+            {
+              "any": [
+                {
+                  "role": "admin"
+                },
+                {
+                  "role": "departmentReviewer"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "lifecycle": {
+      "stateField": "status",
+      "states": {
+        "DRAFT": "草稿",
+        "PENDING": "待审批",
+        "APPROVED": "已批准",
+        "REJECTED": "已驳回",
+        "VOIDED": "已作废"
+      },
+      "inputs": {
+        "save": {
+          "project": "aggregateInputs"
+        },
+        "decision": {
+          "fields": {
+            "opinion": {
+              "type": "string",
+              "label": "意见",
+              "maxLength": 200
+            }
+          }
+        }
+      },
+      "actions": {
+        "add": {
+          "label": "新增申请",
+          "operation": "addRequisition",
+          "input": "save",
+          "create": true,
+          "to": "DRAFT"
+        },
+        "edit": {
+          "label": "编辑",
+          "operation": "editRequisition",
+          "input": "save",
+          "from": [
+            "DRAFT",
+            "REJECTED"
+          ],
+          "to": "$same",
+          "guard": {
+            "role": "owner"
+          }
+        },
+        "submit": {
+          "label": "提交",
+          "operation": "submitRequisition",
+          "input": "decision",
+          "from": [
+            "DRAFT",
+            "REJECTED"
+          ],
+          "to": "PENDING",
+          "guard": {
+            "role": "owner"
+          },
+          "set": {
+            "submitTime": "server.now"
+          }
+        },
+        "withdraw": {
+          "label": "撤回",
+          "operation": "withdrawRequisition",
+          "input": "decision",
+          "from": [
+            "PENDING"
+          ],
+          "to": "DRAFT",
+          "guard": {
+            "role": "owner"
+          },
+          "set": {
+            "submitTime": null
+          }
+        },
+        "approve": {
+          "checkGuardBeforeReplay": true,
+          "label": "批准",
+          "operation": "approveRequisition",
+          "input": "decision",
+          "from": [
+            "PENDING"
+          ],
+          "to": "APPROVED",
+          "guard": {
+            "policy": "reviewOther"
+          },
+          "set": {
+            "approveBy": "actor.id",
+            "approveTime": "server.now"
+          }
+        },
+        "reject": {
+          "checkGuardBeforeReplay": true,
+          "label": "驳回",
+          "operation": "rejectRequisition",
+          "input": "decision",
+          "from": [
+            "PENDING"
+          ],
+          "to": "REJECTED",
+          "guard": {
+            "policy": "reviewOther"
+          },
+          "requireNonBlank": [
+            "opinion"
+          ]
+        },
+        "void": {
+          "label": "作废",
+          "operation": "voidRequisition",
+          "input": "decision",
+          "from": [
+            "DRAFT",
+            "REJECTED"
+          ],
+          "to": "VOIDED",
+          "guard": {
+            "role": "owner"
+          }
+        }
+      }
+    },
+    "execution": {
+      "actor": "session.current",
+      "actionPermission": "actionKey",
+      "existingRecordScope": "visible",
+      "serial": {
+        "rule": "ERP_LY",
+        "transaction": "independent",
+        "when": "create"
+      },
+      "revision": {
+        "field": "version",
+        "initial": 1,
+        "increment": 1,
+        "onCreate": "omit",
+        "onUpdate": "required",
+        "check": "expectedVersionAndState"
+      },
+      "idempotency": {
+        "handler": "erp.documentRequests",
+        "header": "Idempotency-Key",
+        "pattern": "^[a-z0-9_-]{16,64}$",
+        "key": [
+          "actor.id",
+          "operationCode",
+          "requestId"
+        ],
+        "operationPrefix": "requisition.",
+        "compare": [
+          "targetId",
+          "boundInput"
+        ],
+        "replay": "firstReceipt"
+      },
+      "transaction": {
+        "unit": "oneAction",
+        "lockOrder": [
+          "idempotencyRecord",
+          "existingRoot"
+        ],
+        "atomic": [
+          "aggregate",
+          "history",
+          "changes",
+          "receipt"
+        ]
+      },
+      "handlers": {
+        "byInput": {
+          "save": "erp.requisition.save",
+          "decision": "erp.requisition.transition"
+        }
+      },
+      "receipt": [
+        "id",
+        "documentNo",
+        "version",
+        "status"
+      ]
+    },
+    "audit": {
+      "history": {
+        "documentType": "requisition",
+        "frequency": "perVersion",
+        "order": "versionAsc",
+        "columns": [
+          "version",
+          "actionCode",
+          "fromStatus",
+          "toStatus",
+          "operatorName",
+          "opinion",
+          "createTime"
+        ]
+      },
+      "changes": {
+        "handler": "system.changeRecorder",
+        "module": "requisition",
+        "businessKey": "documentNo",
+        "mode": "changedOnly",
+        "fields": [
+          "status",
+          "applyDate",
+          "reason"
+        ],
+        "rows": {
+          "items": {
+            "fields": [
+              "lineNo",
+              "itemCode",
+              "quantity"
+            ]
+          }
+        }
+      }
+    },
+    "views": {
+      "list": {
+        "query": "list",
+        "filters": [
+          "keyword",
+          "status"
+        ],
+        "columns": [
+          "documentNo",
+          "applicantName",
+          "applyDate",
+          "reason",
+          "status"
+        ],
+        "stateTags": {
+          "APPROVED": "success",
+          "PENDING": "warning"
+        },
+        "createAction": "add",
+        "rowActions": "allowedActions",
+        "inspect": "detail"
+      },
+      "form": {
+        "create": "add",
+        "update": "edit",
+        "load": "detail",
+        "saveLabel": "保存草稿",
+        "summary": [
+          "applicantName",
+          "status",
+          "version"
+        ],
+        "fields": [
+          "applyDate",
+          "reason",
+          "items"
+        ],
+        "trim": [
+          "reason"
+        ],
+        "tables": {
+          "items": {
+            "columns": [
+              "lineNo",
+              "itemCode",
+              "specification",
+              "unit",
+              "quantity"
+            ],
+            "optionLabel": [
+              "itemCode",
+              "itemName"
+            ],
+            "initialRows": 1,
+            "controls": [
+              "append",
+              "moveUp",
+              "remove"
+            ]
+          }
+        }
+      },
+      "detail": {
+        "layout": "form",
+        "readOnly": true,
+        "optionalTimeline": "history"
+      },
+      "dialogs": {
+        "byInput": {
+          "decision": "confirm"
+        },
+        "byAction": {
+          "reject": {
+            "prompt": "opinion",
+            "trim": true
+          }
+        }
+      }
+    },
+    "extensions": {
+      "assistant": {
+        "optional": true,
+        "context": "add",
+        "permissions": [
+          "list",
+          "add"
+        ],
+        "availability": "requisitionAssistantEnabled",
+        "preview": "previewRequisition",
+        "correlation": "revision",
+        "apply": "localDraftOnly"
+      }
+    }
+  },
+  "2": {
+    "formatVersion": "0.2",
+    "application": {
+      "id": "erp.requisition",
+      "definitionVersion": "0.2.0",
+      "label": "办公物品领用申请",
+      "root": "request",
+      "scope": "singleOrganization"
+    },
+    "entities": {
+      "request": {
+        "key": "id",
+        "fields": {
+          "id": {
+            "type": "id",
+            "source": "generated"
+          },
+          "documentNo": {
+            "type": "string",
+            "label": "申请单号",
+            "source": "serial",
+            "unique": true
+          },
+          "applicantId": {
+            "type": "id",
+            "source": "actor.id",
+            "capture": "create"
+          },
+          "applicantName": {
+            "type": "string",
+            "label": "申请人",
+            "source": "actor.username",
+            "capture": "create"
+          },
+          "deptId": {
+            "type": "id",
+            "source": "actor.department",
+            "capture": "create",
+            "missing": "0"
+          },
+          "applyDate": {
+            "type": "date",
+            "label": "申请日期",
+            "source": "input",
+            "required": true,
+            "initial": "client.today"
+          },
+          "reason": {
+            "type": "string",
+            "label": "领用事由",
+            "source": "input",
+            "required": true,
+            "nonBlank": true,
+            "maxLength": 200
+          },
+          "status": {
+            "type": "state",
+            "label": "状态",
+            "source": "transition"
+          },
+          "definitionVersion": {
+            "type": "integer",
+            "source": "generated",
+            "min": 1
+          },
+          "version": {
+            "type": "integer",
+            "label": "版本",
+            "source": "revision",
+            "min": 1
+          },
+          "submitTime": {
+            "type": "datetime",
+            "source": "effect",
+            "nullable": true
+          },
+          "approveBy": {
+            "type": "id",
+            "source": "effect",
+            "nullable": true
+          },
+          "approveTime": {
+            "type": "datetime",
+            "source": "effect",
+            "nullable": true
+          },
+          "allowedActions": {
+            "type": "actionSet",
+            "source": "authorization",
+            "transient": true
+          }
+        },
+        "collections": {
+          "items": {
+            "label": "领用明细",
+            "entity": "line",
+            "ownership": "exclusive",
+            "minItems": 1,
+            "maxItems": 100,
+            "uniqueBy": [
+              "itemCode"
+            ],
+            "orderBy": "lineNo",
+            "write": "replaceAll",
+            "rowKey": {
+              "new": "omit",
+              "retained": "echoOwnedPositiveId"
+            },
+            "catalog": {
+              "query": "supplies",
+              "key": "itemCode",
+              "capture": "newRow"
+            }
+          }
+        }
+      },
+      "line": {
+        "key": "id",
+        "fields": {
+          "id": {
+            "type": "id",
+            "source": "generated"
+          },
+          "lineNo": {
+            "type": "integer",
+            "label": "行",
+            "source": "position",
+            "min": 1
+          },
+          "itemCode": {
+            "type": "string",
+            "label": "办公用品",
+            "source": "input",
+            "required": true,
+            "nonBlank": true,
+            "immutable": true
+          },
+          "categoryCode": {
+            "type": "string",
+            "source": "snapshot"
+          },
+          "itemName": {
+            "type": "string",
+            "label": "名称",
+            "source": "snapshot"
+          },
+          "specification": {
+            "type": "string",
+            "label": "规格",
+            "source": "snapshot"
+          },
+          "unit": {
+            "type": "string",
+            "label": "单位",
+            "source": "snapshot"
+          },
+          "quantity": {
+            "type": "integer",
+            "label": "数量",
+            "source": "input",
+            "required": true,
+            "min": 1,
+            "max": 1000000,
+            "initial": 1
+          }
+        }
+      }
+    },
+    "queries": {
+      "list": {
+        "permission": "list",
+        "scope": "visible",
+        "operation": "listRequisition",
+        "filters": {
+          "keyword": {
+            "field": "documentNo",
+            "match": "contains",
+            "trim": true
+          },
+          "status": {
+            "field": "status",
+            "match": "equal"
+          }
+        },
+        "page": {
+          "first": 1,
+          "size": 10,
+          "maxSize": 100
+        },
+        "sort": [
+          {
+            "field": "id",
+            "direction": "desc"
+          }
+        ]
+      },
+      "detail": {
+        "permission": "query",
+        "scope": "visible",
+        "operation": "getRequisition"
+      },
+      "history": {
+        "permission": "history",
+        "scope": "visible",
+        "operation": "getRequisitionHistory"
+      },
+      "supplies": {
+        "permission": "list",
+        "scope": "catalog",
+        "operation": "getSupplies",
+        "provider": "erp.officeSupplies",
+        "requiresCategory": {
+          "kind": "ERP_SUPPLY",
+          "code": "OFFICE"
+        },
+        "columns": [
+          "itemCode",
+          "itemName",
+          "categoryCode",
+          "specification",
+          "unit"
+        ]
+      }
+    },
+    "access": {
+      "permissionPrefix": "erp:requisition:",
+      "roles": {
+        "owner": {
+          "actorMatches": "applicantId"
+        },
+        "admin": {
+          "principal": "superAdmin"
+        },
+        "auditor": {
+          "permission": "audit"
+        },
+        "departmentReviewer": {
+          "all": [
+            {
+              "anyPermission": [
+                "approve",
+                "reject"
+              ]
+            },
+            {
+              "activeGroup": "ERP_APPROVER"
+            },
+            {
+              "positiveDepartmentMatches": "deptId"
+            }
+          ]
+        }
+      },
+      "policies": {
+        "visible": {
+          "any": [
+            {
+              "role": "owner"
+            },
+            {
+              "role": "admin"
+            },
+            {
+              "role": "auditor"
+            },
+            {
+              "all": [
+                {
+                  "role": "departmentReviewer"
+                },
+                {
+                  "not": {
+                    "state": "DRAFT"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "reviewOther": {
+          "all": [
+            {
+              "not": {
+                "role": "owner"
+              }
+            },
+            {
+              "any": [
+                {
+                  "role": "admin"
+                },
+                {
+                  "role": "departmentReviewer"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "lifecycle": {
+      "stateField": "status",
+      "states": {
+        "DRAFT": "草稿",
+        "PENDING": "待审批",
+        "APPROVED": "已批准",
+        "REJECTED": "已驳回",
+        "VOIDED": "已作废"
+      },
+      "inputs": {
+        "save": {
+          "project": "aggregateInputs"
+        },
+        "decision": {
+          "fields": {
+            "opinion": {
+              "type": "string",
+              "label": "意见",
+              "maxLength": 200
+            }
+          }
+        }
+      },
+      "actions": {
+        "add": {
+          "label": "新增申请",
+          "operation": "addRequisition",
+          "input": "save",
+          "create": true,
+          "to": "DRAFT"
+        },
+        "edit": {
+          "label": "编辑",
+          "operation": "editRequisition",
+          "input": "save",
+          "from": [
+            "DRAFT",
+            "REJECTED"
+          ],
+          "to": "$same",
+          "guard": {
+            "role": "owner"
+          }
+        },
+        "submit": {
+          "label": "提交",
+          "operation": "submitRequisition",
+          "input": "decision",
+          "from": [
+            "DRAFT",
+            "REJECTED"
+          ],
+          "to": "PENDING",
+          "guard": {
+            "role": "owner"
+          },
+          "set": {
+            "submitTime": "server.now"
+          }
+        },
+        "withdraw": {
+          "label": "撤回",
+          "operation": "withdrawRequisition",
+          "input": "decision",
+          "from": [
+            "PENDING"
+          ],
+          "to": "DRAFT",
+          "guard": {
+            "role": "owner"
+          },
+          "set": {
+            "submitTime": null
+          }
+        },
+        "approve": {
+          "checkGuardBeforeReplay": true,
+          "label": "批准并签注",
+          "operation": "approveRequisition",
+          "input": "decision",
+          "from": [
+            "PENDING"
+          ],
+          "to": "APPROVED",
+          "guard": {
+            "policy": "reviewOther"
+          },
+          "set": {
+            "approveBy": "actor.id",
+            "approveTime": "server.now"
+          },
+          "requireNonBlank": [
+            "opinion"
+          ]
+        },
+        "reject": {
+          "checkGuardBeforeReplay": true,
+          "label": "驳回",
+          "operation": "rejectRequisition",
+          "input": "decision",
+          "from": [
+            "PENDING"
+          ],
+          "to": "REJECTED",
+          "guard": {
+            "policy": "reviewOther"
+          },
+          "requireNonBlank": [
+            "opinion"
+          ]
+        },
+        "void": {
+          "label": "作废",
+          "operation": "voidRequisition",
+          "input": "decision",
+          "from": [
+            "DRAFT",
+            "REJECTED"
+          ],
+          "to": "VOIDED",
+          "guard": {
+            "role": "owner"
+          }
+        }
+      }
+    },
+    "execution": {
+      "actor": "session.current",
+      "actionPermission": "actionKey",
+      "existingRecordScope": "visible",
+      "serial": {
+        "rule": "ERP_LY",
+        "transaction": "independent",
+        "when": "create"
+      },
+      "revision": {
+        "field": "version",
+        "initial": 1,
+        "increment": 1,
+        "onCreate": "omit",
+        "onUpdate": "required",
+        "check": "expectedVersionAndState"
+      },
+      "idempotency": {
+        "handler": "erp.documentRequests",
+        "header": "Idempotency-Key",
+        "pattern": "^[a-z0-9_-]{16,64}$",
+        "key": [
+          "actor.id",
+          "operationCode",
+          "requestId"
+        ],
+        "operationPrefix": "requisition.",
+        "compare": [
+          "targetId",
+          "boundInput"
+        ],
+        "replay": "firstReceipt"
+      },
+      "transaction": {
+        "unit": "oneAction",
+        "lockOrder": [
+          "idempotencyRecord",
+          "existingRoot"
+        ],
+        "atomic": [
+          "aggregate",
+          "history",
+          "changes",
+          "receipt"
+        ]
+      },
+      "handlers": {
+        "byInput": {
+          "save": "erp.requisition.save",
+          "decision": "erp.requisition.transition"
+        }
+      },
+      "receipt": [
+        "id",
+        "documentNo",
+        "version",
+        "status"
+      ]
+    },
+    "audit": {
+      "history": {
+        "documentType": "requisition",
+        "frequency": "perVersion",
+        "order": "versionAsc",
+        "columns": [
+          "version",
+          "actionCode",
+          "fromStatus",
+          "toStatus",
+          "operatorName",
+          "opinion",
+          "createTime"
+        ]
+      },
+      "changes": {
+        "handler": "system.changeRecorder",
+        "module": "requisition",
+        "businessKey": "documentNo",
+        "mode": "changedOnly",
+        "fields": [
+          "status",
+          "applyDate",
+          "reason"
+        ],
+        "rows": {
+          "items": {
+            "fields": [
+              "lineNo",
+              "itemCode",
+              "quantity"
+            ]
+          }
+        }
+      }
+    },
+    "views": {
+      "list": {
+        "query": "list",
+        "filters": [
+          "keyword",
+          "status"
+        ],
+        "columns": [
+          "documentNo",
+          "applicantName",
+          "applyDate",
+          "reason",
+          "status"
+        ],
+        "stateTags": {
+          "APPROVED": "success",
+          "PENDING": "warning"
+        },
+        "createAction": "add",
+        "rowActions": "allowedActions",
+        "inspect": "detail"
+      },
+      "form": {
+        "create": "add",
+        "update": "edit",
+        "load": "detail",
+        "saveLabel": "保存草稿",
+        "summary": [
+          "version",
+          "status",
+          "applicantName"
+        ],
+        "fields": [
+          "applyDate",
+          "reason",
+          "items"
+        ],
+        "trim": [
+          "reason"
+        ],
+        "tables": {
+          "items": {
+            "columns": [
+              "lineNo",
+              "itemCode",
+              "specification",
+              "unit",
+              "quantity"
+            ],
+            "optionLabel": [
+              "itemCode",
+              "itemName"
+            ],
+            "initialRows": 1,
+            "controls": [
+              "append",
+              "moveUp",
+              "remove"
+            ]
+          }
+        }
+      },
+      "detail": {
+        "layout": "form",
+        "readOnly": true,
+        "optionalTimeline": "history"
+      },
+      "dialogs": {
+        "byInput": {
+          "decision": "confirm"
+        },
+        "byAction": {
+          "reject": {
+            "prompt": "opinion",
+            "trim": true
+          }
+        }
+      }
+    },
+    "extensions": {
+      "assistant": {
+        "optional": true,
+        "context": "add",
+        "permissions": [
+          "list",
+          "add"
+        ],
+        "availability": "requisitionAssistantEnabled",
+        "preview": "previewRequisition",
+        "correlation": "revision",
+        "apply": "localDraftOnly"
+      }
+    }
+  },
+  "3": {
+    "formatVersion": "0.2",
+    "application": {
+      "id": "erp.requisition",
+      "definitionVersion": "0.3.0",
+      "label": "办公物品领用申请",
+      "root": "request",
+      "scope": "singleOrganization"
+    },
+    "entities": {
+      "request": {
+        "key": "id",
+        "fields": {
+          "id": {
+            "type": "id",
+            "source": "generated"
+          },
+          "documentNo": {
+            "type": "string",
+            "label": "申请单号",
+            "source": "serial",
+            "unique": true
+          },
+          "applicantId": {
+            "type": "id",
+            "source": "actor.id",
+            "capture": "create"
+          },
+          "applicantName": {
+            "type": "string",
+            "label": "申请人",
+            "source": "actor.username",
+            "capture": "create"
+          },
+          "deptId": {
+            "type": "id",
+            "source": "actor.department",
+            "capture": "create",
+            "missing": "0"
+          },
+          "applyDate": {
+            "type": "date",
+            "label": "申请日期",
+            "source": "input",
+            "required": true,
+            "initial": "client.today"
+          },
+          "reason": {
+            "type": "string",
+            "label": "领用事由",
+            "source": "input",
+            "required": true,
+            "nonBlank": true,
+            "maxLength": 200
+          },
+          "status": {
+            "type": "state",
+            "label": "状态",
+            "source": "transition"
+          },
+          "definitionVersion": {
+            "type": "integer",
+            "source": "generated",
+            "min": 1
+          },
+          "version": {
+            "type": "integer",
+            "label": "版本",
+            "source": "revision",
+            "min": 1
+          },
+          "submitTime": {
+            "type": "datetime",
+            "source": "effect",
+            "nullable": true
+          },
+          "approveBy": {
+            "type": "id",
+            "source": "effect",
+            "nullable": true
+          },
+          "approveTime": {
+            "type": "datetime",
+            "source": "effect",
+            "nullable": true
+          },
+          "allowedActions": {
+            "type": "actionSet",
+            "source": "authorization",
+            "transient": true
+          }
+        },
+        "collections": {
+          "items": {
+            "label": "领用明细",
+            "entity": "line",
+            "ownership": "exclusive",
+            "minItems": 1,
+            "maxItems": 100,
+            "uniqueBy": [
+              "itemCode"
+            ],
+            "orderBy": "lineNo",
+            "write": "replaceAll",
+            "rowKey": {
+              "new": "omit",
+              "retained": "echoOwnedPositiveId"
+            },
+            "catalog": {
+              "query": "supplies",
+              "key": "itemCode",
+              "capture": "newRow"
+            }
+          }
+        }
+      },
+      "line": {
+        "key": "id",
+        "fields": {
+          "id": {
+            "type": "id",
+            "source": "generated"
+          },
+          "lineNo": {
+            "type": "integer",
+            "label": "行",
+            "source": "position",
+            "min": 1
+          },
+          "itemCode": {
+            "type": "string",
+            "label": "办公用品",
+            "source": "input",
+            "required": true,
+            "nonBlank": true,
+            "immutable": true
+          },
+          "categoryCode": {
+            "type": "string",
+            "source": "snapshot"
+          },
+          "itemName": {
+            "type": "string",
+            "label": "名称",
+            "source": "snapshot"
+          },
+          "specification": {
+            "type": "string",
+            "label": "规格",
+            "source": "snapshot"
+          },
+          "unit": {
+            "type": "string",
+            "label": "单位",
+            "source": "snapshot"
+          },
+          "quantity": {
+            "type": "integer",
+            "label": "数量",
+            "source": "input",
+            "required": true,
+            "min": 1,
+            "max": 1000000,
+            "initial": 1
+          }
+        }
+      }
+    },
+    "queries": {
+      "list": {
+        "permission": "list",
+        "scope": "visible",
+        "operation": "listRequisition",
+        "filters": {
+          "keyword": {
+            "field": "documentNo",
+            "match": "contains",
+            "trim": true
+          },
+          "status": {
+            "field": "status",
+            "match": "equal"
+          }
+        },
+        "page": {
+          "first": 1,
+          "size": 10,
+          "maxSize": 100
+        },
+        "sort": [
+          {
+            "field": "id",
+            "direction": "desc"
+          }
+        ]
+      },
+      "detail": {
+        "permission": "query",
+        "scope": "visible",
+        "operation": "getRequisition"
+      },
+      "history": {
+        "permission": "history",
+        "scope": "visible",
+        "operation": "getRequisitionHistory"
+      },
+      "supplies": {
+        "permission": "list",
+        "scope": "catalog",
+        "operation": "getSupplies",
+        "provider": "erp.officeSupplies",
+        "requiresCategory": {
+          "kind": "ERP_SUPPLY",
+          "code": "OFFICE"
+        },
+        "columns": [
+          "itemCode",
+          "itemName",
+          "categoryCode",
+          "specification",
+          "unit"
+        ]
+      }
+    },
+    "access": {
+      "permissionPrefix": "erp:requisition:",
+      "roles": {
+        "owner": {
+          "actorMatches": "applicantId"
+        },
+        "admin": {
+          "principal": "superAdmin"
+        },
+        "auditor": {
+          "permission": "audit"
+        },
+        "departmentReviewer": {
+          "all": [
+            {
+              "anyPermission": [
+                "approve",
+                "reject"
+              ]
+            },
+            {
+              "activeGroup": "ERP_APPROVER"
+            },
+            {
+              "positiveDepartmentMatches": "deptId"
+            }
+          ]
+        }
+      },
+      "policies": {
+        "visible": {
+          "any": [
+            {
+              "role": "owner"
+            },
+            {
+              "role": "admin"
+            },
+            {
+              "role": "auditor"
+            },
+            {
+              "all": [
+                {
+                  "role": "departmentReviewer"
+                },
+                {
+                  "not": {
+                    "state": "DRAFT"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "reviewOther": {
+          "all": [
+            {
+              "not": {
+                "role": "owner"
+              }
+            },
+            {
+              "any": [
+                {
+                  "role": "admin"
+                },
+                {
+                  "role": "departmentReviewer"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "lifecycle": {
+      "stateField": "status",
+      "states": {
+        "DRAFT": "草稿",
+        "PENDING": "待审批",
+        "APPROVED": "已批准",
+        "REJECTED": "已驳回",
+        "VOIDED": "已作废"
+      },
+      "inputs": {
+        "save": {
+          "project": "aggregateInputs"
+        },
+        "decision": {
+          "fields": {
+            "opinion": {
+              "type": "string",
+              "label": "意见",
+              "maxLength": 200
+            }
+          }
+        }
+      },
+      "actions": {
+        "add": {
+          "label": "新增申请",
+          "operation": "addRequisition",
+          "input": "save",
+          "create": true,
+          "to": "DRAFT"
+        },
+        "edit": {
+          "label": "编辑",
+          "operation": "editRequisition",
+          "input": "save",
+          "from": [
+            "DRAFT",
+            "REJECTED"
+          ],
+          "to": "$same",
+          "guard": {
+            "role": "owner"
+          }
+        },
+        "submit": {
+          "label": "提交",
+          "operation": "submitRequisition",
+          "input": "decision",
+          "from": [
+            "DRAFT",
+            "REJECTED"
+          ],
+          "to": "PENDING",
+          "guard": {
+            "role": "owner"
+          },
+          "set": {
+            "submitTime": "server.now"
+          }
+        },
+        "withdraw": {
+          "label": "撤回",
+          "operation": "withdrawRequisition",
+          "input": "decision",
+          "from": [
+            "PENDING"
+          ],
+          "to": "DRAFT",
+          "guard": {
+            "role": "owner"
+          },
+          "set": {
+            "submitTime": null
+          }
+        },
+        "approve": {
+          "checkGuardBeforeReplay": true,
+          "label": "批准领用",
+          "operation": "approveRequisition",
+          "input": "decision",
+          "from": [
+            "PENDING"
+          ],
+          "to": "APPROVED",
+          "guard": {
+            "policy": "reviewOther"
+          },
+          "set": {
+            "approveBy": "actor.id",
+            "approveTime": "server.now"
+          },
+          "requireNonBlank": [
+            "opinion"
+          ]
+        },
+        "reject": {
+          "checkGuardBeforeReplay": true,
+          "label": "驳回",
+          "operation": "rejectRequisition",
+          "input": "decision",
+          "from": [
+            "PENDING"
+          ],
+          "to": "REJECTED",
+          "guard": {
+            "policy": "reviewOther"
+          },
+          "requireNonBlank": [
+            "opinion"
+          ]
+        },
+        "void": {
+          "label": "作废",
+          "operation": "voidRequisition",
+          "input": "decision",
+          "from": [
+            "DRAFT",
+            "REJECTED"
+          ],
+          "to": "VOIDED",
+          "guard": {
+            "role": "owner"
+          }
+        }
+      }
+    },
+    "execution": {
+      "actor": "session.current",
+      "actionPermission": "actionKey",
+      "existingRecordScope": "visible",
+      "serial": {
+        "rule": "ERP_LY",
+        "transaction": "independent",
+        "when": "create"
+      },
+      "revision": {
+        "field": "version",
+        "initial": 1,
+        "increment": 1,
+        "onCreate": "omit",
+        "onUpdate": "required",
+        "check": "expectedVersionAndState"
+      },
+      "idempotency": {
+        "handler": "erp.documentRequests",
+        "header": "Idempotency-Key",
+        "pattern": "^[a-z0-9_-]{16,64}$",
+        "key": [
+          "actor.id",
+          "operationCode",
+          "requestId"
+        ],
+        "operationPrefix": "requisition.",
+        "compare": [
+          "targetId",
+          "boundInput"
+        ],
+        "replay": "firstReceipt"
+      },
+      "transaction": {
+        "unit": "oneAction",
+        "lockOrder": [
+          "idempotencyRecord",
+          "existingRoot"
+        ],
+        "atomic": [
+          "aggregate",
+          "history",
+          "changes",
+          "receipt"
+        ]
+      },
+      "handlers": {
+        "byInput": {
+          "save": "erp.requisition.save",
+          "decision": "erp.requisition.transition"
+        }
+      },
+      "receipt": [
+        "id",
+        "documentNo",
+        "version",
+        "status"
+      ]
+    },
+    "audit": {
+      "history": {
+        "documentType": "requisition",
+        "frequency": "perVersion",
+        "order": "versionAsc",
+        "columns": [
+          "version",
+          "actionCode",
+          "fromStatus",
+          "toStatus",
+          "operatorName",
+          "opinion",
+          "createTime"
+        ]
+      },
+      "changes": {
+        "handler": "system.changeRecorder",
+        "module": "requisition",
+        "businessKey": "documentNo",
+        "mode": "changedOnly",
+        "fields": [
+          "status",
+          "applyDate",
+          "reason"
+        ],
+        "rows": {
+          "items": {
+            "fields": [
+              "lineNo",
+              "itemCode",
+              "quantity"
+            ]
+          }
+        }
+      }
+    },
+    "views": {
+      "list": {
+        "query": "list",
+        "filters": [
+          "keyword",
+          "status"
+        ],
+        "columns": [
+          "documentNo",
+          "applicantName",
+          "applyDate",
+          "reason",
+          "status"
+        ],
+        "stateTags": {
+          "APPROVED": "success",
+          "PENDING": "warning"
+        },
+        "createAction": "add",
+        "rowActions": "allowedActions",
+        "inspect": "detail"
+      },
+      "form": {
+        "create": "add",
+        "update": "edit",
+        "load": "detail",
+        "saveLabel": "保存草稿",
+        "summary": [
+          "version",
+          "status",
+          "applicantName"
+        ],
+        "fields": [
+          "applyDate",
+          "reason",
+          "items"
+        ],
+        "trim": [
+          "reason"
+        ],
+        "tables": {
+          "items": {
+            "columns": [
+              "lineNo",
+              "itemCode",
+              "specification",
+              "unit",
+              "quantity"
+            ],
+            "optionLabel": [
+              "itemCode",
+              "itemName"
+            ],
+            "initialRows": 1,
+            "controls": [
+              "append",
+              "moveUp",
+              "remove"
+            ]
+          }
+        }
+      },
+      "detail": {
+        "layout": "form",
+        "readOnly": true,
+        "optionalTimeline": "history"
+      },
+      "dialogs": {
+        "byInput": {
+          "decision": "confirm"
+        },
+        "byAction": {
+          "reject": {
+            "prompt": "opinion",
+            "trim": true
+          }
+        }
+      }
+    },
+    "extensions": {
+      "assistant": {
+        "optional": true,
+        "context": "add",
+        "permissions": [
+          "list",
+          "add"
+        ],
+        "availability": "requisitionAssistantEnabled",
+        "preview": "previewRequisition",
+        "correlation": "revision",
+        "apply": "localDraftOnly"
+      }
+    }
+  },
+  "4": {
+    "formatVersion": "0.2",
+    "application": {
+      "id": "erp.requisition",
+      "definitionVersion": "0.4.0",
+      "label": "办公物品领用申请",
+      "root": "request",
+      "scope": "singleOrganization"
+    },
+    "entities": {
+      "request": {
+        "key": "id",
+        "fields": {
+          "id": {
+            "type": "id",
+            "source": "generated"
+          },
+          "documentNo": {
+            "type": "string",
+            "label": "申请单号",
+            "source": "serial",
+            "unique": true
+          },
+          "applicantId": {
+            "type": "id",
+            "source": "actor.id",
+            "capture": "create"
+          },
+          "applicantName": {
+            "type": "string",
+            "label": "申请人",
+            "source": "actor.username",
+            "capture": "create"
+          },
+          "deptId": {
+            "type": "id",
+            "source": "actor.department",
+            "capture": "create",
+            "missing": "0"
+          },
+          "applyDate": {
+            "type": "date",
+            "label": "申请日期",
+            "source": "input",
+            "required": true,
+            "initial": "client.today"
+          },
+          "reason": {
+            "type": "string",
+            "label": "领用事由",
+            "source": "input",
+            "required": true,
+            "nonBlank": true,
+            "maxLength": 200
+          },
+          "status": {
+            "type": "state",
+            "label": "状态",
+            "source": "transition"
+          },
+          "definitionVersion": {
+            "type": "integer",
+            "source": "generated",
+            "min": 1
+          },
+          "version": {
+            "type": "integer",
+            "label": "版本",
+            "source": "revision",
+            "min": 1
+          },
+          "submitTime": {
+            "type": "datetime",
+            "source": "effect",
+            "nullable": true
+          },
+          "approveBy": {
+            "type": "id",
+            "source": "effect",
+            "nullable": true
+          },
+          "approveTime": {
+            "type": "datetime",
+            "source": "effect",
+            "nullable": true
+          },
+          "allowedActions": {
+            "type": "actionSet",
+            "source": "authorization",
+            "transient": true
+          }
+        },
+        "collections": {
+          "items": {
+            "label": "领用明细",
+            "entity": "line",
+            "ownership": "exclusive",
+            "minItems": 1,
+            "maxItems": 100,
+            "uniqueBy": [
+              "itemCode"
+            ],
+            "orderBy": "lineNo",
+            "write": "replaceAll",
+            "rowKey": {
+              "new": "omit",
+              "retained": "echoOwnedPositiveId"
+            },
+            "catalog": {
+              "query": "supplies",
+              "key": "itemCode",
+              "capture": "newRow"
+            }
+          }
+        }
+      },
+      "line": {
+        "key": "id",
+        "fields": {
+          "id": {
+            "type": "id",
+            "source": "generated"
+          },
+          "lineNo": {
+            "type": "integer",
+            "label": "行",
+            "source": "position",
+            "min": 1
+          },
+          "itemCode": {
+            "type": "string",
+            "label": "办公用品",
+            "source": "input",
+            "required": true,
+            "nonBlank": true,
+            "immutable": true
+          },
+          "categoryCode": {
+            "type": "string",
+            "source": "snapshot"
+          },
+          "itemName": {
+            "type": "string",
+            "label": "名称",
+            "source": "snapshot"
+          },
+          "specification": {
+            "type": "string",
+            "label": "规格",
+            "source": "snapshot"
+          },
+          "unit": {
+            "type": "string",
+            "label": "单位",
+            "source": "snapshot"
+          },
+          "quantity": {
+            "type": "integer",
+            "label": "数量",
+            "source": "input",
+            "required": true,
+            "min": 1,
+            "max": 1000000,
+            "initial": 1
+          }
+        }
+      }
+    },
+    "queries": {
+      "list": {
+        "permission": "list",
+        "scope": "visible",
+        "operation": "listRequisition",
+        "filters": {
+          "keyword": {
+            "field": "documentNo",
+            "match": "contains",
+            "trim": true
+          },
+          "status": {
+            "field": "status",
+            "match": "equal"
+          }
+        },
+        "page": {
+          "first": 1,
+          "size": 10,
+          "maxSize": 100
+        },
+        "sort": [
+          {
+            "field": "id",
+            "direction": "desc"
+          }
+        ]
+      },
+      "detail": {
+        "permission": "query",
+        "scope": "visible",
+        "operation": "getRequisition"
+      },
+      "history": {
+        "permission": "history",
+        "scope": "visible",
+        "operation": "getRequisitionHistory"
+      },
+      "supplies": {
+        "permission": "list",
+        "scope": "catalog",
+        "operation": "getSupplies",
+        "provider": "erp.officeSupplies",
+        "requiresCategory": {
+          "kind": "ERP_SUPPLY",
+          "code": "OFFICE"
+        },
+        "columns": [
+          "itemCode",
+          "itemName",
+          "categoryCode",
+          "specification",
+          "unit"
+        ]
+      }
+    },
+    "access": {
+      "permissionPrefix": "erp:requisition:",
+      "roles": {
+        "owner": {
+          "actorMatches": "applicantId"
+        },
+        "admin": {
+          "principal": "superAdmin"
+        },
+        "auditor": {
+          "permission": "audit"
+        },
+        "departmentReviewer": {
+          "all": [
+            {
+              "anyPermission": [
+                "approve",
+                "reject"
+              ]
+            },
+            {
+              "activeGroup": "ERP_APPROVER"
+            },
+            {
+              "positiveDepartmentMatches": "deptId"
+            }
+          ]
+        }
+      },
+      "policies": {
+        "visible": {
+          "any": [
+            {
+              "role": "owner"
+            },
+            {
+              "role": "admin"
+            },
+            {
+              "role": "auditor"
+            },
+            {
+              "all": [
+                {
+                  "role": "departmentReviewer"
+                },
+                {
+                  "not": {
+                    "state": "DRAFT"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "reviewOther": {
+          "all": [
+            {
+              "not": {
+                "role": "owner"
+              }
+            },
+            {
+              "any": [
+                {
+                  "role": "admin"
+                },
+                {
+                  "role": "departmentReviewer"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "lifecycle": {
+      "stateField": "status",
+      "states": {
+        "DRAFT": "草稿",
+        "PENDING": "待审批",
+        "APPROVED": "已批准",
+        "REJECTED": "已驳回",
+        "VOIDED": "已作废"
+      },
+      "inputs": {
+        "save": {
+          "project": "aggregateInputs"
+        },
+        "decision": {
+          "fields": {
+            "opinion": {
+              "type": "string",
+              "label": "意见",
+              "maxLength": 200
+            }
+          }
+        }
+      },
+      "actions": {
+        "add": {
+          "label": "新增申请",
+          "operation": "addRequisition",
+          "input": "save",
+          "create": true,
+          "to": "DRAFT"
+        },
+        "edit": {
+          "label": "编辑",
+          "operation": "editRequisition",
+          "input": "save",
+          "from": [
+            "DRAFT",
+            "REJECTED"
+          ],
+          "to": "$same",
+          "guard": {
+            "role": "owner"
+          }
+        },
+        "submit": {
+          "label": "提交",
+          "operation": "submitRequisition",
+          "input": "decision",
+          "from": [
+            "DRAFT",
+            "REJECTED"
+          ],
+          "to": "PENDING",
+          "guard": {
+            "role": "owner"
+          },
+          "set": {
+            "submitTime": "server.now"
+          }
+        },
+        "withdraw": {
+          "label": "撤回",
+          "operation": "withdrawRequisition",
+          "input": "decision",
+          "from": [
+            "PENDING"
+          ],
+          "to": "DRAFT",
+          "guard": {
+            "role": "owner"
+          },
+          "set": {
+            "submitTime": null
+          }
+        },
+        "approve": {
+          "checkGuardBeforeReplay": true,
+          "label": "核准领用",
+          "operation": "approveRequisition",
+          "input": "decision",
+          "from": [
+            "PENDING"
+          ],
+          "to": "APPROVED",
+          "guard": {
+            "policy": "reviewOther"
+          },
+          "set": {
+            "approveBy": "actor.id",
+            "approveTime": "server.now"
+          },
+          "requireNonBlank": [
+            "opinion"
+          ]
+        },
+        "reject": {
+          "checkGuardBeforeReplay": true,
+          "label": "驳回",
+          "operation": "rejectRequisition",
+          "input": "decision",
+          "from": [
+            "PENDING"
+          ],
+          "to": "REJECTED",
+          "guard": {
+            "policy": "reviewOther"
+          },
+          "requireNonBlank": [
+            "opinion"
+          ]
+        },
+        "void": {
+          "label": "作废",
+          "operation": "voidRequisition",
+          "input": "decision",
+          "from": [
+            "DRAFT",
+            "REJECTED"
+          ],
+          "to": "VOIDED",
+          "guard": {
+            "role": "owner"
+          }
+        }
+      }
+    },
+    "execution": {
+      "actor": "session.current",
+      "actionPermission": "actionKey",
+      "existingRecordScope": "visible",
+      "serial": {
+        "rule": "ERP_LY",
+        "transaction": "independent",
+        "when": "create"
+      },
+      "revision": {
+        "field": "version",
+        "initial": 1,
+        "increment": 1,
+        "onCreate": "omit",
+        "onUpdate": "required",
+        "check": "expectedVersionAndState"
+      },
+      "idempotency": {
+        "handler": "erp.documentRequests",
+        "header": "Idempotency-Key",
+        "pattern": "^[a-z0-9_-]{16,64}$",
+        "key": [
+          "actor.id",
+          "operationCode",
+          "requestId"
+        ],
+        "operationPrefix": "requisition.",
+        "compare": [
+          "targetId",
+          "boundInput"
+        ],
+        "replay": "firstReceipt"
+      },
+      "transaction": {
+        "unit": "oneAction",
+        "lockOrder": [
+          "idempotencyRecord",
+          "existingRoot"
+        ],
+        "atomic": [
+          "aggregate",
+          "history",
+          "changes",
+          "receipt"
+        ]
+      },
+      "handlers": {
+        "byInput": {
+          "save": "erp.requisition.save",
+          "decision": "erp.requisition.transition"
+        }
+      },
+      "receipt": [
+        "id",
+        "documentNo",
+        "version",
+        "status"
+      ]
+    },
+    "audit": {
+      "history": {
+        "documentType": "requisition",
+        "frequency": "perVersion",
+        "order": "versionAsc",
+        "columns": [
+          "version",
+          "actionCode",
+          "fromStatus",
+          "toStatus",
+          "operatorName",
+          "opinion",
+          "createTime"
+        ]
+      },
+      "changes": {
+        "handler": "system.changeRecorder",
+        "module": "requisition",
+        "businessKey": "documentNo",
+        "mode": "changedOnly",
+        "fields": [
+          "status",
+          "applyDate",
+          "reason"
+        ],
+        "rows": {
+          "items": {
+            "fields": [
+              "lineNo",
+              "itemCode",
+              "quantity"
+            ]
+          }
+        }
+      }
+    },
+    "views": {
+      "list": {
+        "query": "list",
+        "filters": [
+          "keyword",
+          "status"
+        ],
+        "columns": [
+          "documentNo",
+          "applicantName",
+          "applyDate",
+          "reason",
+          "status"
+        ],
+        "stateTags": {
+          "APPROVED": "success",
+          "PENDING": "warning"
+        },
+        "createAction": "add",
+        "rowActions": "allowedActions",
+        "inspect": "detail"
+      },
+      "form": {
+        "create": "add",
+        "update": "edit",
+        "load": "detail",
+        "saveLabel": "保存草稿",
+        "summary": [
+          "version",
+          "status",
+          "applicantName"
+        ],
+        "fields": [
+          "applyDate",
+          "reason",
+          "items"
+        ],
+        "trim": [
+          "reason"
+        ],
+        "tables": {
+          "items": {
+            "columns": [
+              "lineNo",
+              "itemCode",
+              "specification",
+              "unit",
+              "quantity"
+            ],
+            "optionLabel": [
+              "itemCode",
+              "itemName"
+            ],
+            "initialRows": 1,
+            "controls": [
+              "append",
+              "moveUp",
+              "remove"
+            ]
+          }
+        }
+      },
+      "detail": {
+        "layout": "form",
+        "readOnly": true,
+        "optionalTimeline": "history"
+      },
+      "dialogs": {
+        "byInput": {
+          "decision": "confirm"
+        },
+        "byAction": {
+          "reject": {
+            "prompt": "opinion",
+            "trim": true
+          }
+        }
+      }
+    },
+    "extensions": {
+      "assistant": {
+        "optional": true,
+        "context": "add",
+        "permissions": [
+          "list",
+          "add"
+        ],
+        "availability": "requisitionAssistantEnabled",
+        "preview": "previewRequisition",
+        "correlation": "revision",
+        "apply": "localDraftOnly"
+      }
+    }
+  },
+  "5": {
+    "formatVersion": "0.2",
+    "application": {
+      "id": "erp.requisition",
+      "definitionVersion": "0.5.0",
+      "label": "办公物品领用申请",
+      "root": "request",
+      "scope": "singleOrganization"
+    },
+    "entities": {
+      "request": {
+        "key": "id",
+        "fields": {
+          "id": {
+            "type": "id",
+            "source": "generated"
+          },
+          "documentNo": {
+            "type": "string",
+            "label": "申请单号",
+            "source": "serial",
+            "unique": true
+          },
+          "applicantId": {
+            "type": "id",
+            "source": "actor.id",
+            "capture": "create"
+          },
+          "applicantName": {
+            "type": "string",
+            "label": "申请人",
+            "source": "actor.username",
+            "capture": "create"
+          },
+          "deptId": {
+            "type": "id",
+            "source": "actor.department",
+            "capture": "create",
+            "missing": "0"
+          },
+          "applyDate": {
+            "type": "date",
+            "label": "申请日期",
+            "source": "input",
+            "required": true,
+            "initial": "client.today"
+          },
+          "reason": {
+            "type": "string",
+            "label": "领用事由",
+            "source": "input",
+            "required": true,
+            "nonBlank": true,
+            "maxLength": 200
+          },
+          "status": {
+            "type": "state",
+            "label": "状态",
+            "source": "transition"
+          },
+          "definitionVersion": {
+            "type": "integer",
+            "source": "generated",
+            "min": 1
+          },
+          "version": {
+            "type": "integer",
+            "label": "版本",
+            "source": "revision",
+            "min": 1
+          },
+          "submitTime": {
+            "type": "datetime",
+            "source": "effect",
+            "nullable": true
+          },
+          "approveBy": {
+            "type": "id",
+            "source": "effect",
+            "nullable": true
+          },
+          "approveTime": {
+            "type": "datetime",
+            "source": "effect",
+            "nullable": true
+          },
+          "allowedActions": {
+            "type": "actionSet",
+            "source": "authorization",
+            "transient": true
+          }
+        },
+        "collections": {
+          "items": {
+            "label": "领用明细",
+            "entity": "line",
+            "ownership": "exclusive",
+            "minItems": 1,
+            "maxItems": 100,
+            "uniqueBy": [
+              "itemCode"
+            ],
+            "orderBy": "lineNo",
+            "write": "replaceAll",
+            "rowKey": {
+              "new": "omit",
+              "retained": "echoOwnedPositiveId"
+            },
+            "catalog": {
+              "query": "supplies",
+              "key": "itemCode",
+              "capture": "newRow"
+            }
+          }
+        }
+      },
+      "line": {
+        "key": "id",
+        "fields": {
+          "id": {
+            "type": "id",
+            "source": "generated"
+          },
+          "lineNo": {
+            "type": "integer",
+            "label": "行",
+            "source": "position",
+            "min": 1
+          },
+          "itemCode": {
+            "type": "string",
+            "label": "办公用品",
+            "source": "input",
+            "required": true,
+            "nonBlank": true,
+            "immutable": true
+          },
+          "categoryCode": {
+            "type": "string",
+            "source": "snapshot"
+          },
+          "itemName": {
+            "type": "string",
+            "label": "名称",
+            "source": "snapshot"
+          },
+          "specification": {
+            "type": "string",
+            "label": "规格",
+            "source": "snapshot"
+          },
+          "unit": {
+            "type": "string",
+            "label": "单位",
+            "source": "snapshot"
+          },
+          "quantity": {
+            "type": "integer",
+            "label": "数量",
+            "source": "input",
+            "required": true,
+            "min": 1,
+            "max": 1000000,
+            "initial": 1
+          }
+        }
+      }
+    },
+    "queries": {
+      "list": {
+        "permission": "list",
+        "scope": "visible",
+        "operation": "listRequisition",
+        "filters": {
+          "keyword": {
+            "field": "documentNo",
+            "match": "contains",
+            "trim": true
+          },
+          "status": {
+            "field": "status",
+            "match": "equal"
+          }
+        },
+        "page": {
+          "first": 1,
+          "size": 10,
+          "maxSize": 100
+        },
+        "sort": [
+          {
+            "field": "id",
+            "direction": "desc"
+          }
+        ]
+      },
+      "detail": {
+        "permission": "query",
+        "scope": "visible",
+        "operation": "getRequisition"
+      },
+      "history": {
+        "permission": "history",
+        "scope": "visible",
+        "operation": "getRequisitionHistory"
+      },
+      "supplies": {
+        "permission": "list",
+        "scope": "catalog",
+        "operation": "getSupplies",
+        "provider": "erp.officeSupplies",
+        "requiresCategory": {
+          "kind": "ERP_SUPPLY",
+          "code": "OFFICE"
+        },
+        "columns": [
+          "itemCode",
+          "itemName",
+          "categoryCode",
+          "specification",
+          "unit"
+        ]
+      }
+    },
+    "access": {
+      "permissionPrefix": "erp:requisition:",
+      "roles": {
+        "owner": {
+          "actorMatches": "applicantId"
+        },
+        "admin": {
+          "principal": "superAdmin"
+        },
+        "auditor": {
+          "permission": "audit"
+        },
+        "departmentReviewer": {
+          "all": [
+            {
+              "anyPermission": [
+                "approve",
+                "reject"
+              ]
+            },
+            {
+              "activeGroup": "ERP_APPROVER"
+            },
+            {
+              "positiveDepartmentMatches": "deptId"
+            }
+          ]
+        }
+      },
+      "policies": {
+        "visible": {
+          "any": [
+            {
+              "role": "owner"
+            },
+            {
+              "role": "admin"
+            },
+            {
+              "role": "auditor"
+            },
+            {
+              "all": [
+                {
+                  "role": "departmentReviewer"
+                },
+                {
+                  "not": {
+                    "state": "DRAFT"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "reviewOther": {
+          "all": [
+            {
+              "not": {
+                "role": "owner"
+              }
+            },
+            {
+              "any": [
+                {
+                  "role": "admin"
+                },
+                {
+                  "role": "departmentReviewer"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "lifecycle": {
+      "stateField": "status",
+      "states": {
+        "DRAFT": "草稿",
+        "PENDING": "待审批",
+        "APPROVED": "已批准",
+        "REJECTED": "已驳回",
+        "VOIDED": "已作废"
+      },
+      "inputs": {
+        "save": {
+          "project": "aggregateInputs"
+        },
+        "decision": {
+          "fields": {
+            "opinion": {
+              "type": "string",
+              "label": "意见",
+              "maxLength": 200
+            }
+          }
+        }
+      },
+      "actions": {
+        "add": {
+          "label": "新增申请",
+          "operation": "addRequisition",
+          "input": "save",
+          "create": true,
+          "to": "DRAFT"
+        },
+        "edit": {
+          "label": "编辑",
+          "operation": "editRequisition",
+          "input": "save",
+          "from": [
+            "DRAFT",
+            "REJECTED"
+          ],
+          "to": "$same",
+          "guard": {
+            "role": "owner"
+          }
+        },
+        "submit": {
+          "label": "提交",
+          "operation": "submitRequisition",
+          "input": "decision",
+          "from": [
+            "DRAFT",
+            "REJECTED"
+          ],
+          "to": "PENDING",
+          "guard": {
+            "role": "owner"
+          },
+          "set": {
+            "submitTime": "server.now"
+          }
+        },
+        "withdraw": {
+          "label": "撤回",
+          "operation": "withdrawRequisition",
+          "input": "decision",
+          "from": [
+            "PENDING"
+          ],
+          "to": "DRAFT",
+          "guard": {
+            "role": "owner"
+          },
+          "set": {
+            "submitTime": null
+          }
+        },
+        "approve": {
+          "checkGuardBeforeReplay": true,
+          "label": "确认领用",
+          "operation": "approveRequisition",
+          "input": "decision",
+          "from": [
+            "PENDING"
+          ],
+          "to": "APPROVED",
+          "guard": {
+            "policy": "reviewOther"
+          },
+          "set": {
+            "approveBy": "actor.id",
+            "approveTime": "server.now"
+          },
+          "requireNonBlank": [
+            "opinion"
+          ]
+        },
+        "reject": {
+          "checkGuardBeforeReplay": true,
+          "label": "驳回",
+          "operation": "rejectRequisition",
+          "input": "decision",
+          "from": [
+            "PENDING"
+          ],
+          "to": "REJECTED",
+          "guard": {
+            "policy": "reviewOther"
+          },
+          "requireNonBlank": [
+            "opinion"
+          ]
+        },
+        "void": {
+          "label": "作废",
+          "operation": "voidRequisition",
+          "input": "decision",
+          "from": [
+            "DRAFT",
+            "REJECTED"
+          ],
+          "to": "VOIDED",
+          "guard": {
+            "role": "owner"
+          }
+        }
+      }
+    },
+    "execution": {
+      "actor": "session.current",
+      "actionPermission": "actionKey",
+      "existingRecordScope": "visible",
+      "serial": {
+        "rule": "ERP_LY",
+        "transaction": "independent",
+        "when": "create"
+      },
+      "revision": {
+        "field": "version",
+        "initial": 1,
+        "increment": 1,
+        "onCreate": "omit",
+        "onUpdate": "required",
+        "check": "expectedVersionAndState"
+      },
+      "idempotency": {
+        "handler": "erp.documentRequests",
+        "header": "Idempotency-Key",
+        "pattern": "^[a-z0-9_-]{16,64}$",
+        "key": [
+          "actor.id",
+          "operationCode",
+          "requestId"
+        ],
+        "operationPrefix": "requisition.",
+        "compare": [
+          "targetId",
+          "boundInput"
+        ],
+        "replay": "firstReceipt"
+      },
+      "transaction": {
+        "unit": "oneAction",
+        "lockOrder": [
+          "idempotencyRecord",
+          "existingRoot"
+        ],
+        "atomic": [
+          "aggregate",
+          "history",
+          "changes",
+          "receipt"
+        ]
+      },
+      "handlers": {
+        "byInput": {
+          "save": "erp.requisition.save",
+          "decision": "erp.requisition.transition"
+        }
+      },
+      "receipt": [
+        "id",
+        "documentNo",
+        "version",
+        "status"
+      ]
+    },
+    "audit": {
+      "history": {
+        "documentType": "requisition",
+        "frequency": "perVersion",
+        "order": "versionAsc",
+        "columns": [
+          "version",
+          "actionCode",
+          "fromStatus",
+          "toStatus",
+          "operatorName",
+          "opinion",
+          "createTime"
+        ]
+      },
+      "changes": {
+        "handler": "system.changeRecorder",
+        "module": "requisition",
+        "businessKey": "documentNo",
+        "mode": "changedOnly",
+        "fields": [
+          "status",
+          "applyDate",
+          "reason"
+        ],
+        "rows": {
+          "items": {
+            "fields": [
+              "lineNo",
+              "itemCode",
+              "quantity"
+            ]
+          }
+        }
+      }
+    },
+    "views": {
+      "list": {
+        "query": "list",
+        "filters": [
+          "keyword",
+          "status"
+        ],
+        "columns": [
+          "documentNo",
+          "applicantName",
+          "applyDate",
+          "reason",
+          "status"
+        ],
+        "stateTags": {
+          "APPROVED": "success",
+          "PENDING": "warning"
+        },
+        "createAction": "add",
+        "rowActions": "allowedActions",
+        "inspect": "detail"
+      },
+      "form": {
+        "create": "add",
+        "update": "edit",
+        "load": "detail",
+        "saveLabel": "保存草稿",
+        "summary": [
+          "version",
+          "status",
+          "applicantName"
+        ],
+        "fields": [
+          "applyDate",
+          "reason",
+          "items"
+        ],
+        "trim": [
+          "reason"
+        ],
+        "tables": {
+          "items": {
+            "columns": [
+              "lineNo",
+              "itemCode",
+              "specification",
+              "unit",
+              "quantity"
+            ],
+            "optionLabel": [
+              "itemCode",
+              "itemName"
+            ],
+            "initialRows": 1,
+            "controls": [
+              "append",
+              "moveUp",
+              "remove"
+            ]
+          }
+        }
+      },
+      "detail": {
+        "layout": "form",
+        "readOnly": true,
+        "optionalTimeline": "history"
+      },
+      "dialogs": {
+        "byInput": {
+          "decision": "confirm"
+        },
+        "byAction": {
+          "reject": {
+            "prompt": "opinion",
+            "trim": true
+          }
+        }
+      }
+    },
+    "extensions": {
+      "assistant": {
+        "optional": true,
+        "context": "add",
+        "permissions": [
+          "list",
+          "add"
+        ],
+        "availability": "requisitionAssistantEnabled",
+        "preview": "previewRequisition",
+        "correlation": "revision",
+        "apply": "localDraftOnly"
+      }
+    }
+  },
+  "6": {
+    "formatVersion": "0.2",
+    "application": {
+      "id": "erp.requisition",
+      "definitionVersion": "0.6.0",
+      "label": "办公物品领用申请",
+      "root": "request",
+      "scope": "singleOrganization"
+    },
+    "entities": {
+      "request": {
+        "key": "id",
+        "fields": {
+          "id": {
+            "type": "id",
+            "source": "generated"
+          },
+          "documentNo": {
+            "type": "string",
+            "label": "申请单号",
+            "source": "serial",
+            "unique": true
+          },
+          "applicantId": {
+            "type": "id",
+            "source": "actor.id",
+            "capture": "create"
+          },
+          "applicantName": {
+            "type": "string",
+            "label": "申请人",
+            "source": "actor.username",
+            "capture": "create"
+          },
+          "deptId": {
+            "type": "id",
+            "source": "actor.department",
+            "capture": "create",
+            "missing": "0"
+          },
+          "applyDate": {
+            "type": "date",
+            "label": "申请日期",
+            "source": "input",
+            "required": true,
+            "initial": "client.today"
+          },
+          "reason": {
+            "type": "string",
+            "label": "领用事由",
+            "source": "input",
+            "required": true,
+            "nonBlank": true,
+            "maxLength": 200
+          },
+          "status": {
+            "type": "state",
+            "label": "状态",
+            "source": "transition"
+          },
+          "definitionVersion": {
+            "type": "integer",
+            "source": "generated",
+            "min": 1
+          },
+          "version": {
+            "type": "integer",
+            "label": "版本",
+            "source": "revision",
+            "min": 1
+          },
+          "submitTime": {
+            "type": "datetime",
+            "source": "effect",
+            "nullable": true
+          },
+          "approveBy": {
+            "type": "id",
+            "source": "effect",
+            "nullable": true
+          },
+          "approveTime": {
+            "type": "datetime",
+            "source": "effect",
+            "nullable": true
+          },
+          "allowedActions": {
+            "type": "actionSet",
+            "source": "authorization",
+            "transient": true
+          }
+        },
+        "collections": {
+          "items": {
+            "label": "领用明细",
+            "entity": "line",
+            "ownership": "exclusive",
+            "minItems": 1,
+            "maxItems": 100,
+            "uniqueBy": [
+              "itemCode"
+            ],
+            "orderBy": "lineNo",
+            "write": "replaceAll",
+            "rowKey": {
+              "new": "omit",
+              "retained": "echoOwnedPositiveId"
+            },
+            "catalog": {
+              "query": "supplies",
+              "key": "itemCode",
+              "capture": "newRow"
+            }
+          }
+        }
+      },
+      "line": {
+        "key": "id",
+        "fields": {
+          "id": {
+            "type": "id",
+            "source": "generated"
+          },
+          "lineNo": {
+            "type": "integer",
+            "label": "行",
+            "source": "position",
+            "min": 1
+          },
+          "itemCode": {
+            "type": "string",
+            "label": "办公用品",
+            "source": "input",
+            "required": true,
+            "nonBlank": true,
+            "immutable": true
+          },
+          "categoryCode": {
+            "type": "string",
+            "source": "snapshot"
+          },
+          "itemName": {
+            "type": "string",
+            "label": "名称",
+            "source": "snapshot"
+          },
+          "specification": {
+            "type": "string",
+            "label": "规格",
+            "source": "snapshot"
+          },
+          "unit": {
+            "type": "string",
+            "label": "单位",
+            "source": "snapshot"
+          },
+          "quantity": {
+            "type": "integer",
+            "label": "数量",
+            "source": "input",
+            "required": true,
+            "min": 1,
+            "max": 1000000,
+            "initial": 1
+          }
+        }
+      }
+    },
+    "queries": {
+      "list": {
+        "permission": "list",
+        "scope": "visible",
+        "operation": "listRequisition",
+        "filters": {
+          "keyword": {
+            "field": "documentNo",
+            "match": "contains",
+            "trim": true
+          },
+          "status": {
+            "field": "status",
+            "match": "equal"
+          }
+        },
+        "page": {
+          "first": 1,
+          "size": 10,
+          "maxSize": 100
+        },
+        "sort": [
+          {
+            "field": "id",
+            "direction": "desc"
+          }
+        ]
+      },
+      "detail": {
+        "permission": "query",
+        "scope": "visible",
+        "operation": "getRequisition"
+      },
+      "history": {
+        "permission": "history",
+        "scope": "visible",
+        "operation": "getRequisitionHistory"
+      },
+      "supplies": {
+        "permission": "list",
+        "scope": "catalog",
+        "operation": "getSupplies",
+        "provider": "erp.officeSupplies",
+        "requiresCategory": {
+          "kind": "ERP_SUPPLY",
+          "code": "OFFICE"
+        },
+        "columns": [
+          "itemCode",
+          "itemName",
+          "categoryCode",
+          "specification",
+          "unit"
+        ]
+      }
+    },
+    "access": {
+      "permissionPrefix": "erp:requisition:",
+      "roles": {
+        "owner": {
+          "actorMatches": "applicantId"
+        },
+        "admin": {
+          "principal": "superAdmin"
+        },
+        "auditor": {
+          "permission": "audit"
+        },
+        "departmentReviewer": {
+          "all": [
+            {
+              "anyPermission": [
+                "approve",
+                "reject"
+              ]
+            },
+            {
+              "activeGroup": "ERP_APPROVER"
+            },
+            {
+              "positiveDepartmentMatches": "deptId"
+            }
+          ]
+        }
+      },
+      "policies": {
+        "visible": {
+          "any": [
+            {
+              "role": "owner"
+            },
+            {
+              "role": "admin"
+            },
+            {
+              "role": "auditor"
+            },
+            {
+              "all": [
+                {
+                  "role": "departmentReviewer"
+                },
+                {
+                  "not": {
+                    "state": "DRAFT"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "reviewOther": {
+          "all": [
+            {
+              "not": {
+                "role": "owner"
+              }
+            },
+            {
+              "any": [
+                {
+                  "role": "admin"
+                },
+                {
+                  "role": "departmentReviewer"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "lifecycle": {
+      "stateField": "status",
+      "states": {
+        "DRAFT": "草稿",
+        "PENDING": "待审批",
+        "APPROVED": "已批准",
+        "REJECTED": "已驳回",
+        "VOIDED": "已作废"
+      },
+      "inputs": {
+        "save": {
+          "project": "aggregateInputs"
+        },
+        "decision": {
+          "fields": {
+            "opinion": {
+              "type": "string",
+              "label": "意见",
+              "maxLength": 200
+            }
+          }
+        }
+      },
+      "actions": {
+        "add": {
+          "label": "新增申请",
+          "operation": "addRequisition",
+          "input": "save",
+          "create": true,
+          "to": "DRAFT"
+        },
+        "edit": {
+          "label": "编辑",
+          "operation": "editRequisition",
+          "input": "save",
+          "from": [
+            "DRAFT",
+            "REJECTED"
+          ],
+          "to": "$same",
+          "guard": {
+            "role": "owner"
+          }
+        },
+        "submit": {
+          "label": "填写说明并提交",
+          "operation": "submitRequisition",
+          "input": "decision",
+          "from": [
+            "DRAFT",
+            "REJECTED"
+          ],
+          "to": "PENDING",
+          "guard": {
+            "role": "owner"
+          },
+          "set": {
+            "submitTime": "server.now"
+          },
+          "requireNonBlank": [
+            "opinion"
+          ]
+        },
+        "withdraw": {
+          "label": "撤回",
+          "operation": "withdrawRequisition",
+          "input": "decision",
+          "from": [
+            "PENDING"
+          ],
+          "to": "DRAFT",
+          "guard": {
+            "role": "owner"
+          },
+          "set": {
+            "submitTime": null
+          }
+        },
+        "approve": {
+          "checkGuardBeforeReplay": true,
+          "label": "确认领用",
+          "operation": "approveRequisition",
+          "input": "decision",
+          "from": [
+            "PENDING"
+          ],
+          "to": "APPROVED",
+          "guard": {
+            "policy": "reviewOther"
+          },
+          "set": {
+            "approveBy": "actor.id",
+            "approveTime": "server.now"
+          },
+          "requireNonBlank": [
+            "opinion"
+          ]
+        },
+        "reject": {
+          "checkGuardBeforeReplay": true,
+          "label": "驳回",
+          "operation": "rejectRequisition",
+          "input": "decision",
+          "from": [
+            "PENDING"
+          ],
+          "to": "REJECTED",
+          "guard": {
+            "policy": "reviewOther"
+          },
+          "requireNonBlank": [
+            "opinion"
+          ]
+        },
+        "void": {
+          "label": "作废",
+          "operation": "voidRequisition",
+          "input": "decision",
+          "from": [
+            "DRAFT",
+            "REJECTED"
+          ],
+          "to": "VOIDED",
+          "guard": {
+            "role": "owner"
+          }
+        }
+      }
+    },
+    "execution": {
+      "actor": "session.current",
+      "actionPermission": "actionKey",
+      "existingRecordScope": "visible",
+      "serial": {
+        "rule": "ERP_LY",
+        "transaction": "independent",
+        "when": "create"
+      },
+      "revision": {
+        "field": "version",
+        "initial": 1,
+        "increment": 1,
+        "onCreate": "omit",
+        "onUpdate": "required",
+        "check": "expectedVersionAndState"
+      },
+      "idempotency": {
+        "handler": "erp.documentRequests",
+        "header": "Idempotency-Key",
+        "pattern": "^[a-z0-9_-]{16,64}$",
+        "key": [
+          "actor.id",
+          "operationCode",
+          "requestId"
+        ],
+        "operationPrefix": "requisition.",
+        "compare": [
+          "targetId",
+          "boundInput"
+        ],
+        "replay": "firstReceipt"
+      },
+      "transaction": {
+        "unit": "oneAction",
+        "lockOrder": [
+          "idempotencyRecord",
+          "existingRoot"
+        ],
+        "atomic": [
+          "aggregate",
+          "history",
+          "changes",
+          "receipt"
+        ]
+      },
+      "handlers": {
+        "byInput": {
+          "save": "erp.requisition.save",
+          "decision": "erp.requisition.transition"
+        }
+      },
+      "receipt": [
+        "id",
+        "documentNo",
+        "version",
+        "status"
+      ]
+    },
+    "audit": {
+      "history": {
+        "documentType": "requisition",
+        "frequency": "perVersion",
+        "order": "versionAsc",
+        "columns": [
+          "version",
+          "actionCode",
+          "fromStatus",
+          "toStatus",
+          "operatorName",
+          "opinion",
+          "createTime"
+        ]
+      },
+      "changes": {
+        "handler": "system.changeRecorder",
+        "module": "requisition",
+        "businessKey": "documentNo",
+        "mode": "changedOnly",
+        "fields": [
+          "status",
+          "applyDate",
+          "reason"
+        ],
+        "rows": {
+          "items": {
+            "fields": [
+              "lineNo",
+              "itemCode",
+              "quantity"
+            ]
+          }
+        }
+      }
+    },
+    "views": {
+      "list": {
+        "query": "list",
+        "filters": [
+          "keyword",
+          "status"
+        ],
+        "columns": [
+          "documentNo",
+          "applicantName",
+          "applyDate",
+          "reason",
+          "status"
+        ],
+        "stateTags": {
+          "APPROVED": "success",
+          "PENDING": "warning"
+        },
+        "createAction": "add",
+        "rowActions": "allowedActions",
+        "inspect": "detail"
+      },
+      "form": {
+        "create": "add",
+        "update": "edit",
+        "load": "detail",
+        "saveLabel": "保存草稿",
+        "summary": [
+          "version",
+          "status",
+          "applicantName"
+        ],
+        "fields": [
+          "applyDate",
+          "reason",
+          "items"
+        ],
+        "trim": [
+          "reason"
+        ],
+        "tables": {
+          "items": {
+            "columns": [
+              "lineNo",
+              "itemCode",
+              "specification",
+              "unit",
+              "quantity"
+            ],
+            "optionLabel": [
+              "itemCode",
+              "itemName"
+            ],
+            "initialRows": 1,
+            "controls": [
+              "append",
+              "moveUp",
+              "remove"
+            ]
+          }
+        }
+      },
+      "detail": {
+        "layout": "form",
+        "readOnly": true,
+        "optionalTimeline": "history"
+      },
+      "dialogs": {
+        "byInput": {
+          "decision": "confirm"
+        },
+        "byAction": {
+          "reject": {
+            "prompt": "opinion",
+            "trim": true
+          }
+        }
+      }
+    },
+    "extensions": {
+      "assistant": {
+        "optional": true,
+        "context": "add",
+        "permissions": [
+          "list",
+          "add"
+        ],
+        "availability": "requisitionAssistantEnabled",
+        "preview": "previewRequisition",
+        "correlation": "revision",
+        "apply": "localDraftOnly"
+      }
+    }
+  }
+}

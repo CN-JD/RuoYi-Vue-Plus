@@ -1,9 +1,34 @@
 {
-  "version": "1.2.0",
+  "version": "1.3.0",
   "migrations": [
     "V20261218_001__serial_rule.sql",
     "V20261218_002__groups_categories_changes.sql",
-    "V20261218_003__foundation_audit.sql"
+    "V20261218_003__foundation_audit.sql",
+    "V20261218_004__erp_requisition.sql",
+    "V20261219_005__document_release.sql",
+    "V20261220_006__erp_loan.sql",
+    "V20261220_007__erp_booking.sql",
+    "V20261220_008__erp_stocktake.sql",
+    "V20261220_009__application_center.sql",
+    "V20261220_010__request_route.sql",
+    "V20261221_011__purchase_budget.sql",
+    "V20261221_012__equipment_repair.sql",
+    "V20261221_013__repair_policy.sql"
+  ],
+  "install": [
+    "update/V20261218_001__serial_rule.sql",
+    "update/V20261218_002__groups_categories_changes.sql",
+    "update/V20261218_003__foundation_audit.sql",
+    "install/document.sql",
+    "install/requisition.sql",
+    "update/V20261220_006__erp_loan.sql",
+    "update/V20261220_007__erp_booking.sql",
+    "update/V20261220_008__erp_stocktake.sql",
+    "update/V20261220_009__application_center.sql",
+    "update/V20261220_010__request_route.sql",
+    "update/V20261221_011__purchase_budget.sql",
+    "update/V20261221_012__equipment_repair.sql",
+    "update/V20261221_013__repair_policy.sql"
   ],
   "modules": [
     {
@@ -59,6 +84,110 @@
       "paged": true,
       "readOnly": true,
       "removable": false
+    },
+    {
+      "key": "requisition",
+      "module": "erp",
+      "model": "Requisition",
+      "table": "erp_requisition",
+      "template": "document",
+      "route": "/erp/requisition",
+      "shared": false,
+      "dependsOn": [
+        "serial",
+        "category",
+        "userGroup",
+        "dataChange"
+      ],
+      "paged": true,
+      "readOnly": false,
+      "removable": false,
+      "detailTable": "erp_requisition_item",
+      "foreignKey": "requisition_id",
+      "actions": [
+        "submit",
+        "withdraw",
+        "approve",
+        "reject",
+        "void"
+      ],
+      "migration": "V20261218_004__erp_requisition.sql",
+      "install": "install/requisition.sql"
+    },
+    {
+      "key": "loan",
+      "module": "erp",
+      "model": "Loan",
+      "table": "erp_loan",
+      "template": "document",
+      "route": "/erp/loan",
+      "shared": false,
+      "dependsOn": [
+        "userGroup",
+        "dataChange"
+      ],
+      "paged": true,
+      "readOnly": false,
+      "removable": false,
+      "detailTable": "erp_loan_line",
+      "foreignKey": "loan_id",
+      "actions": [
+        "submit",
+        "approve",
+        "issue",
+        "receive",
+        "reject"
+      ],
+      "migration": "V20261220_006__erp_loan.sql"
+    },
+    {
+      "key": "booking",
+      "module": "erp",
+      "model": "Booking",
+      "table": "erp_booking",
+      "template": "document",
+      "route": "/erp/booking",
+      "shared": false,
+      "dependsOn": [
+        "userGroup",
+        "dataChange"
+      ],
+      "paged": true,
+      "readOnly": false,
+      "removable": false,
+      "detailTable": "erp_booking_line",
+      "foreignKey": "booking_id",
+      "actions": [
+        "submit",
+        "approve",
+        "reject",
+        "cancel"
+      ],
+      "migration": "V20261220_007__erp_booking.sql"
+    },
+    {
+      "key": "stocktake",
+      "module": "erp",
+      "model": "Stocktake",
+      "table": "erp_stocktake",
+      "template": "document",
+      "route": "/erp/stocktake",
+      "shared": false,
+      "dependsOn": [
+        "userGroup",
+        "dataChange"
+      ],
+      "paged": true,
+      "readOnly": false,
+      "removable": false,
+      "detailTable": "erp_stocktake_line",
+      "foreignKey": "stocktake_id",
+      "actions": [
+        "submit",
+        "approve",
+        "reject"
+      ],
+      "migration": "V20261220_008__erp_stocktake.sql"
     }
   ]
 }

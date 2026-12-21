@@ -36,6 +36,7 @@ import java.util.List;
 @RequestMapping("/workflow/definition")
 public class FlwDefinitionController extends BaseController {
 
+    private final org.dromara.workflow.service.ManagedDocumentGuard guard;
     private final DefService defService;
     private final IFlwDefinitionService flwDefinitionService;
 
@@ -89,6 +90,7 @@ public class FlwDefinitionController extends BaseController {
     @Transactional(rollbackFor = Exception.class)
     @SaCheckPermission("workflow:definition:add")
     public R<Boolean> add(@RequestBody FlowDefinition flowDefinition) {
+        guard.code(flowDefinition.getFlowCode());
         return R.ok(defService.checkAndSave(flowDefinition));
     }
 
@@ -104,6 +106,8 @@ public class FlwDefinitionController extends BaseController {
     @Transactional(rollbackFor = Exception.class)
     @SaCheckPermission("workflow:definition:edit")
     public R<Boolean> edit(@RequestBody FlowDefinition flowDefinition) {
+        guard.definition(flowDefinition.getId());
+        guard.code(flowDefinition.getFlowCode());
         return R.ok(defService.updateById(flowDefinition));
     }
 
@@ -118,6 +122,7 @@ public class FlwDefinitionController extends BaseController {
     @RepeatSubmit()
     @SaCheckPermission("workflow:definition:publish")
     public R<Boolean> publish(@PathVariable Long id) {
+        guard.definition(id);
         return R.ok(flwDefinitionService.publish(id));
     }
 
@@ -133,6 +138,7 @@ public class FlwDefinitionController extends BaseController {
     @Transactional(rollbackFor = Exception.class)
     @SaCheckPermission("workflow:definition:publish")
     public R<Boolean> unPublish(@PathVariable Long id) {
+        guard.definition(id);
         return R.ok(defService.unPublish(id));
     }
 
@@ -146,6 +152,7 @@ public class FlwDefinitionController extends BaseController {
     @DeleteMapping("/{ids}")
     @SaCheckPermission("workflow:definition:remove")
     public R<Void> remove(@PathVariable List<Long> ids) {
+        ids.forEach(guard::definition);
         return toAjax(flwDefinitionService.removeDef(ids));
     }
 
@@ -161,6 +168,7 @@ public class FlwDefinitionController extends BaseController {
     @Transactional(rollbackFor = Exception.class)
     @SaCheckPermission("workflow:definition:copy")
     public R<Boolean> copy(@PathVariable Long id) {
+        guard.definition(id);
         return R.ok(defService.copyDef(id));
     }
 
@@ -217,6 +225,7 @@ public class FlwDefinitionController extends BaseController {
     @Log(title = "流程定义", businessType = BusinessType.UPDATE)
     @SaCheckPermission("workflow:definition:active")
     public R<Boolean> active(@PathVariable Long id, @RequestParam boolean active) {
+        guard.definition(id);
         return R.ok(active ? defService.active(id) : defService.unActive(id));
     }
 

@@ -1,6 +1,8 @@
-# AI Agent 开发基线 v1.2.0
+# AI Agent 开发基线 v1.3.0
 
-本版基于 RuoYi-Vue-Plus 与 plus-ui 6.1.0。目标是让开发者和 AI Agent 能在同一套业务边界、接口契约和回归用例下协作。适用范围为四个系统管理试点及其生成、验证工具。当前规范版本由[模块登记表](script/baseline/modules.json)和前端 .ai-baseline-version 配对检查。已发布的 v1.0.0 仍可通过两端同名标签 `ai-agent-baseline-v1.0.0` 复现。
+平台建设的当前目标、里程碑和支线见[企业应用平台技术路线蓝图](docs/agent/platform-roadmap.md)。本文件记录双仓工程流程。
+
+本版基于 RuoYi-Vue-Plus 与 plus-ui 6.1.0。目标是让开发者和 AI Agent 能在同一套业务边界、接口契约和回归用例下协作。适用范围为四个系统管理试点、[办公物品领用申请](docs/agent/erp.md)及其生成、验证工具。当前规范版本由[模块登记表](script/baseline/modules.json)和前端 .ai-baseline-version 配对检查。已发布的 v1.0.0 仍可通过两端同名标签 `ai-agent-baseline-v1.0.0` 复现。
 
 ## 会话与交付
 
@@ -16,6 +18,10 @@
 | [需求分析](.codex/skills/ruoyi-requirement/SKILL.md) | `$ruoyi-requirement` | `./dev.ps1 impact` |
 | [独立审查](.codex/skills/ruoyi-review/SKILL.md) | `$ruoyi-review` | `./dev.ps1 review` |
 | [回归故障定位](.codex/skills/ruoyi-debug/SKILL.md) | `$ruoyi-debug` | `./dev.ps1 doctor` |
+| [主从单据](.codex/skills/ruoyi-document/SKILL.md) | `$ruoyi-document` | `./dev.ps1 verify requisition` |
+| [状态流转](.codex/skills/ruoyi-state/SKILL.md) | `$ruoyi-state` | `./dev.ps1 verify requisition` |
+| [单据并发](.codex/skills/ruoyi-concurrency/SKILL.md) | `$ruoyi-concurrency` | `./dev.ps1 verify requisition` |
+| [业务幂等](.codex/skills/ruoyi-idempotency/SKILL.md) | `$ruoyi-idempotency` | `./dev.ps1 verify requisition` |
 | [业务模块接入](.codex/skills/ruoyi-module/SKILL.md) | `$ruoyi-module` | `./dev.ps1 verify gen` |
 | [数据库迁移](.codex/skills/ruoyi-sql/SKILL.md) | `$ruoyi-sql` | `./dev.ps1 verify all -WithMatrix` |
 | [后端业务边界](.codex/skills/ruoyi-java/SKILL.md) | `$ruoyi-java` | `./dev.ps1 verify dataChange` |
@@ -34,7 +40,8 @@
 | 变更接口或前端模型 | [OpenAPI 客户端](script/openapi/README.md) | 快照、哈希、前端生成物及手写适配层 |
 | 部署或回退 | [MySQL 部署说明](script/sql/update/README-foundation.md) | 已执行版本、菜单 ID、角色授权、流水号计数和审计历史 |
 | 验证权限或跨节点行为 | [浏览器验收指南](script/e2e/README.md) | 动态菜单、数据范围、节点归属、消息接收及数据库回查 |
-| 核对 v1.2.0 | [本版验收记录](docs/agent/acceptance-v1.2.md) | 自动规则、影响分析、双仓 CI 和四试点矩阵 |
+| 核对 v1.3.0 | [本版验收记录](docs/agent/acceptance-v1.3.md)、[部署说明](script/sql/update/README-requisition.md) | ERP 单据、审批、并发和幂等、五试点矩阵 |
+| 核对 v1.2.0 | [历史验收记录](docs/agent/acceptance-v1.2.md) | 自动规则、影响分析、双仓 CI 和四试点矩阵 |
 | 核对 v1.1.0 | [历史验收记录](docs/agent/acceptance-v1.1.md)、[任务单](docs/agent/task.md) | 覆盖范围、协作边界和复验结果 |
 | 定位第一版变更 | [版本清单与验收记录](BASELINE-V1.md) | 两个仓库的标签、提交和验证范围 |
 
@@ -66,8 +73,8 @@ $env:PILOT_REDIS_HOME = 'D:\tools\redis'
 
 1. 在两个仓库运行 `git status --short`，记录已有改动。先从业务页面、API 适配层和 Java 包确认规则，再选对应试点。流水号参考并发和独立事务，用户组参考多对多及可见范围，分类参考树形约束，变更日志参考审计。
 2. 在业务包中实现规则，按需维护公开接口、权限与测试。新增数据库变更按版本追加。表结构生成的骨架先放临时目录，合并时保留定制业务逻辑。
-3. 契约有变化时先执行 `./dev.ps1 diff serial`，将 serial 换成目标业务名。有漂移时返回非零。评审后执行 `./dev.ps1 generate serial`。检查后端 openapi/system 和前端 src/api/system 中的对应目录。验收前不要用生成命令自动消除未评审的差异。
-4. 日常运行 `./dev.ps1 verify changed`。它依据两个工作区相对 HEAD 的差异选择范围，已提交的历史变化可通过 -BaseRef 和 -UiBaseRef 指定双仓起点，或全量验证。按需追加 verify gen、verify permissions、verify browsers 或 verify cluster。
+3. 契约有变化时先执行 `./dev.ps1 diff serial`，将 serial 换成目标业务名。有漂移时返回非零。评审后执行 `./dev.ps1 generate serial`。按 module 检查后端 openapi 和前端 src/api 下的 system 或 erp 子目录。验收前不要用生成命令自动消除未评审的差异。
+4. 本地原生服务或业务测试迭代先运行 [日常验证](docs/agent/m68.md) `./dev.ps1 verify daily`，交付前运行 `./dev.ps1 verify changed`。它依据两个工作区相对 HEAD 的差异选择范围，已提交的历史变化可通过 -BaseRef 和 -UiBaseRef 指定双仓起点，或全量验证。按需追加 verify gen、verify permissions、verify browsers 或 verify cluster。
 5. 发布基线时执行完整组合验收。按路径分别检查暂存内容和 `git diff --cached --check`，记录两端提交、迁移顺序、执行结果与未覆盖项。构建目录、登录态、临时数据库、浏览器报告和本机配置留在本地。
 
 ## 版本维护

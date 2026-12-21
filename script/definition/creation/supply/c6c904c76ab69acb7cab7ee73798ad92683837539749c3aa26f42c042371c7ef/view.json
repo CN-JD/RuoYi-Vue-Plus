@@ -1,0 +1,289 @@
+{
+  "id": "erp.requisition",
+  "title": "办公物品领用申请",
+  "key": "id",
+  "fields": {
+    "applyDate": {
+      "key": "applyDate",
+      "label": "申请日期",
+      "type": "date",
+      "editable": true,
+      "required": true,
+      "initial": "client.today",
+      "position": false
+    },
+    "reason": {
+      "key": "reason",
+      "label": "领用事由",
+      "type": "string",
+      "editable": true,
+      "required": true,
+      "nonBlank": true,
+      "maxLength": 200,
+      "position": false
+    },
+    "version": {
+      "key": "version",
+      "label": "版本",
+      "type": "integer",
+      "editable": false,
+      "min": 1,
+      "position": false
+    },
+    "status": {
+      "key": "status",
+      "label": "状态",
+      "type": "state",
+      "editable": false,
+      "position": false
+    },
+    "applicantName": {
+      "key": "applicantName",
+      "label": "申请人",
+      "type": "string",
+      "editable": false,
+      "position": false
+    },
+    "documentNo": {
+      "key": "documentNo",
+      "label": "申请单号",
+      "type": "string",
+      "editable": false,
+      "position": false
+    }
+  },
+  "states": {
+    "DRAFT": "草稿",
+    "PENDING": "待审批",
+    "APPROVED": "已批准",
+    "REJECTED": "已驳回",
+    "VOIDED": "已作废"
+  },
+  "stateTags": {
+    "APPROVED": "success",
+    "PENDING": "warning"
+  },
+  "labels": {
+    "add": "新增申请",
+    "edit": "编辑",
+    "submit": "提交",
+    "withdraw": "撤回",
+    "approve": "批准并签注",
+    "reject": "驳回",
+    "void": "作废"
+  },
+  "actions": {
+    "add": {
+      "from": [],
+      "aggregate": true,
+      "fields": {}
+    },
+    "edit": {
+      "from": [
+        "DRAFT",
+        "REJECTED"
+      ],
+      "aggregate": true,
+      "fields": {}
+    },
+    "submit": {
+      "from": [
+        "DRAFT",
+        "REJECTED"
+      ],
+      "aggregate": false,
+      "fields": {
+        "opinion": {
+          "type": "string",
+          "label": "意见",
+          "required": false,
+          "maxLength": 200
+        }
+      }
+    },
+    "withdraw": {
+      "from": [
+        "PENDING"
+      ],
+      "aggregate": false,
+      "fields": {
+        "opinion": {
+          "type": "string",
+          "label": "意见",
+          "required": false,
+          "maxLength": 200
+        }
+      }
+    },
+    "approve": {
+      "from": [
+        "PENDING"
+      ],
+      "aggregate": false,
+      "fields": {
+        "opinion": {
+          "type": "string",
+          "label": "意见",
+          "required": true,
+          "maxLength": 200
+        }
+      }
+    },
+    "reject": {
+      "from": [
+        "PENDING"
+      ],
+      "aggregate": false,
+      "fields": {
+        "opinion": {
+          "type": "string",
+          "label": "意见",
+          "required": true,
+          "maxLength": 200
+        }
+      }
+    },
+    "void": {
+      "from": [
+        "DRAFT",
+        "REJECTED"
+      ],
+      "aggregate": false,
+      "fields": {
+        "opinion": {
+          "type": "string",
+          "label": "意见",
+          "required": false,
+          "maxLength": 200
+        }
+      }
+    }
+  },
+  "list": {
+    "columns": [
+      "documentNo",
+      "applicantName",
+      "applyDate",
+      "reason",
+      "status"
+    ],
+    "filters": [
+      {
+        "key": "keyword",
+        "field": "documentNo",
+        "trim": true
+      },
+      {
+        "key": "status",
+        "field": "status",
+        "trim": false
+      }
+    ],
+    "pageSize": 10,
+    "maxSize": 100,
+    "rowActions": "allowedActions"
+  },
+  "form": {
+    "fields": [
+      "applyDate",
+      "reason",
+      "items"
+    ],
+    "summary": [
+      "version",
+      "status",
+      "applicantName"
+    ],
+    "trim": [
+      "reason"
+    ],
+    "tables": {
+      "items": {
+        "label": "领用明细",
+        "key": "id",
+        "min": 1,
+        "max": 100,
+        "uniqueBy": [
+          "itemCode"
+        ],
+        "columns": [
+          "lineNo",
+          "itemCode",
+          "specification",
+          "unit",
+          "quantity"
+        ],
+        "controls": [
+          "append",
+          "moveUp",
+          "remove"
+        ],
+        "initialRows": 1,
+        "fields": {
+          "lineNo": {
+            "key": "lineNo",
+            "label": "行",
+            "type": "integer",
+            "editable": false,
+            "min": 1,
+            "position": true
+          },
+          "itemCode": {
+            "key": "itemCode",
+            "label": "办公用品",
+            "type": "string",
+            "editable": true,
+            "immutable": true,
+            "required": true,
+            "nonBlank": true,
+            "position": false
+          },
+          "specification": {
+            "key": "specification",
+            "label": "规格",
+            "type": "string",
+            "editable": false,
+            "position": false
+          },
+          "unit": {
+            "key": "unit",
+            "label": "单位",
+            "type": "string",
+            "editable": false,
+            "position": false
+          },
+          "quantity": {
+            "key": "quantity",
+            "label": "数量",
+            "type": "integer",
+            "editable": true,
+            "required": true,
+            "min": 1,
+            "max": 1000000,
+            "initial": 1,
+            "position": false
+          }
+        },
+        "catalog": {
+          "query": "supplies",
+          "key": "itemCode",
+          "labels": [
+            "itemCode",
+            "itemName"
+          ],
+          "snapshots": [
+            "categoryCode",
+            "itemName",
+            "specification",
+            "unit"
+          ]
+        }
+      }
+    },
+    "create": "add",
+    "update": "edit",
+    "saveLabel": "保存草稿"
+  },
+  "timeline": "history",
+  "assistant": true
+}

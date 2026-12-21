@@ -1,0 +1,43 @@
+{
+  "applicationId": "erp.loan",
+  "entities": {
+    "loan": {
+      "table": "erp_loan",
+      "columns": {
+        "id": "id",
+        "borrowerId": "borrower_id",
+        "purpose": "purpose",
+        "status": "status",
+        "version": "version"
+      },
+      "managed": [
+        "definition_version"
+      ]
+    },
+    "loanLine": {
+      "table": "erp_loan_line",
+      "columns": {
+        "id": "id",
+        "deviceCode": "device_code",
+        "quantity": "qty"
+      }
+    }
+  },
+  "collections": {
+    "devices": {
+      "foreignKey": "loan_id"
+    }
+  },
+  "external": {
+    "movements": {
+      "resource": "erp_loan_movement",
+      "access": "appendOnly",
+      "owner": "loan.movements"
+    },
+    "balances": {
+      "resource": "balances",
+      "access": "derived",
+      "owner": "loan.movements"
+    }
+  }
+}

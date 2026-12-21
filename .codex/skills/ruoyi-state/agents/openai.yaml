@@ -1,0 +1,4 @@
+interface:
+  display_name: "RuoYi 状态流转"
+  short_description: "修改单据动作、授权条件或操作轨迹时使用，覆盖非法状态和跨部门请求。"
+  default_prompt: "使用 $ruoyi-state 核对状态流转的实现和回归覆盖，报告验证结果。"

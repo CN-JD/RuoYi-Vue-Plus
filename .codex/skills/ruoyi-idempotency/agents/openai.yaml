@@ -1,0 +1,4 @@
+interface:
+  display_name: "RuoYi 业务幂等"
+  short_description: "修改业务请求号、重放策略或网络重试时使用，验证丢失响应后无重复写入。"
+  default_prompt: "使用 $ruoyi-idempotency 核对业务幂等的实现和回归覆盖，报告验证结果。"

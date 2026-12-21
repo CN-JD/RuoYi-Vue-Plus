@@ -1,0 +1,46 @@
+[
+  {
+    "action": "add",
+    "scenario": "正常新增申请",
+    "expected": "申请单号生成，状态为 DRAFT，申请人填写，版本更新",
+    "sourceStates": [],
+    "target": "DRAFT"
+  },
+  {
+    "action": "submit",
+    "scenario": "提交申请",
+    "expected": "申请状态变为 PENDING，提交时间记录",
+    "sourceStates": [
+      "DRAFT",
+      "REJECTED"
+    ],
+    "target": "PENDING"
+  },
+  {
+    "action": "approve",
+    "scenario": "批准申请",
+    "expected": "状态变为 APPROVED，批准意见填写，审批人签注",
+    "sourceStates": [
+      "PENDING"
+    ],
+    "target": "APPROVED"
+  },
+  {
+    "action": "approve",
+    "scenario": "批准意见为空白",
+    "expected": "拒绝请求，状态不变，不新增历史",
+    "sourceStates": [
+      "PENDING"
+    ],
+    "target": "$same"
+  },
+  {
+    "action": "approve",
+    "scenario": "申请人自审",
+    "expected": "拒绝请求，状态不变，不新增历史",
+    "sourceStates": [
+      "PENDING"
+    ],
+    "target": "$same"
+  }
+]

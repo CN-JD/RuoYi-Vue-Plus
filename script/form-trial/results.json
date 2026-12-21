@@ -1,0 +1,173 @@
+{
+  "browser": "137.0.3296.16",
+  "runs": 5,
+  "sources": [
+    "model-replay",
+    "fixture",
+    "fixture",
+    "fixture"
+  ],
+  "rejected": 6,
+  "engines": {
+    "document": {
+      "tests": {
+        "layout0": true,
+        "layout1": true,
+        "layout2": true,
+        "layout3": true,
+        "preserveDraft0": true,
+        "preserveDraft2": true,
+        "reorderAndEdit": true,
+        "newAndCatalog": true,
+        "required": true,
+        "loanAdd": true,
+        "readonly": true
+      },
+      "errors": [],
+      "timings": {
+        "1": [
+          29,
+          29,
+          30,
+          30,
+          32
+        ],
+        "50": [
+          102,
+          85,
+          98,
+          82,
+          88
+        ],
+        "100": [
+          146,
+          241,
+          173,
+          148,
+          126
+        ]
+      },
+      "jsGzip": 317599
+    },
+    "formcreate": {
+      "tests": {
+        "layout0": true,
+        "layout1": true,
+        "layout2": true,
+        "layout3": true,
+        "preserveDraft0": true,
+        "preserveDraft2": true,
+        "reorderAndEdit": true,
+        "newAndCatalog": true,
+        "required": true,
+        "loanAdd": true,
+        "readonly": true
+      },
+      "errors": [],
+      "timings": {
+        "1": [
+          27,
+          30,
+          30,
+          30,
+          30
+        ],
+        "50": [
+          68,
+          65,
+          63,
+          87,
+          60
+        ],
+        "100": [
+          113,
+          114,
+          109,
+          108,
+          108
+        ]
+      },
+      "jsGzip": 363298
+    },
+    "formily": {
+      "tests": {
+        "layout0": true,
+        "layout1": true,
+        "layout2": true,
+        "layout3": true,
+        "preserveDraft0": true,
+        "preserveDraft2": true,
+        "reorderAndEdit": true,
+        "newAndCatalog": true,
+        "required": true,
+        "loanAdd": true,
+        "readonly": true
+      },
+      "errors": [],
+      "timings": {
+        "1": [
+          28,
+          29,
+          29,
+          30,
+          29
+        ],
+        "50": [
+          69,
+          67,
+          87,
+          59,
+          71
+        ],
+        "100": [
+          116,
+          115,
+          113,
+          108,
+          108
+        ]
+      },
+      "jsGzip": 372596
+    },
+    "jsonrender": {
+      "tests": {
+        "layout0": true,
+        "layout1": true,
+        "layout2": true,
+        "layout3": true,
+        "preserveDraft0": true,
+        "preserveDraft2": true,
+        "reorderAndEdit": true,
+        "newAndCatalog": true,
+        "required": true,
+        "loanAdd": true,
+        "readonly": true
+      },
+      "errors": [],
+      "timings": {
+        "1": [
+          29,
+          30,
+          30,
+          30,
+          30
+        ],
+        "50": [
+          67,
+          64,
+          60,
+          67,
+          61
+        ],
+        "100": [
+          116,
+          114,
+          105,
+          104,
+          102
+        ]
+      },
+      "jsGzip": 361753
+    }
+  }
+}

@@ -8,7 +8,7 @@ assert.match(registry.version, /^\d+\.\d+\.\d+$/);
 assert.equal(readFileSync(join(ui, '.ai-baseline-version'), 'utf8').trim(), registry.version, 'UI baseline version mismatch');
 assert.ok(registry.modules.length && registry.migrations.length);
 const seen = new Set(reserved);
-const system = 'ruoyi-modules/ruoyi-system/src/';
+
 function file(path) {
   assert.ok(statSync(path).isFile(), path);
 }
@@ -20,12 +20,28 @@ for (const migration of registry.migrations) {
   previous = version;
   file('script/sql/update/' + migration);
 }
-for (const {key, model, table, template, route, shared, dependsOn, paged, readOnly, removable} of registry.modules) {
+for (const {key, model, table, template, route, shared, module = "system", detailTable, migration, foreignKey, actions, dependsOn, paged, readOnly, removable} of registry.modules) {
   assert.match(key, /^[a-z][a-zA-Z0-9]*$/);
   assert.match(model, /^[A-Z][a-zA-Z0-9]*$/);
-  assert.match(table, /^sys_[a-z0-9_]+$/);
-  assert.match(route, /^\/system\/(?:[a-zA-Z0-9]+\/)*[a-zA-Z0-9]+$/);
-  assert.ok(['crud','tree'].includes(template));
+  assert.ok(['system','erp'].includes(module));
+  const system = 'ruoyi-modules/ruoyi-' + module + '/src/';
+  assert.match(table, module === 'system' ? /^sys_[a-z0-9_]+$/ : /^erp_[a-z0-9_]+$/);
+  if (template === 'document') {
+    assert.equal(module,'erp');
+    assert.match(detailTable,/^erp_[a-z0-9_]+$/);
+    assert.ok(registry.migrations.includes(migration));
+    assert.match(foreignKey,/^[a-z_][a-z0-9_]+$/);
+    assert.ok(Array.isArray(actions) && actions.length && new Set(actions).size === actions.length);
+    for (const action of actions) {
+      assert.match(action,/^[a-z][A-Za-z0-9]*$/);
+      assert.ok(!['add','edit','list','history','query','audit','remove'].includes(action));
+    }
+    assert.ok(paged && !readOnly && !removable);
+    file('script/sql/update/' + migration);
+  }
+  assert.ok(route.startsWith('/' + module + '/'));
+  assert.match(route, /^\/(system|erp)\/(?:[a-zA-Z0-9]+\/)*[a-zA-Z0-9]+$/);
+  assert.ok(['crud','tree','document'].includes(template));
   for (const flag of [shared, paged, readOnly, removable]) assert.equal(typeof flag, 'boolean', key);
   assert.ok(!(readOnly && removable), key);
   assert.ok(Array.isArray(dependsOn) && new Set(dependsOn).size === dependsOn.length, key);
@@ -36,10 +52,10 @@ for (const {key, model, table, template, route, shared, dependsOn, paged, readOn
     assert.ok(!seen.has(value.toLowerCase()), 'Duplicate or reserved ' + value);
     seen.add(value.toLowerCase());
   }
-  const pkg = '/java/org/dromara/system/' + key.toLowerCase() + '/';
-  file(system + 'test' + pkg + model + 'Test.java');
+  const pkg = '/java/org/dromara/' + module + '/' + key.toLowerCase() + '/';
+  file('ruoyi-modules/ruoyi-system/src/' + 'test' + pkg + model + 'Test.java');
   file(system + 'main' + pkg + 'controller/' + model + 'Controller.java');
-  for (const path of ['views/system/' + key + '/index.vue', 'api/system/' + key + '/index.ts']) {
+  for (const path of ['views/' + module + '/' + key + '/index.vue', 'api/' + module + '/' + key + '/index.ts']) {
     file(join(ui, 'src', path));
   }
 }

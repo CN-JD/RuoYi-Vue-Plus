@@ -1,0 +1,38 @@
+[
+  {
+    "type": "requisition",
+    "version": 3,
+    "flowCode": "managed_req_3",
+    "definitionId": 8301300,
+    "applicationNode": "apply",
+    "reviewNode": "review",
+    "path": "/erp/requisition"
+  },
+  {
+    "type": "requisition",
+    "version": 4,
+    "flowCode": "managed_req_4",
+    "definitionId": 8301400,
+    "applicationNode": "apply",
+    "reviewNode": "departmentReview",
+    "path": "/erp/requisition"
+  },
+  {
+    "type": "requisition",
+    "version": 5,
+    "flowCode": "managed_req_4",
+    "definitionId": 8301400,
+    "applicationNode": "apply",
+    "reviewNode": "departmentReview",
+    "path": "/erp/requisition"
+  },
+  {
+    "type": "requisition",
+    "version": 6,
+    "flowCode": "managed_req_6",
+    "definitionId": 8301600,
+    "applicationNode": "apply",
+    "reviewNode": "reviewWithReason",
+    "path": "/erp/requisition"
+  }
+]

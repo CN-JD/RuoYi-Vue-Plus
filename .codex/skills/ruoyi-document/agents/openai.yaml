@@ -1,0 +1,4 @@
+interface:
+  display_name: "RuoYi 主从单据"
+  short_description: "新增 ERP 主从表单据或修改明细保存、生成模板时使用，验证整单一致性。"
+  default_prompt: "使用 $ruoyi-document 核对主从单据的实现和回归覆盖，报告验证结果。"

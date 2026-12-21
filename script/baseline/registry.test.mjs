@@ -6,15 +6,15 @@ import {execFileSync} from 'node:child_process';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 
-test('all four reference modules remain registered', () => {
-  for (const key of ['serial','category','userGroup','dataChange']) assert.ok(keys.includes(key), key);
+test('all five reference modules remain registered', () => {
+  for (const key of ['serial','category','userGroup','dataChange','requisition']) assert.ok(keys.includes(key), key);
 });
 
 test('registered tables and menus have a migration', () => {
   const sql = registry.migrations.map(name => readFileSync('script/sql/update/' + name, 'utf8')).join('\n');
-  for (const {table, key} of registry.modules) {
+  for (const {table, key, module = 'system'} of registry.modules) {
     assert.match(sql, new RegExp('create\\s+table\\s+(?:if not exists\\s+)?[^a-z]*' + table + '\\b', 'i'));
-    assert.ok(sql.includes("'system/" + key + "/index'"), key);
+    assert.ok(sql.includes("'" + module + "/" + key + "/index'"), key);
   }
 });
 
@@ -61,4 +61,21 @@ test('registration rejects duplicate identifiers, reserved scopes and out-of-ord
   assert.throws(() => run({...registry, modules:[first,first]}), /Duplicate or reserved/);
   assert.throws(() => run({...registry, modules:[{...first,key:'all'}]}), /Duplicate or reserved/);
   assert.throws(() => run({...registry, migrations:[...registry.migrations].reverse()}), /unordered migration/);
+});
+test('fresh install has one shared document layer before independently selectable modules', () => {
+  const paths = registry.install;
+  assert.equal(new Set(paths).size, paths.length);
+  const shared = paths.indexOf('install/document.sql');
+  assert.ok(shared >= 0);
+  const sql = paths.map(path => readFileSync('script/sql/' + path, 'utf8'));
+  for (const table of ['erp_document_history','erp_idempotency','erp_document_release']) {
+    assert.ok(sql[shared].includes('CREATE TABLE ' + table + ' ('));
+    assert.equal(sql.filter(text => text.includes('CREATE TABLE ' + table + ' (')).length, 1);
+  }
+  for (const item of registry.modules.filter(m => m.template === 'document')) {
+    const index = paths.indexOf(item.install ?? 'update/' + item.migration);
+    assert.ok(index > shared, item.key);
+    assert.ok(sql[index].includes('CREATE TABLE ' + item.table + ' ('));
+    assert.ok(!sql[shared].includes(item.table), item.key);
+  }
 });

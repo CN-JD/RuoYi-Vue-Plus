@@ -1,0 +1,1641 @@
+{
+  "1": {
+    "formatVersion": "0.2",
+    "application": {
+      "id": "erp.stocktake",
+      "definitionVersion": "1.0.0",
+      "label": "库存盘点",
+      "root": "stocktake",
+      "scope": "singleOrganization"
+    },
+    "entities": {
+      "stocktake": {
+        "key": "id",
+        "fields": {
+          "id": {
+            "type": "id",
+            "label": "盘点单 ID",
+            "source": "generated"
+          },
+          "applicantId": {
+            "type": "id",
+            "label": "盘点人",
+            "source": "actor.id",
+            "capture": "create"
+          },
+          "purpose": {
+            "type": "string",
+            "label": "盘点说明",
+            "source": "input",
+            "required": true,
+            "nonBlank": true,
+            "maxLength": 200
+          },
+          "status": {
+            "type": "state",
+            "label": "状态",
+            "source": "transition"
+          },
+          "version": {
+            "type": "integer",
+            "label": "版本",
+            "source": "revision",
+            "min": 1
+          },
+          "allowedActions": {
+            "type": "actionSet",
+            "source": "authorization",
+            "transient": true
+          },
+          "countDate": {
+            "type": "date",
+            "source": "input",
+            "label": "盘点日期",
+            "required": true
+          }
+        },
+        "collections": {
+          "items": {
+            "entity": "stocktakeLine",
+            "label": "物料盘点明细",
+            "ownership": "exclusive",
+            "minItems": 1,
+            "maxItems": 8,
+            "uniqueBy": [
+              "skuCode"
+            ],
+            "write": "replaceAll",
+            "rowKey": {
+              "new": "omit",
+              "retained": "echoOwnedPositiveId"
+            },
+            "catalog": {
+              "query": "catalog",
+              "key": "skuCode",
+              "capture": "newRow"
+            }
+          }
+        }
+      },
+      "stocktakeLine": {
+        "key": "id",
+        "fields": {
+          "id": {
+            "type": "id",
+            "source": "generated"
+          },
+          "skuCode": {
+            "type": "string",
+            "label": "物料",
+            "source": "input",
+            "required": true,
+            "nonBlank": true,
+            "immutable": true,
+            "maxLength": 32
+          },
+          "skuName": {
+            "type": "string",
+            "source": "snapshot",
+            "label": "名称"
+          },
+          "counted": {
+            "type": "integer",
+            "source": "input",
+            "label": "实盘数量",
+            "required": true,
+            "min": 0,
+            "max": 999999
+          },
+          "bookQty": {
+            "type": "integer",
+            "source": "snapshot",
+            "label": "账面数量"
+          }
+        }
+      }
+    },
+    "queries": {
+      "list": {
+        "permission": "list",
+        "scope": "visible",
+        "operation": "listStocktakes"
+      },
+      "detail": {
+        "permission": "query",
+        "scope": "visible",
+        "operation": "getStocktake"
+      },
+      "history": {
+        "permission": "history",
+        "scope": "visible",
+        "operation": "getStocktakeHistory"
+      },
+      "catalog": {
+        "permission": "list",
+        "scope": "catalog",
+        "operation": "getStockCatalog",
+        "provider": "office.items",
+        "columns": [
+          "skuCode",
+          "skuName",
+          "bookQty"
+        ]
+      }
+    },
+    "access": {
+      "permissionPrefix": "erp:stocktake:",
+      "roles": {
+        "owner": {
+          "actorMatches": "applicantId"
+        },
+        "reviewer": {
+          "activeGroup": "STOCKTAKE_REVIEWER"
+        }
+      },
+      "policies": {
+        "visible": {
+          "any": [
+            {
+              "role": "owner"
+            },
+            {
+              "role": "reviewer"
+            }
+          ]
+        },
+        "reviewOther": {
+          "all": [
+            {
+              "role": "reviewer"
+            },
+            {
+              "not": {
+                "role": "owner"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "lifecycle": {
+      "stateField": "status",
+      "states": {
+        "DRAFT": "草稿",
+        "PENDING": "待审批",
+        "POSTED": "已调账"
+      },
+      "inputs": {
+        "save": {
+          "project": "aggregateInputs"
+        },
+        "decision": {
+          "fields": {
+            "note": {
+              "type": "string",
+              "maxLength": 200,
+              "label": "意见"
+            }
+          }
+        }
+      },
+      "actions": {
+        "add": {
+          "label": "新建盘点",
+          "operation": "addStocktake",
+          "input": "save",
+          "create": true,
+          "to": "DRAFT"
+        },
+        "edit": {
+          "label": "编辑",
+          "operation": "editStocktake",
+          "input": "save",
+          "from": [
+            "DRAFT"
+          ],
+          "to": "$same",
+          "guard": {
+            "role": "owner"
+          }
+        },
+        "submit": {
+          "label": "提交",
+          "operation": "submitStocktake",
+          "input": "decision",
+          "from": [
+            "DRAFT"
+          ],
+          "to": "PENDING",
+          "guard": {
+            "role": "owner"
+          }
+        },
+        "approve": {
+          "label": "批准并调账",
+          "operation": "approveStocktake",
+          "input": "decision",
+          "from": [
+            "PENDING"
+          ],
+          "to": "POSTED",
+          "guard": {
+            "policy": "reviewOther"
+          },
+          "requireNonBlank": [
+            "note"
+          ]
+        },
+        "reject": {
+          "label": "退回草稿",
+          "operation": "rejectStocktake",
+          "input": "decision",
+          "from": [
+            "PENDING"
+          ],
+          "to": "DRAFT",
+          "guard": {
+            "policy": "reviewOther"
+          },
+          "requireNonBlank": [
+            "note"
+          ]
+        }
+      }
+    },
+    "execution": {
+      "actor": "session.current",
+      "actionPermission": "actionKey",
+      "existingRecordScope": "visible",
+      "revision": {
+        "field": "version",
+        "initial": 1,
+        "increment": 1,
+        "onCreate": "omit",
+        "onUpdate": "required",
+        "check": "expectedVersionAndState"
+      },
+      "idempotency": {
+        "handler": "stocktake.requests",
+        "header": "Idempotency-Key",
+        "pattern": "^[a-z0-9_-]{16,64}$",
+        "key": [
+          "actor.id",
+          "operationCode",
+          "requestId"
+        ],
+        "operationPrefix": "stocktake.",
+        "compare": [
+          "targetId",
+          "boundInput"
+        ],
+        "replay": "firstReceipt"
+      },
+      "transaction": {
+        "unit": "oneAction",
+        "lockOrder": [
+          "idempotencyRecord",
+          "existingRoot",
+          "stock"
+        ],
+        "atomic": [
+          "aggregate",
+          "stock",
+          "history",
+          "changes",
+          "receipt"
+        ]
+      },
+      "handlers": {
+        "byInput": {
+          "save": "stocktake.save",
+          "decision": "stocktake.review"
+        }
+      },
+      "receipt": [
+        "id",
+        "version",
+        "status"
+      ]
+    },
+    "audit": {
+      "history": {
+        "documentType": "stocktake",
+        "frequency": "perVersion",
+        "order": "versionAsc",
+        "columns": [
+          "version",
+          "actionCode",
+          "toStatus"
+        ]
+      },
+      "changes": {
+        "handler": "system.changeRecorder",
+        "module": "stocktake",
+        "businessKey": "id",
+        "mode": "changedOnly",
+        "fields": [
+          "status",
+          "purpose",
+          "countDate"
+        ],
+        "rows": {
+          "items": {
+            "fields": [
+              "skuCode",
+              "skuName",
+              "counted",
+              "bookQty"
+            ]
+          }
+        }
+      }
+    },
+    "views": {
+      "list": {
+        "query": "list",
+        "columns": [
+          "id",
+          "purpose",
+          "countDate",
+          "status"
+        ],
+        "createAction": "add",
+        "rowActions": "allowedActions",
+        "inspect": "detail"
+      },
+      "form": {
+        "create": "add",
+        "update": "edit",
+        "load": "detail",
+        "summary": [
+          "status",
+          "version",
+          "applicantId"
+        ],
+        "fields": [
+          "purpose",
+          "countDate",
+          "items"
+        ],
+        "tables": {
+          "items": {
+            "columns": [
+              "skuCode",
+              "bookQty",
+              "counted"
+            ],
+            "optionLabel": [
+              "skuCode",
+              "skuName"
+            ],
+            "initialRows": 1,
+            "controls": [
+              "append",
+              "remove"
+            ]
+          }
+        }
+      },
+      "detail": {
+        "layout": "form",
+        "readOnly": true,
+        "optionalTimeline": "history"
+      },
+      "dialogs": {
+        "byInput": {
+          "decision": "confirm"
+        }
+      }
+    }
+  },
+  "2": {
+    "formatVersion": "0.2",
+    "application": {
+      "id": "erp.stocktake",
+      "definitionVersion": "2.0.0",
+      "label": "库存盘点",
+      "root": "stocktake",
+      "scope": "singleOrganization"
+    },
+    "entities": {
+      "stocktake": {
+        "key": "id",
+        "fields": {
+          "id": {
+            "type": "id",
+            "label": "盘点单 ID",
+            "source": "generated"
+          },
+          "applicantId": {
+            "type": "id",
+            "label": "盘点人",
+            "source": "actor.id",
+            "capture": "create"
+          },
+          "purpose": {
+            "type": "string",
+            "label": "盘点说明",
+            "source": "input",
+            "required": true,
+            "nonBlank": true,
+            "maxLength": 200
+          },
+          "status": {
+            "type": "state",
+            "label": "状态",
+            "source": "transition"
+          },
+          "version": {
+            "type": "integer",
+            "label": "版本",
+            "source": "revision",
+            "min": 1
+          },
+          "allowedActions": {
+            "type": "actionSet",
+            "source": "authorization",
+            "transient": true
+          },
+          "countDate": {
+            "type": "date",
+            "source": "input",
+            "label": "盘点日期",
+            "required": true
+          }
+        },
+        "collections": {
+          "items": {
+            "entity": "stocktakeLine",
+            "label": "物料盘点明细",
+            "ownership": "exclusive",
+            "minItems": 1,
+            "maxItems": 8,
+            "uniqueBy": [
+              "skuCode"
+            ],
+            "write": "replaceAll",
+            "rowKey": {
+              "new": "omit",
+              "retained": "echoOwnedPositiveId"
+            },
+            "catalog": {
+              "query": "catalog",
+              "key": "skuCode",
+              "capture": "newRow"
+            }
+          }
+        }
+      },
+      "stocktakeLine": {
+        "key": "id",
+        "fields": {
+          "id": {
+            "type": "id",
+            "source": "generated"
+          },
+          "skuCode": {
+            "type": "string",
+            "label": "物料",
+            "source": "input",
+            "required": true,
+            "nonBlank": true,
+            "immutable": true,
+            "maxLength": 32
+          },
+          "skuName": {
+            "type": "string",
+            "source": "snapshot",
+            "label": "名称"
+          },
+          "counted": {
+            "type": "integer",
+            "source": "input",
+            "label": "实盘数量",
+            "required": true,
+            "min": 0,
+            "max": 999999
+          },
+          "bookQty": {
+            "type": "integer",
+            "source": "snapshot",
+            "label": "账面数量"
+          }
+        }
+      }
+    },
+    "queries": {
+      "list": {
+        "permission": "list",
+        "scope": "visible",
+        "operation": "listStocktakes"
+      },
+      "detail": {
+        "permission": "query",
+        "scope": "visible",
+        "operation": "getStocktake"
+      },
+      "history": {
+        "permission": "history",
+        "scope": "visible",
+        "operation": "getStocktakeHistory"
+      },
+      "catalog": {
+        "permission": "list",
+        "scope": "catalog",
+        "operation": "getStockCatalog",
+        "provider": "office.items",
+        "columns": [
+          "skuCode",
+          "skuName",
+          "bookQty"
+        ]
+      }
+    },
+    "access": {
+      "permissionPrefix": "erp:stocktake:",
+      "roles": {
+        "owner": {
+          "actorMatches": "applicantId"
+        },
+        "reviewer": {
+          "activeGroup": "STOCKTAKE_REVIEWER"
+        }
+      },
+      "policies": {
+        "visible": {
+          "any": [
+            {
+              "role": "owner"
+            },
+            {
+              "role": "reviewer"
+            }
+          ]
+        },
+        "reviewOther": {
+          "all": [
+            {
+              "role": "reviewer"
+            },
+            {
+              "not": {
+                "role": "owner"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "lifecycle": {
+      "stateField": "status",
+      "states": {
+        "DRAFT": "草稿",
+        "PENDING": "待审批",
+        "POSTED": "已调账"
+      },
+      "inputs": {
+        "save": {
+          "project": "aggregateInputs"
+        },
+        "decision": {
+          "fields": {
+            "note": {
+              "type": "string",
+              "maxLength": 200,
+              "label": "意见"
+            }
+          }
+        }
+      },
+      "actions": {
+        "add": {
+          "label": "新建盘点",
+          "operation": "addStocktake",
+          "input": "save",
+          "create": true,
+          "to": "DRAFT"
+        },
+        "edit": {
+          "label": "编辑",
+          "operation": "editStocktake",
+          "input": "save",
+          "from": [
+            "DRAFT"
+          ],
+          "to": "$same",
+          "guard": {
+            "role": "owner"
+          }
+        },
+        "submit": {
+          "label": "提交",
+          "operation": "submitStocktake",
+          "input": "decision",
+          "from": [
+            "DRAFT"
+          ],
+          "to": "PENDING",
+          "guard": {
+            "role": "owner"
+          }
+        },
+        "approve": {
+          "label": "复核并调账",
+          "operation": "approveStocktake",
+          "input": "decision",
+          "from": [
+            "PENDING"
+          ],
+          "to": "POSTED",
+          "guard": {
+            "policy": "reviewOther"
+          },
+          "requireNonBlank": [
+            "note"
+          ]
+        },
+        "reject": {
+          "label": "退回草稿",
+          "operation": "rejectStocktake",
+          "input": "decision",
+          "from": [
+            "PENDING"
+          ],
+          "to": "DRAFT",
+          "guard": {
+            "policy": "reviewOther"
+          },
+          "requireNonBlank": [
+            "note"
+          ]
+        }
+      }
+    },
+    "execution": {
+      "actor": "session.current",
+      "actionPermission": "actionKey",
+      "existingRecordScope": "visible",
+      "revision": {
+        "field": "version",
+        "initial": 1,
+        "increment": 1,
+        "onCreate": "omit",
+        "onUpdate": "required",
+        "check": "expectedVersionAndState"
+      },
+      "idempotency": {
+        "handler": "stocktake.requests",
+        "header": "Idempotency-Key",
+        "pattern": "^[a-z0-9_-]{16,64}$",
+        "key": [
+          "actor.id",
+          "operationCode",
+          "requestId"
+        ],
+        "operationPrefix": "stocktake.",
+        "compare": [
+          "targetId",
+          "boundInput"
+        ],
+        "replay": "firstReceipt"
+      },
+      "transaction": {
+        "unit": "oneAction",
+        "lockOrder": [
+          "idempotencyRecord",
+          "existingRoot",
+          "stock"
+        ],
+        "atomic": [
+          "aggregate",
+          "stock",
+          "history",
+          "changes",
+          "receipt"
+        ]
+      },
+      "handlers": {
+        "byInput": {
+          "save": "stocktake.save",
+          "decision": "stocktake.review"
+        }
+      },
+      "receipt": [
+        "id",
+        "version",
+        "status"
+      ]
+    },
+    "audit": {
+      "history": {
+        "documentType": "stocktake",
+        "frequency": "perVersion",
+        "order": "versionAsc",
+        "columns": [
+          "version",
+          "actionCode",
+          "toStatus"
+        ]
+      },
+      "changes": {
+        "handler": "system.changeRecorder",
+        "module": "stocktake",
+        "businessKey": "id",
+        "mode": "changedOnly",
+        "fields": [
+          "status",
+          "purpose",
+          "countDate"
+        ],
+        "rows": {
+          "items": {
+            "fields": [
+              "skuCode",
+              "skuName",
+              "counted",
+              "bookQty"
+            ]
+          }
+        }
+      }
+    },
+    "views": {
+      "list": {
+        "query": "list",
+        "columns": [
+          "id",
+          "purpose",
+          "countDate",
+          "status"
+        ],
+        "createAction": "add",
+        "rowActions": "allowedActions",
+        "inspect": "detail"
+      },
+      "form": {
+        "create": "add",
+        "update": "edit",
+        "load": "detail",
+        "summary": [
+          "status",
+          "version",
+          "applicantId"
+        ],
+        "fields": [
+          "purpose",
+          "countDate",
+          "items"
+        ],
+        "tables": {
+          "items": {
+            "columns": [
+              "skuCode",
+              "bookQty",
+              "counted"
+            ],
+            "optionLabel": [
+              "skuCode",
+              "skuName"
+            ],
+            "initialRows": 1,
+            "controls": [
+              "append",
+              "remove"
+            ]
+          }
+        }
+      },
+      "detail": {
+        "layout": "form",
+        "readOnly": true,
+        "optionalTimeline": "history"
+      },
+      "dialogs": {
+        "byInput": {
+          "decision": "confirm"
+        }
+      }
+    }
+  },
+  "3": {
+    "formatVersion": "0.2",
+    "application": {
+      "id": "erp.stocktake",
+      "definitionVersion": "3.0.0",
+      "label": "库存盘点",
+      "root": "stocktake",
+      "scope": "singleOrganization"
+    },
+    "entities": {
+      "stocktake": {
+        "key": "id",
+        "fields": {
+          "id": {
+            "type": "id",
+            "label": "盘点单 ID",
+            "source": "generated"
+          },
+          "applicantId": {
+            "type": "id",
+            "label": "盘点人",
+            "source": "actor.id",
+            "capture": "create"
+          },
+          "purpose": {
+            "type": "string",
+            "label": "盘点说明",
+            "source": "input",
+            "required": true,
+            "nonBlank": true,
+            "maxLength": 200
+          },
+          "status": {
+            "type": "state",
+            "label": "状态",
+            "source": "transition"
+          },
+          "version": {
+            "type": "integer",
+            "label": "版本",
+            "source": "revision",
+            "min": 1
+          },
+          "allowedActions": {
+            "type": "actionSet",
+            "source": "authorization",
+            "transient": true
+          },
+          "countDate": {
+            "type": "date",
+            "source": "input",
+            "label": "盘点日期",
+            "required": true
+          }
+        },
+        "collections": {
+          "items": {
+            "entity": "stocktakeLine",
+            "label": "物料盘点明细",
+            "ownership": "exclusive",
+            "minItems": 1,
+            "maxItems": 8,
+            "uniqueBy": [
+              "skuCode"
+            ],
+            "write": "replaceAll",
+            "rowKey": {
+              "new": "omit",
+              "retained": "echoOwnedPositiveId"
+            },
+            "catalog": {
+              "query": "catalog",
+              "key": "skuCode",
+              "capture": "newRow"
+            }
+          }
+        }
+      },
+      "stocktakeLine": {
+        "key": "id",
+        "fields": {
+          "id": {
+            "type": "id",
+            "source": "generated"
+          },
+          "skuCode": {
+            "type": "string",
+            "label": "物料",
+            "source": "input",
+            "required": true,
+            "nonBlank": true,
+            "immutable": true,
+            "maxLength": 32
+          },
+          "skuName": {
+            "type": "string",
+            "source": "snapshot",
+            "label": "名称"
+          },
+          "counted": {
+            "type": "integer",
+            "source": "input",
+            "label": "实盘数量",
+            "required": true,
+            "min": 0,
+            "max": 999999
+          },
+          "bookQty": {
+            "type": "integer",
+            "source": "snapshot",
+            "label": "账面数量"
+          }
+        }
+      }
+    },
+    "queries": {
+      "list": {
+        "permission": "list",
+        "scope": "visible",
+        "operation": "listStocktakes"
+      },
+      "detail": {
+        "permission": "query",
+        "scope": "visible",
+        "operation": "getStocktake"
+      },
+      "history": {
+        "permission": "history",
+        "scope": "visible",
+        "operation": "getStocktakeHistory"
+      },
+      "catalog": {
+        "permission": "list",
+        "scope": "catalog",
+        "operation": "getStockCatalog",
+        "provider": "office.items",
+        "columns": [
+          "skuCode",
+          "skuName",
+          "bookQty"
+        ]
+      }
+    },
+    "access": {
+      "permissionPrefix": "erp:stocktake:",
+      "roles": {
+        "owner": {
+          "actorMatches": "applicantId"
+        },
+        "reviewer": {
+          "activeGroup": "STOCKTAKE_REVIEWER"
+        }
+      },
+      "policies": {
+        "visible": {
+          "any": [
+            {
+              "role": "owner"
+            },
+            {
+              "role": "reviewer"
+            }
+          ]
+        },
+        "reviewOther": {
+          "all": [
+            {
+              "role": "reviewer"
+            },
+            {
+              "not": {
+                "role": "owner"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "lifecycle": {
+      "stateField": "status",
+      "states": {
+        "DRAFT": "草稿",
+        "PENDING": "待审批",
+        "POSTED": "已调账"
+      },
+      "inputs": {
+        "save": {
+          "project": "aggregateInputs"
+        },
+        "decision": {
+          "fields": {
+            "note": {
+              "type": "string",
+              "maxLength": 200,
+              "label": "意见"
+            }
+          }
+        }
+      },
+      "actions": {
+        "add": {
+          "label": "新建盘点",
+          "operation": "addStocktake",
+          "input": "save",
+          "create": true,
+          "to": "DRAFT"
+        },
+        "edit": {
+          "label": "编辑",
+          "operation": "editStocktake",
+          "input": "save",
+          "from": [
+            "DRAFT"
+          ],
+          "to": "$same",
+          "guard": {
+            "role": "owner"
+          }
+        },
+        "submit": {
+          "label": "提交",
+          "operation": "submitStocktake",
+          "input": "decision",
+          "from": [
+            "DRAFT"
+          ],
+          "to": "PENDING",
+          "guard": {
+            "role": "owner"
+          }
+        },
+        "approve": {
+          "label": "确认盘点差异",
+          "operation": "approveStocktake",
+          "input": "decision",
+          "from": [
+            "PENDING"
+          ],
+          "to": "POSTED",
+          "guard": {
+            "policy": "reviewOther"
+          },
+          "requireNonBlank": [
+            "note"
+          ]
+        },
+        "reject": {
+          "label": "退回草稿",
+          "operation": "rejectStocktake",
+          "input": "decision",
+          "from": [
+            "PENDING"
+          ],
+          "to": "DRAFT",
+          "guard": {
+            "policy": "reviewOther"
+          },
+          "requireNonBlank": [
+            "note"
+          ]
+        }
+      }
+    },
+    "execution": {
+      "actor": "session.current",
+      "actionPermission": "actionKey",
+      "existingRecordScope": "visible",
+      "revision": {
+        "field": "version",
+        "initial": 1,
+        "increment": 1,
+        "onCreate": "omit",
+        "onUpdate": "required",
+        "check": "expectedVersionAndState"
+      },
+      "idempotency": {
+        "handler": "stocktake.requests",
+        "header": "Idempotency-Key",
+        "pattern": "^[a-z0-9_-]{16,64}$",
+        "key": [
+          "actor.id",
+          "operationCode",
+          "requestId"
+        ],
+        "operationPrefix": "stocktake.",
+        "compare": [
+          "targetId",
+          "boundInput"
+        ],
+        "replay": "firstReceipt"
+      },
+      "transaction": {
+        "unit": "oneAction",
+        "lockOrder": [
+          "idempotencyRecord",
+          "existingRoot",
+          "stock"
+        ],
+        "atomic": [
+          "aggregate",
+          "stock",
+          "history",
+          "changes",
+          "receipt"
+        ]
+      },
+      "handlers": {
+        "byInput": {
+          "save": "stocktake.save",
+          "decision": "stocktake.review"
+        }
+      },
+      "receipt": [
+        "id",
+        "version",
+        "status"
+      ]
+    },
+    "audit": {
+      "history": {
+        "documentType": "stocktake",
+        "frequency": "perVersion",
+        "order": "versionAsc",
+        "columns": [
+          "version",
+          "actionCode",
+          "toStatus"
+        ]
+      },
+      "changes": {
+        "handler": "system.changeRecorder",
+        "module": "stocktake",
+        "businessKey": "id",
+        "mode": "changedOnly",
+        "fields": [
+          "status",
+          "purpose",
+          "countDate"
+        ],
+        "rows": {
+          "items": {
+            "fields": [
+              "skuCode",
+              "skuName",
+              "counted",
+              "bookQty"
+            ]
+          }
+        }
+      }
+    },
+    "views": {
+      "list": {
+        "query": "list",
+        "columns": [
+          "id",
+          "purpose",
+          "countDate",
+          "status"
+        ],
+        "createAction": "add",
+        "rowActions": "allowedActions",
+        "inspect": "detail"
+      },
+      "form": {
+        "create": "add",
+        "update": "edit",
+        "load": "detail",
+        "summary": [
+          "status",
+          "version",
+          "applicantId"
+        ],
+        "fields": [
+          "purpose",
+          "countDate",
+          "items"
+        ],
+        "tables": {
+          "items": {
+            "columns": [
+              "skuCode",
+              "bookQty",
+              "counted"
+            ],
+            "optionLabel": [
+              "skuCode",
+              "skuName"
+            ],
+            "initialRows": 1,
+            "controls": [
+              "append",
+              "remove"
+            ]
+          }
+        }
+      },
+      "detail": {
+        "layout": "form",
+        "readOnly": true,
+        "optionalTimeline": "history"
+      },
+      "dialogs": {
+        "byInput": {
+          "decision": "confirm"
+        }
+      }
+    }
+  },
+  "4": {
+    "formatVersion": "0.2",
+    "application": {
+      "id": "erp.stocktake",
+      "definitionVersion": "4.0.0",
+      "label": "库存盘点",
+      "root": "stocktake",
+      "scope": "singleOrganization"
+    },
+    "entities": {
+      "stocktake": {
+        "key": "id",
+        "fields": {
+          "id": {
+            "type": "id",
+            "label": "盘点单 ID",
+            "source": "generated"
+          },
+          "applicantId": {
+            "type": "id",
+            "label": "盘点人",
+            "source": "actor.id",
+            "capture": "create"
+          },
+          "purpose": {
+            "type": "string",
+            "label": "盘点说明",
+            "source": "input",
+            "required": true,
+            "nonBlank": true,
+            "maxLength": 200
+          },
+          "status": {
+            "type": "state",
+            "label": "状态",
+            "source": "transition"
+          },
+          "version": {
+            "type": "integer",
+            "label": "版本",
+            "source": "revision",
+            "min": 1
+          },
+          "allowedActions": {
+            "type": "actionSet",
+            "source": "authorization",
+            "transient": true
+          },
+          "countDate": {
+            "type": "date",
+            "source": "input",
+            "label": "盘点日期",
+            "required": true
+          }
+        },
+        "collections": {
+          "items": {
+            "entity": "stocktakeLine",
+            "label": "物料盘点明细",
+            "ownership": "exclusive",
+            "minItems": 1,
+            "maxItems": 8,
+            "uniqueBy": [
+              "skuCode"
+            ],
+            "write": "replaceAll",
+            "rowKey": {
+              "new": "omit",
+              "retained": "echoOwnedPositiveId"
+            },
+            "catalog": {
+              "query": "catalog",
+              "key": "skuCode",
+              "capture": "newRow"
+            }
+          }
+        }
+      },
+      "stocktakeLine": {
+        "key": "id",
+        "fields": {
+          "id": {
+            "type": "id",
+            "source": "generated"
+          },
+          "skuCode": {
+            "type": "string",
+            "label": "物料",
+            "source": "input",
+            "required": true,
+            "nonBlank": true,
+            "immutable": true,
+            "maxLength": 32
+          },
+          "skuName": {
+            "type": "string",
+            "source": "snapshot",
+            "label": "名称"
+          },
+          "counted": {
+            "type": "integer",
+            "source": "input",
+            "label": "实盘数量",
+            "required": true,
+            "min": 0,
+            "max": 999999
+          },
+          "bookQty": {
+            "type": "integer",
+            "source": "snapshot",
+            "label": "账面数量"
+          }
+        }
+      }
+    },
+    "queries": {
+      "list": {
+        "permission": "list",
+        "scope": "visible",
+        "operation": "listStocktakes"
+      },
+      "detail": {
+        "permission": "query",
+        "scope": "visible",
+        "operation": "getStocktake"
+      },
+      "history": {
+        "permission": "history",
+        "scope": "visible",
+        "operation": "getStocktakeHistory"
+      },
+      "catalog": {
+        "permission": "list",
+        "scope": "catalog",
+        "operation": "getStockCatalog",
+        "provider": "office.items",
+        "columns": [
+          "skuCode",
+          "skuName",
+          "bookQty"
+        ]
+      }
+    },
+    "access": {
+      "permissionPrefix": "erp:stocktake:",
+      "roles": {
+        "owner": {
+          "actorMatches": "applicantId"
+        },
+        "reviewer": {
+          "activeGroup": "STOCKTAKE_REVIEWER"
+        }
+      },
+      "policies": {
+        "visible": {
+          "any": [
+            {
+              "role": "owner"
+            },
+            {
+              "role": "reviewer"
+            }
+          ]
+        },
+        "reviewOther": {
+          "all": [
+            {
+              "role": "reviewer"
+            },
+            {
+              "not": {
+                "role": "owner"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "lifecycle": {
+      "stateField": "status",
+      "states": {
+        "DRAFT": "草稿",
+        "PENDING": "待审批",
+        "POSTED": "已调账"
+      },
+      "inputs": {
+        "save": {
+          "project": "aggregateInputs"
+        },
+        "decision": {
+          "fields": {
+            "note": {
+              "type": "string",
+              "maxLength": 200,
+              "label": "意见"
+            }
+          }
+        }
+      },
+      "actions": {
+        "add": {
+          "label": "新建盘点",
+          "operation": "addStocktake",
+          "input": "save",
+          "create": true,
+          "to": "DRAFT"
+        },
+        "edit": {
+          "label": "编辑",
+          "operation": "editStocktake",
+          "input": "save",
+          "from": [
+            "DRAFT"
+          ],
+          "to": "$same",
+          "guard": {
+            "role": "owner"
+          }
+        },
+        "submit": {
+          "label": "填写说明并提交",
+          "operation": "submitStocktake",
+          "input": "decision",
+          "from": [
+            "DRAFT"
+          ],
+          "to": "PENDING",
+          "guard": {
+            "role": "owner"
+          },
+          "requireNonBlank": [
+            "note"
+          ]
+        },
+        "approve": {
+          "label": "确认盘点差异",
+          "operation": "approveStocktake",
+          "input": "decision",
+          "from": [
+            "PENDING"
+          ],
+          "to": "POSTED",
+          "guard": {
+            "policy": "reviewOther"
+          },
+          "requireNonBlank": [
+            "note"
+          ]
+        },
+        "reject": {
+          "label": "退回草稿",
+          "operation": "rejectStocktake",
+          "input": "decision",
+          "from": [
+            "PENDING"
+          ],
+          "to": "DRAFT",
+          "guard": {
+            "policy": "reviewOther"
+          },
+          "requireNonBlank": [
+            "note"
+          ]
+        }
+      }
+    },
+    "execution": {
+      "actor": "session.current",
+      "actionPermission": "actionKey",
+      "existingRecordScope": "visible",
+      "revision": {
+        "field": "version",
+        "initial": 1,
+        "increment": 1,
+        "onCreate": "omit",
+        "onUpdate": "required",
+        "check": "expectedVersionAndState"
+      },
+      "idempotency": {
+        "handler": "stocktake.requests",
+        "header": "Idempotency-Key",
+        "pattern": "^[a-z0-9_-]{16,64}$",
+        "key": [
+          "actor.id",
+          "operationCode",
+          "requestId"
+        ],
+        "operationPrefix": "stocktake.",
+        "compare": [
+          "targetId",
+          "boundInput"
+        ],
+        "replay": "firstReceipt"
+      },
+      "transaction": {
+        "unit": "oneAction",
+        "lockOrder": [
+          "idempotencyRecord",
+          "existingRoot",
+          "stock"
+        ],
+        "atomic": [
+          "aggregate",
+          "stock",
+          "history",
+          "changes",
+          "receipt"
+        ]
+      },
+      "handlers": {
+        "byInput": {
+          "save": "stocktake.save",
+          "decision": "stocktake.review"
+        }
+      },
+      "receipt": [
+        "id",
+        "version",
+        "status"
+      ]
+    },
+    "audit": {
+      "history": {
+        "documentType": "stocktake",
+        "frequency": "perVersion",
+        "order": "versionAsc",
+        "columns": [
+          "version",
+          "actionCode",
+          "toStatus"
+        ]
+      },
+      "changes": {
+        "handler": "system.changeRecorder",
+        "module": "stocktake",
+        "businessKey": "id",
+        "mode": "changedOnly",
+        "fields": [
+          "status",
+          "purpose",
+          "countDate"
+        ],
+        "rows": {
+          "items": {
+            "fields": [
+              "skuCode",
+              "skuName",
+              "counted",
+              "bookQty"
+            ]
+          }
+        }
+      }
+    },
+    "views": {
+      "list": {
+        "query": "list",
+        "columns": [
+          "id",
+          "purpose",
+          "countDate",
+          "status"
+        ],
+        "createAction": "add",
+        "rowActions": "allowedActions",
+        "inspect": "detail"
+      },
+      "form": {
+        "create": "add",
+        "update": "edit",
+        "load": "detail",
+        "summary": [
+          "status",
+          "version",
+          "applicantId"
+        ],
+        "fields": [
+          "purpose",
+          "countDate",
+          "items"
+        ],
+        "tables": {
+          "items": {
+            "columns": [
+              "skuCode",
+              "bookQty",
+              "counted"
+            ],
+            "optionLabel": [
+              "skuCode",
+              "skuName"
+            ],
+            "initialRows": 1,
+            "controls": [
+              "append",
+              "remove"
+            ]
+          }
+        }
+      },
+      "detail": {
+        "layout": "form",
+        "readOnly": true,
+        "optionalTimeline": "history"
+      },
+      "dialogs": {
+        "byInput": {
+          "decision": "confirm"
+        }
+      }
+    }
+  }
+}

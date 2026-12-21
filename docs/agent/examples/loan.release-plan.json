@@ -1,0 +1,47 @@
+[
+  {
+    "version": "2.0.0",
+    "changes": {
+      "/lifecycle/actions/approve/requireNonBlank": [
+        "note"
+      ],
+      "/lifecycle/actions/approve/label": "批准并签注",
+      "/views/form/summary": [
+        "version",
+        "status",
+        "borrowerId"
+      ]
+    }
+  },
+  {
+    "version": "3.0.0",
+    "changes": {
+      "/lifecycle/actions/approve/label": "批准借用"
+    }
+  },
+  {
+    "version": "4.0.0",
+    "changes": {
+      "/lifecycle/actions/approve/label": "核准借用"
+    }
+  },
+  {
+    "version": "5.0.0",
+    "changes": {
+      "/views/form/summary": [
+        "borrowerId",
+        "version",
+        "status"
+      ]
+    }
+  },
+  {
+    "version": "6.0.0",
+    "changes": {
+      "/lifecycle/actions/submit/requireNonBlank": [
+        "note"
+      ],
+      "/lifecycle/actions/submit/label": "填写说明并提交"
+    }
+  }
+]

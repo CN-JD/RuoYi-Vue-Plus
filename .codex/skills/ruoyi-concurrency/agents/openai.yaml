@@ -1,0 +1,4 @@
+interface:
+  display_name: "RuoYi 单据并发"
+  short_description: "修改单据版本控制、并发审批或事务边界时使用，验证多节点竞争结果。"
+  default_prompt: "使用 $ruoyi-concurrency 核对单据并发的实现和回归覆盖，报告验证结果。"

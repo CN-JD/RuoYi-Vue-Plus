@@ -1,4 +1,4 @@
-import { modules as features } from '../baseline/registry.mjs';
+import { area, modules as features } from '../baseline/registry.mjs';
 import { existsSync } from 'node:fs';
 import { test as base, expect } from '@playwright/test';
 
@@ -30,7 +30,7 @@ export async function login(page, username, modules) {
   }
   const actual = components(routes);
   for (const {key} of features) {
-    expect(actual.includes('system/' + key + '/index'), username + ' menu ' + key).toBe(modules.includes(key));
+    expect(actual.includes(area(key) + '/' + key + '/index'), username + ' menu ' + key).toBe(modules.includes(key));
   }
   await expect(page).not.toHaveURL(/\/login/);
   return user;
@@ -58,11 +58,11 @@ export async function request(page, method, path, action) {
 
 export async function visit(page, key) {
   const route = features.find(item => item.key === key).route;
-  return request(page, 'GET', '/system/' + key + '/list', () => page.goto(route));
+  return request(page, 'GET', '/' + area(key) + '/' + key + '/list', () => page.goto(route));
 }
 
 export async function save(page, key, method = 'POST') {
-  const path = '/system/' + key;
+  const path = '/' + area(key) + '/' + key;
   const data = await request(page, 'GET', path + '/list', () =>
     request(page, method, path, () => button(dialog(page), '保存').click()));
   await expect(dialog(page)).toHaveCount(0);

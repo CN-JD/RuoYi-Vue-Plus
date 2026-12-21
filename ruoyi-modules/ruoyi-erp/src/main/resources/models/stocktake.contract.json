@@ -1,0 +1,17 @@
+{
+  "profile": "document",
+  "applicationId": "erp.stocktake",
+  "root": "stocktake",
+  "collections": {
+    "items": "stocktakeLine"
+  },
+  "sources": {
+    "stocktake": {
+      "applicantId": "actor.id"
+    },
+    "stocktakeLine": {
+      "skuName": "snapshot",
+      "bookQty": "snapshot"
+    }
+  }
+}

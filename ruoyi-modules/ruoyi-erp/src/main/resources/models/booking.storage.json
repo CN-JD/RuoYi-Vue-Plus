@@ -1,0 +1,46 @@
+{
+  "applicationId": "erp.booking",
+  "entities": {
+    "booking": {
+      "table": "erp_booking",
+      "columns": {
+        "id": "id",
+        "applicantId": "applicant_id",
+        "purpose": "purpose",
+        "status": "status",
+        "version": "version",
+        "meetingDate": "meeting_date"
+      },
+      "managed": [
+        "definition_version"
+      ]
+    },
+    "bookingLine": {
+      "table": "erp_booking_line",
+      "columns": {
+        "id": "id",
+        "roomCode": "room_code",
+        "roomName": "room_name",
+        "startHour": "start_hour",
+        "endHour": "end_hour"
+      }
+    }
+  },
+  "collections": {
+    "rooms": {
+      "foreignKey": "booking_id"
+    }
+  },
+  "external": {
+    "slots": {
+      "resource": "erp_room_slot",
+      "access": "native",
+      "owner": "booking.calendar"
+    },
+    "catalog": {
+      "resource": "erp_room",
+      "access": "native",
+      "owner": "office.rooms"
+    }
+  }
+}

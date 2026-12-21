@@ -14,7 +14,8 @@ test('Java, Vue and contracts select direct modules plus audit without unrelated
   for (const [i,key] of ['userGroup','category','serial'].entries()) {
     const result = plan([paths[i]]);
     assert.deepEqual(result.direct,[key]);
-    assert.deepEqual(result.selected,[key,'dataChange']);
+    assert.deepEqual(result.selected,keys.filter(k=>modules.find(m=>m.key===k).template!=='document' || modules.find(m=>m.key===k).dependsOn.includes(key)));
+    assert.ok(result.reasons.some(([,reason]) => reason === 'consumer requisition'));
     assert.equal(result.full,false);
   }
 });
@@ -27,13 +28,18 @@ test('shared changes, templates, unknown paths and empty sets cannot skip covera
   assert.equal(plan(['backend/script/e2e/cluster.spec.mjs']).browsers,'matrix');
 });
 
-test('four pilot tasks route to applicable skills and verification levels', () => {
+test('five pilot tasks route to applicable skills and verification levels', () => {
   const scenarios = [
     ['ui/src/views/system/userGroup/index.vue',['ruoyi-vue','ruoyi-permissions'],'e2e'],
     ['backend/openapi/system/serial/openapi.json',['ruoyi-api'],'e2e'],
     ['backend/ruoyi-modules/ruoyi-system/src/main/java/org/dromara/system/category/controller/CategoryController.java',['ruoyi-java','ruoyi-api'],'e2e'],
     ['ui/src/api/system/dataChange/index.ts',['ruoyi-vue','ruoyi-api'],'e2e'],
     ['backend/script/sql/update/V1.sql',['ruoyi-sql'],'e2e'],
+    ['ui/src/views/erp/requisition/index.vue',['ruoyi-document','ruoyi-state','ruoyi-concurrency','ruoyi-idempotency'],'matrix'],
+    ['backend/ruoyi-modules/ruoyi-erp/src/main/java/org/dromara/erp/support/DocumentRequests.java',['ruoyi-java','ruoyi-idempotency'],'matrix'],
+    ['backend/ruoyi-api/src/main/java/org/dromara/system/api/ChangeRecorder.java',['ruoyi-api','ruoyi-document'],'matrix'],
+    ['backend/docs/agent/examples/requisition.definition.json',['ruoyi-document'],'matrix'],
+    ['backend/script/definition/registration.mjs',['ruoyi-document'],'matrix'],
     ['backend/script/ci/pair.ps1',['ruoyi-regression'],'matrix']
   ];
   for (const [path,expected,coverage] of scenarios) {

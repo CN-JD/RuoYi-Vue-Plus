@@ -1,0 +1,131 @@
+{
+  "version": "1.3.0",
+  "migrations": [
+    "V20261218_001__serial_rule.sql",
+    "V20261218_002__groups_categories_changes.sql",
+    "V20261218_003__foundation_audit.sql",
+    {
+      "file": "V20261218_004__erp_requisition.sql",
+      "owner": "requisition",
+      "install": [
+        "install/document.sql",
+        "install/requisition.sql"
+      ]
+    },
+    {
+      "file": "V20261219_005__document_release.sql",
+      "install": []
+    },
+    {
+      "file": "V20261220_006__erp_loan.sql",
+      "owner": "loan"
+    },
+    {
+      "file": "V20261220_007__erp_booking.sql",
+      "owner": "booking"
+    },
+    {
+      "file": "V20261220_008__erp_stocktake.sql",
+      "owner": "stocktake"
+    },
+    "V20261220_009__application_center.sql",
+    "V20261220_010__request_route.sql",
+    "V20261221_011__purchase_budget.sql",
+    "V20261221_012__equipment_repair.sql",
+    "V20261221_013__repair_policy.sql"
+  ],
+  "modules": [
+    {
+      "key": "serial",
+      "model": "SerialRule",
+      "table": "sys_serial_rule",
+      "template": "crud",
+      "route": "/system/serial",
+      "shared": false,
+      "dependsOn": [
+        "dataChange"
+      ],
+      "paged": true,
+      "readOnly": false,
+      "removable": false
+    },
+    {
+      "key": "category",
+      "model": "Category",
+      "table": "sys_category",
+      "template": "tree",
+      "route": "/system/category",
+      "shared": false,
+      "dependsOn": [
+        "dataChange"
+      ],
+      "paged": false,
+      "readOnly": false,
+      "removable": true
+    },
+    {
+      "key": "userGroup",
+      "model": "UserGroup",
+      "table": "sys_user_group",
+      "template": "crud",
+      "route": "/system/userGroup",
+      "shared": false,
+      "dependsOn": [
+        "dataChange"
+      ],
+      "paged": false,
+      "readOnly": false,
+      "removable": true
+    },
+    {
+      "key": "dataChange",
+      "model": "DataChange",
+      "table": "sys_data_change",
+      "template": "crud",
+      "route": "/system/log/dataChange",
+      "shared": true,
+      "dependsOn": [],
+      "paged": true,
+      "readOnly": true,
+      "removable": false
+    },
+    {
+      "key": "requisition",
+      "model": "Requisition",
+      "template": "document",
+      "dependsOn": [
+        "serial",
+        "category",
+        "userGroup",
+        "dataChange"
+      ]
+    },
+    {
+      "key": "loan",
+      "model": "Loan",
+      "template": "document",
+      "dependsOn": [
+        "userGroup",
+        "dataChange"
+      ]
+    },
+    {
+      "key": "booking",
+      "model": "Booking",
+      "template": "document",
+      "dependsOn": [
+        "userGroup",
+        "dataChange"
+      ]
+    },
+    {
+      "key": "stocktake",
+      "model": "Stocktake",
+      "template": "document",
+      "dependsOn": [
+        "userGroup",
+        "dataChange"
+      ]
+    }
+  ]
+}

@@ -5,11 +5,8 @@ import org.dromara.common.mybatis.core.page.PageQuery;
 import org.dromara.system.datachange.domain.bo.DataChangeBo;
 import org.dromara.system.datachange.domain.vo.DataChangeVo;
 
-import java.util.Map;
 
-public interface IDataChangeService {
+public interface IDataChangeService extends org.dromara.system.api.ChangeRecorder {
     PageResult<DataChangeVo> queryPageList(DataChangeBo bo, PageQuery query);
 
-    /** 同一事务内仅记录调用方明确选择的字段。 */
-    void record(String module, String code, String actor, Map<String, String> before, Map<String, String> after);
 }

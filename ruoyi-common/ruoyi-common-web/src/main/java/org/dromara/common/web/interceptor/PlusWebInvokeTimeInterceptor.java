@@ -48,7 +48,9 @@ public class PlusWebInvokeTimeInterceptor implements HandlerInterceptor {
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
         String url = request.getMethod() + " " + request.getRequestURI();
         // 打印请求参数
-        if (isJsonRequest(request)) {
+        if (request.getRequestURI().endsWith("/assistant/preview")) {
+            log.info("[PLUS]开始请求 => URL[{}]", url);
+        } else if (isJsonRequest(request)) {
             String jsonParam = "";
             if (request instanceof RepeatedlyRequestWrapper) {
                 jsonParam = IoUtil.read(request.getReader());

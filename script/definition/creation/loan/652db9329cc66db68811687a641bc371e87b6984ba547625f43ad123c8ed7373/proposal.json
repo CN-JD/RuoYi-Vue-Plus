@@ -1,0 +1,72 @@
+{
+  "fields": [
+    "purpose",
+    "devices"
+  ],
+  "columns": [
+    "deviceCode",
+    "quantity"
+  ],
+  "summary": [
+    "status",
+    "version"
+  ],
+  "approveLabel": "批准",
+  "opinion": "optional",
+  "workflow": [
+    "add",
+    "edit",
+    "submit",
+    "approve",
+    "issue",
+    "receive"
+  ],
+  "tests": [
+    {
+      "action": "add",
+      "scenario": "创建新借用单",
+      "expected": "成功创建并标记为 DRAFT 状态"
+    },
+    {
+      "action": "submit",
+      "scenario": "提交借用单",
+      "expected": "状态更新为 PENDING，且未批准"
+    },
+    {
+      "action": "approve",
+      "scenario": "审批通过",
+      "expected": "APPROVED，尚未借出，无借出流水"
+    },
+    {
+      "action": "issue",
+      "scenario": "整单借出",
+      "expected": "状态更新为 ISSUED，整单借出"
+    },
+    {
+      "action": "receive",
+      "scenario": "一行借出5台，先还2台再还1台",
+      "expected": "PARTIAL，余2台"
+    },
+    {
+      "action": "receive",
+      "scenario": "余2台，超还3台",
+      "expected": "拒绝写入，状态不变"
+    },
+    {
+      "action": "receive",
+      "scenario": "相同版本并发归还",
+      "expected": "仅一个异键请求成功，重放同键不重复入账"
+    },
+    {
+      "action": "receive",
+      "scenario": "所有行归清",
+      "expected": "CLOSED"
+    }
+  ],
+  "routes": {
+    "add": "DRAFT",
+    "submit": "PENDING",
+    "approve": "APPROVED",
+    "issue": "ISSUED"
+  }
+}

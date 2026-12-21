@@ -16,9 +16,15 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
-public class CategoryServiceImpl implements ICategoryService {
+public class CategoryServiceImpl implements ICategoryService, org.dromara.system.api.CategoryLookup {
     private final CategoryMapper categoryMapper;
     private final IDataChangeService changes;
+
+    @Override
+    public boolean exists(String kind, String code) {
+        var category = categoryMapper.selectById(code);
+        return category != null && kind.equals(category.getKind());
+    }
 
     @Override
     public List<CategoryVo> queryList() {

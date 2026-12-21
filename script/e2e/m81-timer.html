@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M8.1 · 小表单交叉对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f5;color:#162e39;font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:870px;margin:auto;padding:4vh 20px}header,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between}h1{font-size:24px;letter-spacing:.02em;margin:8px 0}h2{font-size:17px;margin:0 0 12px}
+section{background:white;border:1px solid #dae4e4;border-radius:14px;padding:20px 24px;margin:16px 0}
+small,p{color:#526971}small{font-size:14px}output{font:600 34px ui-monospace,monospace;color:#00675e}
+button,select{font:inherit;color:inherit;background:#fff;padding:9px 14px;border:1px solid #bdcece;border-radius:8px;cursor:pointer}
+button:hover{border-color:#00786d}button[aria-pressed=true],#advance{background:#00675e;color:white;border-color:#00675e}
+button:disabled{opacity:.5;cursor:default}#abort{color:#ad3524}#card{white-space:pre-line;font-size:18px;margin-bottom:14px}
+#state{font-weight:600}#history{max-height:140px;overflow:auto;white-space:pre-line;font:14px/1.8 ui-monospace,monospace}
+[hidden]{display:none!important}
+</style>
+<main>
+<header><div><small>M8.1　/　主持人记录</small><h1>小表单交叉对照</h1></div><output id="clock">0.0 s</output></header>
+<section>
+<nav><label for="slot">场次</label><select id="slot"></select><strong id="state">尚未计时</strong></nav>
+<p>先准备独立空白环境。只向参与者展示当前任务卡。不要记录姓名、口令或真实业务数据。</p>
+<div id="card">点击开始后揭示需求并开始计时。</div>
+<nav><button id="advance">开始任务 · T0</button><button id="abort" disabled>记录中断</button></nav>
+</section>
+<section><h2>当前活动</h2><nav id="categories"></nav>
+<p>切换活动即结束上一段。返工只计一次。模型等待计入交付时间，专项检查仅用于非共同负例。</p>
+<div id="history"></div></section>
+<nav><button id="save" disabled>导出时间记录</button><small id="note">本页离线运行，关闭前请导出。未核验证据的记录保持待核对。</small></nav>
+</main>
+<script>
+const {forms,cards}=__M81_DATA__;
+const el=id=>document.getElementById(id);
+const labels={think:'理解与澄清',operate:'配置操作',redo:'返工',assist:'求助',model:'模型等待',build:'构建等待',blocked:'其他阻塞',verify:'共同验收',special:'专项检查'};
+const stages=['开始任务 · T0','显示澄清答复','需求已确认','试跑通过 · T1','首单办结，揭示改稿','验收与回退完成 · T2'];
+let row,phase=0,start,from=0,current='think',end;
+const time=()=>end??Math.round(performance.now()-start)/1000;
+for(const f of forms)el('slot').add(new Option([f.person,'第'+f.round+'轮',f.task,f.path==='ai'?'AI 辅助':'直接配置'].join(' · ')));
+function render(){
+  el('state').textContent=end===undefined?labels[current]:row.status==='interrupted'?'已中断':'待核对';
+  for(const b of el('categories').children){
+    b.disabled=end!==undefined;
+    b.hidden=row.path==='direct'&&['model','special'].includes(b.value);
+    b.setAttribute('aria-pressed',b.value===current&&end===undefined);
+  }
+  el('history').textContent=row.intervals.slice(-5).map(x=>x.from+' – '+x.to+' 秒　'+labels[x.category]).join('\n');
+}
+function change(category,at=time()){
+  if(at>from)row.intervals.push({from,to:at,category:current});
+  current=category;from=at;render();
+}
+for(const [key,label] of Object.entries(labels)){
+  const b=document.createElement('button');b.textContent=label;b.value=key;b.disabled=true;
+  b.onclick=()=>change(key);el('categories').appendChild(b);
+}
+function stop(status){
+  end=time();row.status=status;
+  if(status==='review')row.T2=end;
+  else row.reason='interrupted';
+  change(current,end);
+  el('advance').disabled=el('abort').disabled=true;
+  el('note').textContent='请导出并补齐环境、错误、协助及逐项证据。中断记录须保留。';
+}
+el('advance').onclick=()=>{
+  if(!phase){
+    row=structuredClone(forms[el('slot').selectedIndex]);
+    row.attempt=crypto.randomUUID();row.startedAt=new Date().toISOString();start=performance.now();
+    el('slot').disabled=true;el('save').disabled=el('abort').disabled=false;
+    setInterval(()=>{el('clock').textContent=time().toFixed(1)+' s'},100);
+    el('card').textContent=cards[row.task][0];render();
+  }else if(phase===1)el('card').textContent+='\n\n'+cards[row.task][1];
+  else if(phase===2){row.confirmed=time();change('operate',row.confirmed)}
+  else if(phase===3){row.T1=time();change('verify',row.T1)}
+  else if(phase===4){el('card').textContent=cards[row.task][2];change('operate')}
+  else return stop('review');
+  el('advance').textContent=stages[++phase];
+};
+el('abort').onclick=()=>stop('interrupted');
+el('save').onclick=()=>{
+  const copy=structuredClone(row),now=time();
+  if(now>from)copy.intervals.push({from,to:now,category:current});
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([JSON.stringify(copy,null,2)],{type:'application/json'}));
+  link.download=row.person+'-'+row.round+'-'+row.attempt+'.json';link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),5000);
+};
+window.onbeforeunload=e=>{if(row&&end===undefined){e.preventDefault();e.returnValue=''}};
+</script>
+</html>

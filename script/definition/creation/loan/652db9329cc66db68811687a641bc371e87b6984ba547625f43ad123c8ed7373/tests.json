@@ -1,0 +1,91 @@
+[
+  {
+    "action": "add",
+    "scenario": "创建新借用单",
+    "expected": "成功创建并标记为 DRAFT 状态",
+    "sourceStates": [],
+    "target": "DRAFT"
+  },
+  {
+    "action": "submit",
+    "scenario": "提交借用单",
+    "expected": "状态更新为 PENDING，且未批准",
+    "sourceStates": [
+      "DRAFT"
+    ],
+    "target": "PENDING"
+  },
+  {
+    "action": "approve",
+    "scenario": "审批通过",
+    "expected": "APPROVED，尚未借出，无借出流水",
+    "sourceStates": [
+      "PENDING"
+    ],
+    "target": "APPROVED"
+  },
+  {
+    "action": "issue",
+    "scenario": "整单借出",
+    "expected": "状态更新为 ISSUED，整单借出",
+    "sourceStates": [
+      "APPROVED"
+    ],
+    "target": "ISSUED"
+  },
+  {
+    "action": "receive",
+    "scenario": "一行借出5台，先还2台再还1台",
+    "expected": "PARTIAL，余2台",
+    "sourceStates": [
+      "ISSUED",
+      "PARTIAL"
+    ],
+    "target": {
+      "byOutcome": {
+        "outstanding": "PARTIAL",
+        "settled": "CLOSED"
+      }
+    }
+  },
+  {
+    "action": "receive",
+    "scenario": "余2台，超还3台",
+    "expected": "拒绝写入，状态不变",
+    "sourceStates": [
+      "ISSUED",
+      "PARTIAL"
+    ],
+    "target": "$same"
+  },
+  {
+    "action": "receive",
+    "scenario": "相同版本并发归还",
+    "expected": "仅一个异键请求成功，重放同键不重复入账",
+    "sourceStates": [
+      "ISSUED",
+      "PARTIAL"
+    ],
+    "target": {
+      "byOutcome": {
+        "outstanding": "PARTIAL",
+        "settled": "CLOSED"
+      }
+    }
+  },
+  {
+    "action": "receive",
+    "scenario": "所有行归清",
+    "expected": "CLOSED",
+    "sourceStates": [
+      "ISSUED",
+      "PARTIAL"
+    ],
+    "target": {
+      "byOutcome": {
+        "outstanding": "PARTIAL",
+        "settled": "CLOSED"
+      }
+    }
+  }
+]

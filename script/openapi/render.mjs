@@ -1,3 +1,4 @@
+import {area} from '../baseline/registry.mjs';
 import assert from 'node:assert/strict';
 
 function canonical(value, key) {
@@ -19,7 +20,7 @@ function refName(ref) {
 
 export function contract(source, key) {
   assert(/^3\.0\./.test(source.openapi), 'Expected OpenAPI 3.0');
-  const prefix = '/system/' + key;
+  const prefix = '/' + area(key) + '/' + key;
   const paths = Object.fromEntries(Object.entries(source.paths).filter(([p]) => p === prefix || p.startsWith(prefix + '/')));
   assert(Object.keys(paths).length, 'Missing routes for ' + key);
   const schemas = Object.create(null);
@@ -99,7 +100,9 @@ export function render(spec) {
       const params = op.parameters ?? [];
       const query = params.filter(p => p.in === 'query');
       const paths = params.filter(p => p.in === 'path');
-      assert(params.length === query.length + paths.length, 'Unsupported parameter in ' + id);
+      const headers = params.filter(p => p.in === 'header');
+      assert(headers.length <= 1 && headers.every(p => p.required && p.name === 'Idempotency-Key' && p.schema.type === 'string'), 'Unsupported request header ' + id);
+      assert(params.length === query.length + paths.length + headers.length, 'Unsupported parameter in ' + id);
       const url = path.split(/(\{[^}]+\})/).filter(Boolean).map(part => {
         if (!part.startsWith('{')) return quote(part);
         const name = part.slice(1, -1);
@@ -110,6 +113,10 @@ export function render(spec) {
       }).join(' + ');
       assert.equal(args.length, paths.length);
       const options = ['url: ' + url, 'method: ' + quote(method)];
+      if (headers.length) {
+        args.push('idempotencyKey: string');
+        options.push("headers: { 'Idempotency-Key': idempotencyKey, repeatSubmit: false }");
+      }
       if (query.length) {
         const name = id[0].toUpperCase() + id.slice(1) + 'Query';
         const required = query.filter(p => p.required).map(p => p.name);
@@ -122,6 +129,10 @@ export function render(spec) {
         assert(op.requestBody.required && !query.length, 'Expected required JSON body without query in ' + id);
         args.push('data: ' + type(op.requestBody.content['application/json'].schema, 'Models.'));
         options.push('data');
+        if (path.endsWith('/assistant/preview')) {
+          args.push('signal?: AbortSignal');
+          options.push('headers: { repeatSubmit: false }', 'signal');
+        }
       }
       functions.push('export function ' + id + '(' + args.join(', ') + '): AxiosPromise<' + response(op) +
         '> {\n  return request({ ' + options.join(', ') + ' });\n}');

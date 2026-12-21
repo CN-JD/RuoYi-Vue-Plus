@@ -1,0 +1,53 @@
+{
+  "model": "Qwen3-1.7B-Q8_0",
+  "ms": 27459,
+  "usage": {
+    "completion_tokens": 191,
+    "prompt_tokens": 419,
+    "total_tokens": 610,
+    "prompt_tokens_details": {
+      "cached_tokens": 136
+    }
+  },
+  "output": {
+    "fields": [
+      "purpose",
+      "devices"
+    ],
+    "columns": [
+      "deviceCode",
+      "quantity"
+    ],
+    "summary": [
+      "status",
+      "version"
+    ],
+    "approveLabel": "批准",
+    "opinion": "optional",
+    "workflow": [
+      "add",
+      "edit",
+      "submit",
+      "approve",
+      "issue",
+      "receive"
+    ],
+    "tests": [
+      {
+        "action": "add",
+        "scenario": "创建新借用单",
+        "expected": "成功创建并标记为 DRAFT 状态"
+      },
+      {
+        "action": "submit",
+        "scenario": "提交借用单",
+        "expected": "状态更新为 PENDING，且未批准"
+      },
+      {
+        "action": "approve",
+        "scenario": "批准借用单",
+        "expected": "状态更新为 APPROVED，整单借出并标记为 ISSUED"
+      }
+    ]
+  }
+}

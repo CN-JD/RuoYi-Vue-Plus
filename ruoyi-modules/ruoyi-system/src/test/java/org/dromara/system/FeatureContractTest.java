@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /** 验证实际业务包的依赖、权限和读写边界。 */
 class FeatureContractTest {
     static List<FeatureRegistry.Feature> features() throws Exception {
-        return FeatureRegistry.load().modules();
+        return FeatureRegistry.load().systemFeatures();
     }
 
     @ParameterizedTest

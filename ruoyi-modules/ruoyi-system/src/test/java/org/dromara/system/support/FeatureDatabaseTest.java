@@ -80,11 +80,13 @@ public abstract class FeatureDatabaseTest {
             jdbc.execute(base.substring(start, base.indexOf(";", start)));
         }
         var registry = FeatureRegistry.load();
-        for (String migration : registry.migrations()) {
-            if (migration.equals("V20261218_003__foundation_audit.sql")) {
+        for (String migration : registry.install()) {
+            if (migration.equals("install/document.sql")) continue;
+            if (registry.modules().stream().anyMatch(f -> migration.equals(f.installPath()))) continue;
+            if (migration.equals("update/V20261218_003__foundation_audit.sql")) {
                 beforeAuditMigration();
             }
-            ScriptUtils.executeSqlScript(ddl, new FileSystemResource(sql.resolve("update/" + migration)));
+            ScriptUtils.executeSqlScript(ddl, new FileSystemResource(sql.resolve(migration)));
         }
 
         var config = new MybatisConfiguration();
@@ -98,7 +100,7 @@ public abstract class FeatureDatabaseTest {
         var mappers = new ArrayList<Class<?>>();
         mappers.add(UserGroupMemberMapper.class);
         var permissions = new HashSet<String>();
-        for (var feature : registry.modules()) {
+        for (var feature : registry.systemFeatures()) {
             String pkg = feature.packageName();
             String name = feature.model();
             mappers.add(Class.forName(pkg + ".mapper." + name + "Mapper"));
@@ -108,6 +110,15 @@ public abstract class FeatureDatabaseTest {
                 if (grant != null) permissions.addAll(List.of(grant.value()));
             }
         }
+        for (var controller : List.of(org.dromara.erp.center.ApplicationController.class,
+                                      org.dromara.erp.repair.RepairController.class)) {
+            permissions.addAll(List.of(controller.getAnnotation(SaCheckPermission.class).value()));
+            for (var method : controller.getDeclaredMethods()) {
+                var grant = method.getAnnotation(SaCheckPermission.class);
+                if (grant != null) permissions.addAll(List.of(grant.value()));
+            }
+        }
+        permissions.add(org.dromara.erp.repair.RepairService.ACCEPT_PERMISSION);
         assertEquals(permissions, new HashSet<>(jdbc.queryForList("SELECT DISTINCT perms FROM sys_menu", String.class)));
         mappers.forEach(config::addMapper);
         var session = new SqlSessionTemplate(new MybatisSqlSessionFactoryBuilder().build(config));
@@ -120,10 +131,21 @@ public abstract class FeatureDatabaseTest {
         for (Class<?> mapper : mappers) {
             register(session, mapper);
         }
+        configureFeature(ds);
         context.refresh();
         new SpringUtils().setApplicationContext(context);
         changes = context.getBean(IDataChangeService.class);
     }
+
+    protected void installDocument(String key) throws Exception {
+        var feature = FeatureRegistry.load().modules().stream().filter(f -> f.key().equals(key)).findFirst().orElseThrow();
+        try (var connection = jdbc.getDataSource().getConnection()) {
+            ScriptUtils.executeSqlScript(connection, new FileSystemResource("../../script/sql/install/document.sql"));
+            ScriptUtils.executeSqlScript(connection, new FileSystemResource("../../script/sql/" + feature.installPath()));
+        }
+    }
+
+    protected void configureFeature(javax.sql.DataSource ds) throws Exception {}
 
     /** 需要验证旧版数据升级时在此准备已部署 001 和 002 的记录。 */
     protected void beforeAuditMigration() {}

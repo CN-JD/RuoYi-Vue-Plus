@@ -1,0 +1,62 @@
+{
+  "applicationId": "erp.requisition",
+  "entities": {
+    "request": {
+      "table": "erp_requisition",
+      "columns": {
+        "id": "id",
+        "documentNo": "document_no",
+        "applicantId": "applicant_id",
+        "applicantName": "applicant_name",
+        "deptId": "dept_id",
+        "applyDate": "apply_date",
+        "reason": "reason",
+        "status": "status",
+        "definitionVersion": "definition_version",
+        "version": "version",
+        "submitTime": "submit_time",
+        "approveBy": "approve_by",
+        "approveTime": "approve_time"
+      },
+      "managed": [
+        "create_time",
+        "update_time"
+      ]
+    },
+    "line": {
+      "table": "erp_requisition_item",
+      "columns": {
+        "id": "id",
+        "lineNo": "line_no",
+        "itemCode": "item_code",
+        "categoryCode": "category_code",
+        "itemName": "item_name",
+        "specification": "specification",
+        "unit": "unit",
+        "quantity": "quantity"
+      }
+    }
+  },
+  "collections": {
+    "items": {
+      "foreignKey": "requisition_id"
+    }
+  },
+  "external": {
+    "history": {
+      "resource": "erp_document_history",
+      "access": "appendOnly",
+      "owner": "erp.requisition"
+    },
+    "receipts": {
+      "resource": "erp_idempotency",
+      "access": "native",
+      "owner": "erp.documentRequests"
+    },
+    "changes": {
+      "resource": "sys_data_change",
+      "access": "appendOnly",
+      "owner": "system.changeRecorder"
+    }
+  }
+}

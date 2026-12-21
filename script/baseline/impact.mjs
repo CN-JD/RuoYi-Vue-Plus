@@ -26,12 +26,21 @@ export function plan(files, modules=registry.modules) {
   let templates = false;
   let browsers = 'none';
   for (const path of files) {
-    const match = path.match(/^(?:backend\/ruoyi-modules\/ruoyi-system\/src\/(?:main|test)\/java\/org\/dromara\/system|backend\/openapi\/system|ui\/src\/(?:api|views)\/system)\/([^/]+)\//);
+    const match = path.match(/^(?:backend\/ruoyi-modules\/ruoyi-(?:system|erp)\/src\/(?:main|test)\/java\/org\/dromara\/(?:system|erp)|backend\/openapi\/(?:system|erp)|ui\/src\/(?:api|views)\/(?:system|erp))\/([^/]+)\//);
     const feature = modules.find(m => m.key.toLowerCase() === match?.[1].toLowerCase());
+    const sharedERP = !feature && (path.startsWith('backend/ruoyi-modules/ruoyi-erp/') ||
+      path.startsWith('backend/script/definition/') ||
+      /^backend\/docs\/agent\/examples\/[^/]+\.(definition|contract|release-plan)\.json$/.test(path) ||
+      path.startsWith('backend/ruoyi-api/src/main/java/org/dromara/system/api/'));
     if (feature) {
       direct.add(feature.key);
       reasons.push([path,feature.key]);
       if (!path.startsWith('backend/openapi/')) skills.add(path.startsWith('ui/') ? 'ruoyi-vue' : 'ruoyi-java');
+    } else if (sharedERP) {
+      for (const m of modules.filter(m => m.template === 'document')) direct.add(m.key);
+      full = true;
+      skills.add('ruoyi-java');
+      reasons.push([path,'shared ERP dependency']);
     } else if (/^(backend\/ruoyi-modules\/ruoyi-gen|ui\/src\/views\/tool\/gen)\//.test(path)) {
       templates = true;
       skills.add('ruoyi-module');
@@ -39,6 +48,12 @@ export function plan(files, modules=registry.modules) {
     } else {
       full = true;
       reasons.push([path,'shared or unknown']);
+      // New runtime, workflow, shared UI or build paths must not silently omit browser coverage.
+      if (!/\.(md|txt)$/i.test(path) && !/\.sql$/i.test(path)) browsers = 'matrix';
+    }
+    if (feature?.template === 'document' || sharedERP) {
+      browsers = 'matrix';
+      for (const name of ['document','idempotency','state','concurrency']) skills.add('ruoyi-' + name);
     }
     if (/\/(openapi|api|controller|domain)\//.test(path)) skills.add('ruoyi-api');
     if (/\.sql$/i.test(path)) skills.add('ruoyi-sql');
@@ -48,6 +63,19 @@ export function plan(files, modules=registry.modules) {
   }
   if (!files.length) reasons.push(['no changes','full fallback']);
   if (browsers !== 'none') skills.add('ruoyi-regression');
+  const selected = consumers(direct, modules, reasons);
+  for (const key of selected) {
+    for (const dep of modules.find(m => m.key === key).dependsOn) {
+      if (!selected.has(dep)) reasons.push([key,'dependency ' + dep]);
+      selected.add(dep);
+    }
+  }
+  const affected = modules.filter(m => full || selected.has(m.key));
+  return {full,templates:full || templates,direct:[...direct],selected:affected.map(m => m.key),
+    tests:affected.map(m => m.model + 'Test'),skills:[...skills],browsers,reasons};
+}
+
+export function consumers(direct, modules=registry.modules, reasons=[]) {
   const selected = new Set(direct);
   for (const key of direct) {
     if (modules.find(m => m.key === key).shared) {
@@ -63,15 +91,7 @@ export function plan(files, modules=registry.modules) {
       selected.add(consumer.key);
     }
   }
-  for (const key of selected) {
-    for (const dep of modules.find(m => m.key === key).dependsOn) {
-      if (!selected.has(dep)) reasons.push([key,'dependency ' + dep]);
-      selected.add(dep);
-    }
-  }
-  const affected = modules.filter(m => full || selected.has(m.key));
-  return {full,templates:full || templates,direct:[...direct],selected:affected.map(m => m.key),
-    tests:affected.map(m => m.model + 'Test'),skills:[...skills],browsers,reasons};
+  return selected;
 }
 
 export function workspace(ui,backendRef,uiRef) {

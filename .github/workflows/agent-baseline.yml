@@ -69,3 +69,9 @@ jobs:
               "- $($suite.name) tests=$($suite.tests) errors=$($suite.errors) failures=$($suite.failures) skipped=$($suite.skipped)" |
                 Add-Content $env:GITHUB_STEP_SUMMARY
             }
+          $report = 'RuoYi-Vue-Plus/ruoyi-admin/target/e2e/playwright.json'
+          if (Test-Path $report) {
+            $stats = (Get-Content -Raw $report | ConvertFrom-Json -Depth 100).stats
+            "- Playwright passed=$($stats.expected) failed=$($stats.unexpected) flaky=$($stats.flaky) skipped=$($stats.skipped)" |
+              Add-Content $env:GITHUB_STEP_SUMMARY
+          }

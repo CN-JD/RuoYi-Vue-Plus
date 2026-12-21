@@ -1,0 +1,38 @@
+[
+  {
+    "type": "loan",
+    "version": 3,
+    "flowCode": "managed_loan_3",
+    "definitionId": 8311300,
+    "applicationNode": "apply",
+    "reviewNode": "review",
+    "path": "/erp/loan"
+  },
+  {
+    "type": "loan",
+    "version": 4,
+    "flowCode": "managed_loan_4",
+    "definitionId": 8311400,
+    "applicationNode": "apply",
+    "reviewNode": "departmentReview",
+    "path": "/erp/loan"
+  },
+  {
+    "type": "loan",
+    "version": 5,
+    "flowCode": "managed_loan_4",
+    "definitionId": 8311400,
+    "applicationNode": "apply",
+    "reviewNode": "departmentReview",
+    "path": "/erp/loan"
+  },
+  {
+    "type": "loan",
+    "version": 6,
+    "flowCode": "managed_loan_6",
+    "definitionId": 8311600,
+    "applicationNode": "apply",
+    "reviewNode": "reviewWithReason",
+    "path": "/erp/loan"
+  }
+]

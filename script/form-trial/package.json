@@ -1,0 +1,22 @@
+{
+  "name": "m21-form-trial",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node run.mjs"
+  },
+  "dependencies": {
+    "@form-create/element-ui": "3.3.6",
+    "@formily/core": "2.3.6",
+    "@formily/element-plus": "1.1.0",
+    "@formily/vue": "2.3.6",
+    "@json-render/core": "0.24.0",
+    "@json-render/vue": "0.24.0",
+    "@vitejs/plugin-vue": "^6.0.10",
+    "element-plus": "2.14.7",
+    "sass": "^1.109.0",
+    "vite": "8.3.5",
+    "vue": "3.5.44",
+    "zod": "^4"
+  }
+}

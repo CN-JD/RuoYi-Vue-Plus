@@ -37,6 +37,12 @@ class OpenApiExportTest {
                 "springdoc.default-flat-param-object=true", "springdoc.api-docs.version=OPENAPI_3_0",
                 "springdoc.default-produces-media-type=application/json");
             context.register(ApiConfig.class);
+            var repair = org.dromara.erp.repair.RepairService.class;
+            context.register(org.dromara.erp.repair.RepairController.class);
+            context.addBeanFactoryPostProcessor(factory -> factory.registerSingleton(repair.getName(), mock(repair)));
+            var preview = org.dromara.erp.requisition.service.IRequisitionPreviewService.class;
+            context.register(org.dromara.erp.support.ReviewerNames.class);
+            context.addBeanFactoryPostProcessor(factory -> factory.registerSingleton(preview.getName(), mock(preview)));
             for (var feature : FeatureRegistry.load().modules()) {
                 String pkg = feature.packageName();
                 context.register(Class.forName(pkg + ".controller." + feature.model() + "Controller"));

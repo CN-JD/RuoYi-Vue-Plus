@@ -1,0 +1,34 @@
+{
+  "inputs": {
+    "decision": "Decision"
+  },
+  "catalogs": {
+    "catalog": "StockOption"
+  },
+  "lines": {
+    "items": "StockInput"
+  },
+  "page": "standard",
+  "flow": {
+    "title": "库存盘点审批",
+    "reviewer": "仓库复核员",
+    "category": "1762300000000000100",
+    "versions": [
+      {
+        "version": 1,
+        "definitionId": 8331100,
+        "reviewNode": "review"
+      },
+      {
+        "version": 2,
+        "definitionId": 8331200,
+        "reviewNode": "officeReview"
+      },
+      {
+        "version": 4,
+        "definitionId": 8331400,
+        "reviewNode": "reviewWithReason"
+      }
+    ]
+  }
+}

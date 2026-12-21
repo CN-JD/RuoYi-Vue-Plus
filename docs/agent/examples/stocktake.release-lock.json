@@ -1,0 +1,136 @@
+{
+  "application": "erp.stocktake",
+  "records": [
+    {
+      "id": 1,
+      "version": "1.0.0",
+      "definition": "482541b26b21a927b69cc6144cbbf9f4c935deac0153d7c26defdb7a4f807e8d",
+      "view": "51f4741799e6e47f8dda06b9c233156d388ab6e9f39963c52691eebede02fcd6"
+    },
+    {
+      "id": 2,
+      "version": "2.0.0",
+      "definition": "2b1bcb5b0b9e8c5da6696ac8d5ce864ae4bdf962ea3d620a9af38b6f17a7044d",
+      "view": "e3c0454980bed46dbb6793b58244293a9e6ecc7857809557568ecbec791fee5a"
+    },
+    {
+      "id": 3,
+      "version": "3.0.0",
+      "definition": "e1e7d53c8c71c4c6ae1778bf97e866b179e1dfab6b21f3abb9b8c45a9d5ed0c8",
+      "view": "4bba5306bb2bd5e6dbf4a36cb8f420b90bfc3a63cb6aecf52150ae2cdba98826"
+    },
+    {
+      "id": 4,
+      "version": "4.0.0",
+      "definition": "1e13a3bbec560e81ea12d997a0326405444d963f8cfcd38796069425f9c7f762",
+      "view": "f09434c5dc7a72e8391e340b83454fed60de0cdc2522bd9f85bfac0277b1b8ee"
+    }
+  ],
+  "changes": [
+    [
+      {
+        "path": "/application/definitionVersion",
+        "before": "1.0.0",
+        "after": "2.0.0"
+      },
+      {
+        "path": "/lifecycle/actions/approve/label",
+        "before": "批准并调账",
+        "after": "复核并调账"
+      }
+    ],
+    [
+      {
+        "path": "/application/definitionVersion",
+        "before": "2.0.0",
+        "after": "3.0.0"
+      },
+      {
+        "path": "/lifecycle/actions/approve/label",
+        "before": "复核并调账",
+        "after": "确认盘点差异"
+      }
+    ],
+    [
+      {
+        "path": "/application/definitionVersion",
+        "before": "3.0.0",
+        "after": "4.0.0"
+      },
+      {
+        "path": "/lifecycle/actions/submit/label",
+        "before": "提交",
+        "after": "填写说明并提交"
+      },
+      {
+        "path": "/lifecycle/actions/submit/requireNonBlank",
+        "before": null,
+        "after": [
+          "note"
+        ]
+      }
+    ]
+  ],
+  "service": "2e0ede1367622fa94a49045fc5916d250593bebde7c31456b99f85cc9e764659",
+  "renderer": "e64445d8d625ea4ed2c2d49642f60d1848b1f0b7b37a030f2ad6bcc39b23fef0",
+  "dependencies": {
+    "ruoyi-modules/ruoyi-erp/src/main/resources/models/stocktake.contract.json": "c6186b7bc0643d9b37c9331be76e562117d62da3b89334758c18b766b11789ef",
+    "ruoyi-modules/ruoyi-erp/src/main/resources/models/stocktake.storage.json": "277f014c189509a0312fa258280ba63419d9346ecc7f69a216bf90d44d6716f6",
+    "openapi/erp/stocktake/openapi.json": "17a9ba29fb153f09920b06e73ff43b1211d2535a4990a4f394a3324a79885d7e",
+    "script/definition/document-release.mjs": "25d8b4eb9ea1040d03e27d59a14400461a4641e16c53c1514eb90c611164d32b",
+    "script/definition/standard.vue.tpl": "2cae19a1775a465e957326024067caeb77dd19072eebc365267851384df4bdea",
+    "ruoyi-modules/ruoyi-erp/src/main/resources/models/stocktake.approval.json": "e571c8fe166e1f9a672b324e42a6a34eb0038e1dd7237e0e6377176b80e32390",
+    "script/sql/workflow/stocktake.sql": "386d37adea4c57830b5064be2de711441fe7b10e4495d3b69af2de55b965ad6b",
+    "script/sql/workflow/approval.sql": "455eb711e8aca66ff644df4cd0d436e76f221cd7d5c7ec756f6ce2b56cfbcfd1",
+    "ruoyi-modules/ruoyi-erp/src/main/resources/models/stocktake.definition.json": "1d60200b5739f35973d93aae4e941818b3790516fd2b2ecefc4c4e761483674b",
+    "script/definition/registration.mjs": "23407def40a29e0b2dd734b972fd5a97efd886e3681671646a9b10beeda17924",
+    "script/definition/codegen.mjs": "f1bb847a2c7aa67f8b8a69c7e04e2ff4fad696a9383f95a5c2f86df1af4ec1bc",
+    "script/definition/document-target.mjs": "cfe9053a432b230d980438c646830d0ba4c4d4d9c8dfff4aebc019e0ab9f32ca",
+    "script/definition/bindings/stocktake.json": "4d20ec76be161db4375b50bebb319a403bb9a0757b1e2d5ed79606d8fb72788c",
+    "ruoyi-api/src/main/java/org/dromara/workflow/api/DocumentApproval.java": "f3dc5ce23a4d6aa1f6995c035d9238a8fcfbc7dd6a2a72748a0382ac3893a4a4",
+    "ruoyi-modules/ruoyi-workflow/src/main/java/org/dromara/workflow/service/impl/FlwDefinitionServiceImpl.java": "7669eab3d048bc590d3bba014b138a9673b105f380ce01fab8032a77bbec5c68",
+    "ruoyi-modules/ruoyi-workflow/src/main/java/org/dromara/workflow/mapper/FlwTaskMapper.java": "de0076b72edcbde6f439305ae2b5ac322026255fca0661f2c6fdc29619e9e1b9",
+    "ruoyi-modules/ruoyi-workflow/src/main/java/org/dromara/workflow/service/impl/DocumentApprovalAdapter.java": "c8ada6303ee6e343fc255708057811af8b65e63f6a3bcf585228c6d938cd26d9",
+    "ruoyi-modules/ruoyi-workflow/src/main/java/org/dromara/workflow/service/ManagedDocumentGuard.java": "a396837cd41afd62bf78ec9df9ef7b6a66de1c591a4ae467545863e453d245e2",
+    "ruoyi-modules/ruoyi-workflow/src/main/java/org/dromara/workflow/listener/WorkflowSideEffectListener.java": "66a518df3788191f6715ef09c4d266f9d6a1e4c4354578ab39abe88003245711",
+    "ruoyi-modules/ruoyi-workflow/src/main/java/org/dromara/workflow/controller/FlwTaskController.java": "1d2dd2b12322eb55abd32b25ab1fee26361e624b9f00b2ebb7be0f9366f7a6f8",
+    "ruoyi-modules/ruoyi-workflow/src/main/java/org/dromara/workflow/controller/FlwInstanceController.java": "c834afad43f028c953e49a0cfbdf3ac99c0477d7644d569229c83e7548b3c143",
+    "ruoyi-modules/ruoyi-workflow/src/main/java/org/dromara/workflow/controller/FlwDefinitionController.java": "da1ec7a0e31033b198c2e23984fa32b10f221dbac47a473a98b520352aa1b7ae",
+    "script/definition/release.mjs": "2f29b1e1ed149a1cd6b85fd2c327ac46dfe87b5bc3d7fe95b3c3f8f08e24b5d4",
+    "script/definition/release-switch.mjs": "3a794f1fba150df6776b3f3bc98f932794f0d9a653cbc52f82f897f80808e4a8",
+    "script/definition/check.mjs": "e33ecf5695601d6053c6b6dc689bae2d749e28c1492377dcd224a189ab39b391",
+    "script/definition/schema.mjs": "efe338a87d2f5f118ce22a1e32518e9559b317acfa0d81351694f80a477c347c",
+    "script/definition/semantics.mjs": "50208d7b03cbfd0bfa847a46aef233557a31a97cafc078ff4c46933a68a9508a",
+    "script/definition/storage.mjs": "00b07c1cf85ef5c06c17d8b680c2dac81ac9c74b5378c47b9f0033c9a9de1c08",
+    "script/definition/view.mjs": "beb571bdee606d4247d278b5b519add29749d5f3d064884ba5af0d970a70f3da",
+    "script/definition/package-lock.json": "9505f378a322f20d602cb77d95cb359fdf5cc38521c4a9da0c14da9fb918b68a",
+    "script/sql/update/V20261218_001__serial_rule.sql": "fd07ba003892e42ad0891b2921092be97dbc66177b351e06eca20c805abc0c3e",
+    "script/sql/update/V20261218_002__groups_categories_changes.sql": "1ef6b915bd18894c4a389b047e055e5dfac5dc199693a87897e7b1e3fc37b4bc",
+    "script/sql/update/V20261218_003__foundation_audit.sql": "4bec0664cc76dad08e54b5479a1062b42f26a8adf9fb556d2665b385ac757865",
+    "script/sql/install/document.sql": "2a6f3d511d75399ceb608f4faf21c61f57b59c2e9b3bdadbd2ab92c657c934cd",
+    "script/sql/update/V20261220_008__erp_stocktake.sql": "590fe77a3c33fea69d6f044208ea4641a2ec5dcde285e49bcc9e9986004b888e",
+    "script/sql/update/V20261220_009__application_center.sql": "b12e0afdf7a034ce001144b10efd16b534da1fa2260bf041920b1fac87b82ea9",
+    "script/sql/update/V20261220_010__request_route.sql": "8a67aa7dd7c0cfdbd2ab3c3346c0135ef02959f832d33918f7afc35208c87732",
+    "script/sql/update/V20261221_011__purchase_budget.sql": "79f4bec12d26add162fa464541a603c70877fdc0fcf9b8f7d01137eed846aa38",
+    "script/sql/update/V20261221_012__equipment_repair.sql": "77c67be83e2ebdebdc3be8983d24c92b60336727231aa5a7886d6dd675e25882",
+    "script/sql/update/V20261221_013__repair_policy.sql": "2a2e675ece4b13b18618e5287470962938a64bf9a0af4d4bba17f3174f5b68a9"
+  },
+  "approvals": [
+    {
+      "version": 1,
+      "digest": "3b54c26d389fd931ec8b0721a75cec1621823b90ceecbb7866d55a9e853cc73b"
+    },
+    {
+      "version": 2,
+      "digest": "a8f1ace45da86b16e9b9bd4fa2c745e976f822fb3e751114bb217acc1df9a7c7"
+    },
+    {
+      "version": 3,
+      "digest": "a8f1ace45da86b16e9b9bd4fa2c745e976f822fb3e751114bb217acc1df9a7c7"
+    },
+    {
+      "version": 4,
+      "digest": "38a1a463207b8c8a31b591f8c2db9de3e80ed385bd9b89dc5327800166a37ea3"
+    }
+  ]
+}

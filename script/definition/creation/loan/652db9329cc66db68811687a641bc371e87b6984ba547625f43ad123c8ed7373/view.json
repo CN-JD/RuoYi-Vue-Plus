@@ -1,0 +1,201 @@
+{
+  "id": "example.equipmentLoan",
+  "title": "设备借还反例",
+  "key": "id",
+  "fields": {
+    "purpose": {
+      "key": "purpose",
+      "label": "借用用途",
+      "type": "string",
+      "editable": true,
+      "required": true,
+      "nonBlank": true,
+      "maxLength": 200,
+      "position": false
+    },
+    "status": {
+      "key": "status",
+      "label": "状态",
+      "type": "state",
+      "editable": false,
+      "position": false
+    },
+    "version": {
+      "key": "version",
+      "label": "版本",
+      "type": "integer",
+      "editable": false,
+      "min": 1,
+      "position": false
+    },
+    "id": {
+      "key": "id",
+      "label": "借用单 ID",
+      "type": "id",
+      "editable": false,
+      "position": false
+    }
+  },
+  "states": {
+    "DRAFT": "草稿",
+    "PENDING": "待审批",
+    "APPROVED": "待借出",
+    "ISSUED": "已借出",
+    "PARTIAL": "部分归还",
+    "CLOSED": "已归清"
+  },
+  "stateTags": {},
+  "labels": {
+    "add": "申请",
+    "edit": "编辑",
+    "submit": "提交",
+    "approve": "批准",
+    "issue": "整单借出",
+    "receive": "登记归还"
+  },
+  "actions": {
+    "add": {
+      "from": [],
+      "aggregate": true,
+      "fields": {}
+    },
+    "edit": {
+      "from": [
+        "DRAFT"
+      ],
+      "aggregate": true,
+      "fields": {}
+    },
+    "submit": {
+      "from": [
+        "DRAFT"
+      ],
+      "aggregate": false,
+      "fields": {
+        "note": {
+          "type": "string",
+          "label": "note",
+          "required": false,
+          "maxLength": 200
+        }
+      }
+    },
+    "approve": {
+      "from": [
+        "PENDING"
+      ],
+      "aggregate": false,
+      "fields": {
+        "note": {
+          "type": "string",
+          "label": "note",
+          "required": false,
+          "maxLength": 200
+        }
+      }
+    },
+    "issue": {
+      "from": [
+        "APPROVED"
+      ],
+      "aggregate": false,
+      "fields": {
+        "reference": {
+          "type": "string",
+          "label": "reference",
+          "required": true
+        }
+      }
+    },
+    "receive": {
+      "from": [
+        "ISSUED",
+        "PARTIAL"
+      ],
+      "aggregate": false,
+      "fields": {
+        "lineId": {
+          "type": "id",
+          "label": "lineId",
+          "required": true
+        },
+        "amount": {
+          "type": "integer",
+          "label": "amount",
+          "required": true,
+          "min": 1,
+          "max": 1000
+        }
+      }
+    }
+  },
+  "list": {
+    "columns": [
+      "id",
+      "purpose",
+      "status"
+    ],
+    "filters": [],
+    "pageSize": 10,
+    "maxSize": 100,
+    "rowActions": "allowedActions"
+  },
+  "form": {
+    "fields": [
+      "purpose",
+      "devices"
+    ],
+    "summary": [
+      "status",
+      "version"
+    ],
+    "trim": [],
+    "tables": {
+      "devices": {
+        "label": "借用设备",
+        "key": "id",
+        "min": 1,
+        "max": 50,
+        "uniqueBy": [
+          "deviceCode"
+        ],
+        "columns": [
+          "deviceCode",
+          "quantity"
+        ],
+        "controls": [
+          "append",
+          "remove"
+        ],
+        "initialRows": 1,
+        "fields": {
+          "deviceCode": {
+            "key": "deviceCode",
+            "label": "设备代码",
+            "type": "string",
+            "editable": true,
+            "immutable": true,
+            "required": true,
+            "nonBlank": true,
+            "position": false
+          },
+          "quantity": {
+            "key": "quantity",
+            "label": "借用数量",
+            "type": "integer",
+            "editable": true,
+            "required": true,
+            "min": 1,
+            "max": 1000,
+            "position": false
+          }
+        }
+      }
+    },
+    "create": "add",
+    "update": "edit",
+    "saveLabel": "保存"
+  },
+  "timeline": "movements",
+  "assistant": false
+}

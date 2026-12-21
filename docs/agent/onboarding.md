@@ -2,9 +2,11 @@
 
 适用于 ruoyi-system 按业务分包的模块。接入前先按[任务单](task.md)写明范围和验收条件。参考流水号的并发、分类树、用户组关系和日志只读场景，选最接近的实现。
 
+ERP 主从单据使用 document 模板时，按 [M6.1 单据生成手册](document-codegen.md) 维护接入配置、生成产物和领域扩展。
+
 ## 统一登记
 
-在 [modules.json](../../script/baseline/modules.json) 追加一条记录。用已有用户组示例说明字段。
+在 [modules.source.json](../../script/baseline/modules.source.json) 追加一条记录，按 [M6.6 生成步骤](m66.md) 更新派生清单 modules.json。用已有用户组示例说明字段。
 
 ```json
 {"key":"userGroup", "model":"UserGroup", "table":"sys_user_group", "template":"crud", "route":"/system/userGroup", "shared":false, "dependsOn":["dataChange"], "paged":false, "readOnly":false, "removable":true}
@@ -32,3 +34,7 @@ version 与前端 .ai-baseline-version 同步升级。migrations 按版本递增
 3. 运行 `./dev.ps1 diff userGroup`，评审并按[契约说明](../../script/openapi/README.md)生成。新增独立请求断言，尤其核对分页、特殊动作、只读限制和路径编码。业务测试至少含成功、非法输入、权限边界和失败后的持久化状态。
 4. 在 script/e2e/roles.sql、permissions.spec.mjs 和 pilots.spec.mjs 中补真实授权、拒绝访问及业务结果。登记表自动提供菜单遍历和访问路由。角色预期与业务断言独立编写，避免测试仅重复实现。
 5. 运行 `./dev.ps1 verify userGroup` 和 `./dev.ps1 verify all -WithMatrix`，将示例业务名替换成实际 key。审阅两仓差异，按任务单记录迁移、验证结果和未覆盖项。
+
+## ERP 主从单据
+
+先读[单据基线](erp.md)。在登记表中设置 module 为 erp，template 为 document，填写 detailTable、foreignKey、actions 和 migration。检查 dependsOn 指向实际基础能力。将测试加入系统集成夹具，用真实增量脚本建表，覆盖完整保存、状态竞争、回滚与重放。同步更新双仓版本、权限角色、浏览器场景与数据库断言。

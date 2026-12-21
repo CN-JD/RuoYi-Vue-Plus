@@ -37,6 +37,7 @@ import java.util.Map;
 @RequestMapping("/workflow/instance")
 public class FlwInstanceController extends BaseController {
 
+    private final org.dromara.workflow.service.ManagedDocumentGuard guard;
     private final InsService insService;
     private final IFlwInstanceService flwInstanceService;
 
@@ -101,6 +102,7 @@ public class FlwInstanceController extends BaseController {
     @Log(title = "流程实例管理", businessType = BusinessType.DELETE)
     @SaCheckPermission("workflow:instance:remove")
     public R<Void> deleteByInstanceIds(@PathVariable List<Long> instanceIds) {
+        instanceIds.forEach(guard::instance);
         return toAjax(flwInstanceService.deleteByInstanceIds(instanceIds));
     }
 
@@ -114,6 +116,7 @@ public class FlwInstanceController extends BaseController {
     @Log(title = "流程实例管理", businessType = BusinessType.DELETE)
     @SaCheckPermission("workflow:instance:remove")
     public R<Void> deleteHisByInstanceIds(@PathVariable List<Long> instanceIds) {
+        instanceIds.forEach(guard::instance);
         return toAjax(flwInstanceService.deleteHisByInstanceIds(instanceIds));
     }
 
@@ -128,6 +131,7 @@ public class FlwInstanceController extends BaseController {
     @Log(title = "流程实例管理", businessType = BusinessType.UPDATE)
     @SaCheckPermission("workflow:instance:cancel")
     public R<Void> cancelProcessApply(@RequestBody FlowCancelBo bo) {
+        guard.business(bo.businessId());
         return toAjax(flwInstanceService.cancelProcessApply(bo));
     }
 
@@ -143,6 +147,7 @@ public class FlwInstanceController extends BaseController {
     @Log(title = "流程实例管理", businessType = BusinessType.UPDATE)
     @SaCheckPermission("workflow:instance:active")
     public R<Boolean> active(@PathVariable Long id, @RequestParam boolean active) {
+        guard.instance(id);
         return R.ok(active ? insService.active(id) : insService.unActive(id));
     }
 
@@ -204,6 +209,7 @@ public class FlwInstanceController extends BaseController {
     @Log(title = "流程实例管理", businessType = BusinessType.UPDATE)
     @SaCheckPermission("workflow:instance:variable")
     public R<Void> updateVariable(@Validated @RequestBody FlowVariableBo bo) {
+        guard.instance(bo.instanceId());
         return toAjax(flwInstanceService.updateVariable(bo));
     }
 
@@ -218,6 +224,7 @@ public class FlwInstanceController extends BaseController {
     @PostMapping("/invalid")
     @SaCheckPermission("workflow:instance:invalid")
     public R<Boolean> invalid(@Validated @RequestBody FlowInvalidBo bo) {
+        guard.instance(bo.id());
         return R.ok(flwInstanceService.processInvalid(bo));
     }
 

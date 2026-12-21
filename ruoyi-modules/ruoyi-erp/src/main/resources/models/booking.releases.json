@@ -1,0 +1,1777 @@
+{
+  "1": {
+    "formatVersion": "0.2",
+    "application": {
+      "id": "erp.booking",
+      "definitionVersion": "1.0.0",
+      "label": "会议室预约",
+      "root": "booking",
+      "scope": "singleOrganization"
+    },
+    "entities": {
+      "booking": {
+        "key": "id",
+        "fields": {
+          "id": {
+            "type": "id",
+            "label": "预约单 ID",
+            "source": "generated"
+          },
+          "applicantId": {
+            "type": "id",
+            "label": "预约人",
+            "source": "actor.id",
+            "capture": "create"
+          },
+          "purpose": {
+            "type": "string",
+            "label": "会议主题",
+            "source": "input",
+            "required": true,
+            "nonBlank": true,
+            "maxLength": 200
+          },
+          "status": {
+            "type": "state",
+            "label": "状态",
+            "source": "transition"
+          },
+          "version": {
+            "type": "integer",
+            "label": "版本",
+            "source": "revision",
+            "min": 1
+          },
+          "allowedActions": {
+            "type": "actionSet",
+            "source": "authorization",
+            "transient": true
+          },
+          "meetingDate": {
+            "type": "date",
+            "source": "input",
+            "label": "会议日期",
+            "required": true
+          }
+        },
+        "collections": {
+          "rooms": {
+            "entity": "bookingLine",
+            "label": "会议室与使用时段（整点）",
+            "ownership": "exclusive",
+            "minItems": 1,
+            "maxItems": 8,
+            "uniqueBy": [
+              "roomCode"
+            ],
+            "write": "replaceAll",
+            "rowKey": {
+              "new": "omit",
+              "retained": "echoOwnedPositiveId"
+            },
+            "catalog": {
+              "query": "catalog",
+              "key": "roomCode",
+              "capture": "newRow"
+            }
+          }
+        }
+      },
+      "bookingLine": {
+        "key": "id",
+        "fields": {
+          "id": {
+            "type": "id",
+            "source": "generated"
+          },
+          "roomCode": {
+            "type": "string",
+            "label": "会议室",
+            "source": "input",
+            "required": true,
+            "nonBlank": true,
+            "immutable": true,
+            "maxLength": 32
+          },
+          "roomName": {
+            "type": "string",
+            "source": "snapshot",
+            "label": "名称"
+          },
+          "startHour": {
+            "type": "integer",
+            "source": "input",
+            "label": "开始时间（时）",
+            "required": true,
+            "min": 8,
+            "max": 19,
+            "initial": 9
+          },
+          "endHour": {
+            "type": "integer",
+            "source": "input",
+            "label": "结束时间（时）",
+            "required": true,
+            "min": 9,
+            "max": 20,
+            "initial": 10
+          }
+        }
+      }
+    },
+    "queries": {
+      "list": {
+        "permission": "list",
+        "scope": "visible",
+        "operation": "listBookings"
+      },
+      "detail": {
+        "permission": "query",
+        "scope": "visible",
+        "operation": "getBooking"
+      },
+      "history": {
+        "permission": "history",
+        "scope": "visible",
+        "operation": "getBookingHistory"
+      },
+      "catalog": {
+        "permission": "list",
+        "scope": "catalog",
+        "operation": "getRoomCatalog",
+        "provider": "office.rooms",
+        "columns": [
+          "roomCode",
+          "roomName"
+        ]
+      }
+    },
+    "access": {
+      "permissionPrefix": "erp:booking:",
+      "roles": {
+        "owner": {
+          "actorMatches": "applicantId"
+        },
+        "reviewer": {
+          "activeGroup": "BOOKING_REVIEWER"
+        }
+      },
+      "policies": {
+        "visible": {
+          "any": [
+            {
+              "role": "owner"
+            },
+            {
+              "role": "reviewer"
+            }
+          ]
+        },
+        "reviewOther": {
+          "all": [
+            {
+              "role": "reviewer"
+            },
+            {
+              "not": {
+                "role": "owner"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "lifecycle": {
+      "stateField": "status",
+      "states": {
+        "DRAFT": "草稿",
+        "PENDING": "待审批",
+        "RESERVED": "已预约",
+        "CANCELLED": "已取消"
+      },
+      "inputs": {
+        "save": {
+          "project": "aggregateInputs"
+        },
+        "decision": {
+          "fields": {
+            "note": {
+              "type": "string",
+              "maxLength": 200,
+              "label": "意见"
+            }
+          }
+        },
+        "release": {
+          "fields": {
+            "note": {
+              "type": "string",
+              "required": true,
+              "nonBlank": true,
+              "maxLength": 200,
+              "label": "取消原因"
+            }
+          }
+        }
+      },
+      "actions": {
+        "add": {
+          "label": "申请",
+          "operation": "addBooking",
+          "input": "save",
+          "create": true,
+          "to": "DRAFT"
+        },
+        "edit": {
+          "label": "编辑",
+          "operation": "editBooking",
+          "input": "save",
+          "from": [
+            "DRAFT"
+          ],
+          "to": "$same",
+          "guard": {
+            "role": "owner"
+          }
+        },
+        "submit": {
+          "label": "提交",
+          "operation": "submitBooking",
+          "input": "decision",
+          "from": [
+            "DRAFT"
+          ],
+          "to": "PENDING",
+          "guard": {
+            "role": "owner"
+          }
+        },
+        "approve": {
+          "label": "批准并预约",
+          "operation": "approveBooking",
+          "input": "decision",
+          "from": [
+            "PENDING"
+          ],
+          "to": "RESERVED",
+          "guard": {
+            "policy": "reviewOther"
+          },
+          "requireNonBlank": [
+            "note"
+          ]
+        },
+        "reject": {
+          "label": "退回草稿",
+          "operation": "rejectBooking",
+          "input": "decision",
+          "from": [
+            "PENDING"
+          ],
+          "to": "DRAFT",
+          "guard": {
+            "policy": "reviewOther"
+          },
+          "requireNonBlank": [
+            "note"
+          ]
+        },
+        "cancel": {
+          "label": "取消预约",
+          "operation": "cancelBooking",
+          "input": "release",
+          "from": [
+            "RESERVED"
+          ],
+          "to": "CANCELLED",
+          "guard": {
+            "role": "owner"
+          },
+          "requireNonBlank": [
+            "note"
+          ]
+        }
+      }
+    },
+    "execution": {
+      "actor": "session.current",
+      "actionPermission": "actionKey",
+      "existingRecordScope": "visible",
+      "revision": {
+        "field": "version",
+        "initial": 1,
+        "increment": 1,
+        "onCreate": "omit",
+        "onUpdate": "required",
+        "check": "expectedVersionAndState"
+      },
+      "idempotency": {
+        "handler": "booking.requests",
+        "header": "Idempotency-Key",
+        "pattern": "^[a-z0-9_-]{16,64}$",
+        "key": [
+          "actor.id",
+          "operationCode",
+          "requestId"
+        ],
+        "operationPrefix": "booking.",
+        "compare": [
+          "targetId",
+          "boundInput"
+        ],
+        "replay": "firstReceipt"
+      },
+      "transaction": {
+        "unit": "oneAction",
+        "lockOrder": [
+          "idempotencyRecord",
+          "existingRoot",
+          "roomCatalog",
+          "slots"
+        ],
+        "atomic": [
+          "aggregate",
+          "slots",
+          "history",
+          "changes",
+          "receipt"
+        ]
+      },
+      "handlers": {
+        "byInput": {
+          "save": "booking.save",
+          "decision": "booking.review",
+          "release": "booking.cancel"
+        }
+      },
+      "receipt": [
+        "id",
+        "version",
+        "status"
+      ]
+    },
+    "audit": {
+      "history": {
+        "documentType": "booking",
+        "frequency": "perVersion",
+        "order": "versionAsc",
+        "columns": [
+          "version",
+          "actionCode",
+          "toStatus"
+        ]
+      },
+      "changes": {
+        "handler": "system.changeRecorder",
+        "module": "booking",
+        "businessKey": "id",
+        "mode": "changedOnly",
+        "fields": [
+          "status",
+          "purpose",
+          "meetingDate"
+        ],
+        "rows": {
+          "rooms": {
+            "fields": [
+              "roomCode",
+              "roomName",
+              "startHour",
+              "endHour"
+            ]
+          }
+        }
+      }
+    },
+    "views": {
+      "list": {
+        "query": "list",
+        "columns": [
+          "id",
+          "purpose",
+          "meetingDate",
+          "status"
+        ],
+        "createAction": "add",
+        "rowActions": "allowedActions",
+        "inspect": "detail"
+      },
+      "form": {
+        "create": "add",
+        "update": "edit",
+        "load": "detail",
+        "summary": [
+          "status",
+          "version",
+          "applicantId"
+        ],
+        "fields": [
+          "purpose",
+          "meetingDate",
+          "rooms"
+        ],
+        "tables": {
+          "rooms": {
+            "columns": [
+              "roomCode",
+              "startHour",
+              "endHour"
+            ],
+            "optionLabel": [
+              "roomCode",
+              "roomName"
+            ],
+            "initialRows": 1,
+            "controls": [
+              "append",
+              "remove"
+            ]
+          }
+        }
+      },
+      "detail": {
+        "layout": "form",
+        "readOnly": true,
+        "optionalTimeline": "history"
+      },
+      "dialogs": {
+        "byInput": {
+          "decision": "confirm",
+          "release": "confirm"
+        }
+      }
+    }
+  },
+  "2": {
+    "formatVersion": "0.2",
+    "application": {
+      "id": "erp.booking",
+      "definitionVersion": "2.0.0",
+      "label": "会议室预约",
+      "root": "booking",
+      "scope": "singleOrganization"
+    },
+    "entities": {
+      "booking": {
+        "key": "id",
+        "fields": {
+          "id": {
+            "type": "id",
+            "label": "预约单 ID",
+            "source": "generated"
+          },
+          "applicantId": {
+            "type": "id",
+            "label": "预约人",
+            "source": "actor.id",
+            "capture": "create"
+          },
+          "purpose": {
+            "type": "string",
+            "label": "会议主题",
+            "source": "input",
+            "required": true,
+            "nonBlank": true,
+            "maxLength": 200
+          },
+          "status": {
+            "type": "state",
+            "label": "状态",
+            "source": "transition"
+          },
+          "version": {
+            "type": "integer",
+            "label": "版本",
+            "source": "revision",
+            "min": 1
+          },
+          "allowedActions": {
+            "type": "actionSet",
+            "source": "authorization",
+            "transient": true
+          },
+          "meetingDate": {
+            "type": "date",
+            "source": "input",
+            "label": "会议日期",
+            "required": true
+          }
+        },
+        "collections": {
+          "rooms": {
+            "entity": "bookingLine",
+            "label": "会议室与使用时段（整点）",
+            "ownership": "exclusive",
+            "minItems": 1,
+            "maxItems": 8,
+            "uniqueBy": [
+              "roomCode"
+            ],
+            "write": "replaceAll",
+            "rowKey": {
+              "new": "omit",
+              "retained": "echoOwnedPositiveId"
+            },
+            "catalog": {
+              "query": "catalog",
+              "key": "roomCode",
+              "capture": "newRow"
+            }
+          }
+        }
+      },
+      "bookingLine": {
+        "key": "id",
+        "fields": {
+          "id": {
+            "type": "id",
+            "source": "generated"
+          },
+          "roomCode": {
+            "type": "string",
+            "label": "会议室",
+            "source": "input",
+            "required": true,
+            "nonBlank": true,
+            "immutable": true,
+            "maxLength": 32
+          },
+          "roomName": {
+            "type": "string",
+            "source": "snapshot",
+            "label": "名称"
+          },
+          "startHour": {
+            "type": "integer",
+            "source": "input",
+            "label": "开始时间（时）",
+            "required": true,
+            "min": 8,
+            "max": 19,
+            "initial": 9
+          },
+          "endHour": {
+            "type": "integer",
+            "source": "input",
+            "label": "结束时间（时）",
+            "required": true,
+            "min": 9,
+            "max": 20,
+            "initial": 10
+          }
+        }
+      }
+    },
+    "queries": {
+      "list": {
+        "permission": "list",
+        "scope": "visible",
+        "operation": "listBookings"
+      },
+      "detail": {
+        "permission": "query",
+        "scope": "visible",
+        "operation": "getBooking"
+      },
+      "history": {
+        "permission": "history",
+        "scope": "visible",
+        "operation": "getBookingHistory"
+      },
+      "catalog": {
+        "permission": "list",
+        "scope": "catalog",
+        "operation": "getRoomCatalog",
+        "provider": "office.rooms",
+        "columns": [
+          "roomCode",
+          "roomName"
+        ]
+      }
+    },
+    "access": {
+      "permissionPrefix": "erp:booking:",
+      "roles": {
+        "owner": {
+          "actorMatches": "applicantId"
+        },
+        "reviewer": {
+          "activeGroup": "BOOKING_REVIEWER"
+        }
+      },
+      "policies": {
+        "visible": {
+          "any": [
+            {
+              "role": "owner"
+            },
+            {
+              "role": "reviewer"
+            }
+          ]
+        },
+        "reviewOther": {
+          "all": [
+            {
+              "role": "reviewer"
+            },
+            {
+              "not": {
+                "role": "owner"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "lifecycle": {
+      "stateField": "status",
+      "states": {
+        "DRAFT": "草稿",
+        "PENDING": "待审批",
+        "RESERVED": "已预约",
+        "CANCELLED": "已取消"
+      },
+      "inputs": {
+        "save": {
+          "project": "aggregateInputs"
+        },
+        "decision": {
+          "fields": {
+            "note": {
+              "type": "string",
+              "maxLength": 200,
+              "label": "意见"
+            }
+          }
+        },
+        "release": {
+          "fields": {
+            "note": {
+              "type": "string",
+              "required": true,
+              "nonBlank": true,
+              "maxLength": 200,
+              "label": "取消原因"
+            }
+          }
+        }
+      },
+      "actions": {
+        "add": {
+          "label": "申请",
+          "operation": "addBooking",
+          "input": "save",
+          "create": true,
+          "to": "DRAFT"
+        },
+        "edit": {
+          "label": "编辑",
+          "operation": "editBooking",
+          "input": "save",
+          "from": [
+            "DRAFT"
+          ],
+          "to": "$same",
+          "guard": {
+            "role": "owner"
+          }
+        },
+        "submit": {
+          "label": "提交",
+          "operation": "submitBooking",
+          "input": "decision",
+          "from": [
+            "DRAFT"
+          ],
+          "to": "PENDING",
+          "guard": {
+            "role": "owner"
+          }
+        },
+        "approve": {
+          "label": "核准并预约",
+          "operation": "approveBooking",
+          "input": "decision",
+          "from": [
+            "PENDING"
+          ],
+          "to": "RESERVED",
+          "guard": {
+            "policy": "reviewOther"
+          },
+          "requireNonBlank": [
+            "note"
+          ]
+        },
+        "reject": {
+          "label": "退回草稿",
+          "operation": "rejectBooking",
+          "input": "decision",
+          "from": [
+            "PENDING"
+          ],
+          "to": "DRAFT",
+          "guard": {
+            "policy": "reviewOther"
+          },
+          "requireNonBlank": [
+            "note"
+          ]
+        },
+        "cancel": {
+          "label": "取消预约",
+          "operation": "cancelBooking",
+          "input": "release",
+          "from": [
+            "RESERVED"
+          ],
+          "to": "CANCELLED",
+          "guard": {
+            "role": "owner"
+          },
+          "requireNonBlank": [
+            "note"
+          ]
+        }
+      }
+    },
+    "execution": {
+      "actor": "session.current",
+      "actionPermission": "actionKey",
+      "existingRecordScope": "visible",
+      "revision": {
+        "field": "version",
+        "initial": 1,
+        "increment": 1,
+        "onCreate": "omit",
+        "onUpdate": "required",
+        "check": "expectedVersionAndState"
+      },
+      "idempotency": {
+        "handler": "booking.requests",
+        "header": "Idempotency-Key",
+        "pattern": "^[a-z0-9_-]{16,64}$",
+        "key": [
+          "actor.id",
+          "operationCode",
+          "requestId"
+        ],
+        "operationPrefix": "booking.",
+        "compare": [
+          "targetId",
+          "boundInput"
+        ],
+        "replay": "firstReceipt"
+      },
+      "transaction": {
+        "unit": "oneAction",
+        "lockOrder": [
+          "idempotencyRecord",
+          "existingRoot",
+          "roomCatalog",
+          "slots"
+        ],
+        "atomic": [
+          "aggregate",
+          "slots",
+          "history",
+          "changes",
+          "receipt"
+        ]
+      },
+      "handlers": {
+        "byInput": {
+          "save": "booking.save",
+          "decision": "booking.review",
+          "release": "booking.cancel"
+        }
+      },
+      "receipt": [
+        "id",
+        "version",
+        "status"
+      ]
+    },
+    "audit": {
+      "history": {
+        "documentType": "booking",
+        "frequency": "perVersion",
+        "order": "versionAsc",
+        "columns": [
+          "version",
+          "actionCode",
+          "toStatus"
+        ]
+      },
+      "changes": {
+        "handler": "system.changeRecorder",
+        "module": "booking",
+        "businessKey": "id",
+        "mode": "changedOnly",
+        "fields": [
+          "status",
+          "purpose",
+          "meetingDate"
+        ],
+        "rows": {
+          "rooms": {
+            "fields": [
+              "roomCode",
+              "roomName",
+              "startHour",
+              "endHour"
+            ]
+          }
+        }
+      }
+    },
+    "views": {
+      "list": {
+        "query": "list",
+        "columns": [
+          "id",
+          "purpose",
+          "meetingDate",
+          "status"
+        ],
+        "createAction": "add",
+        "rowActions": "allowedActions",
+        "inspect": "detail"
+      },
+      "form": {
+        "create": "add",
+        "update": "edit",
+        "load": "detail",
+        "summary": [
+          "status",
+          "version",
+          "applicantId"
+        ],
+        "fields": [
+          "purpose",
+          "meetingDate",
+          "rooms"
+        ],
+        "tables": {
+          "rooms": {
+            "columns": [
+              "roomCode",
+              "startHour",
+              "endHour"
+            ],
+            "optionLabel": [
+              "roomCode",
+              "roomName"
+            ],
+            "initialRows": 1,
+            "controls": [
+              "append",
+              "remove"
+            ]
+          }
+        }
+      },
+      "detail": {
+        "layout": "form",
+        "readOnly": true,
+        "optionalTimeline": "history"
+      },
+      "dialogs": {
+        "byInput": {
+          "decision": "confirm",
+          "release": "confirm"
+        }
+      }
+    }
+  },
+  "3": {
+    "formatVersion": "0.2",
+    "application": {
+      "id": "erp.booking",
+      "definitionVersion": "3.0.0",
+      "label": "会议室预约",
+      "root": "booking",
+      "scope": "singleOrganization"
+    },
+    "entities": {
+      "booking": {
+        "key": "id",
+        "fields": {
+          "id": {
+            "type": "id",
+            "label": "预约单 ID",
+            "source": "generated"
+          },
+          "applicantId": {
+            "type": "id",
+            "label": "预约人",
+            "source": "actor.id",
+            "capture": "create"
+          },
+          "purpose": {
+            "type": "string",
+            "label": "会议主题",
+            "source": "input",
+            "required": true,
+            "nonBlank": true,
+            "maxLength": 200
+          },
+          "status": {
+            "type": "state",
+            "label": "状态",
+            "source": "transition"
+          },
+          "version": {
+            "type": "integer",
+            "label": "版本",
+            "source": "revision",
+            "min": 1
+          },
+          "allowedActions": {
+            "type": "actionSet",
+            "source": "authorization",
+            "transient": true
+          },
+          "meetingDate": {
+            "type": "date",
+            "source": "input",
+            "label": "会议日期",
+            "required": true
+          }
+        },
+        "collections": {
+          "rooms": {
+            "entity": "bookingLine",
+            "label": "会议室与使用时段（整点）",
+            "ownership": "exclusive",
+            "minItems": 1,
+            "maxItems": 8,
+            "uniqueBy": [
+              "roomCode"
+            ],
+            "write": "replaceAll",
+            "rowKey": {
+              "new": "omit",
+              "retained": "echoOwnedPositiveId"
+            },
+            "catalog": {
+              "query": "catalog",
+              "key": "roomCode",
+              "capture": "newRow"
+            }
+          }
+        }
+      },
+      "bookingLine": {
+        "key": "id",
+        "fields": {
+          "id": {
+            "type": "id",
+            "source": "generated"
+          },
+          "roomCode": {
+            "type": "string",
+            "label": "会议室",
+            "source": "input",
+            "required": true,
+            "nonBlank": true,
+            "immutable": true,
+            "maxLength": 32
+          },
+          "roomName": {
+            "type": "string",
+            "source": "snapshot",
+            "label": "名称"
+          },
+          "startHour": {
+            "type": "integer",
+            "source": "input",
+            "label": "开始时间（时）",
+            "required": true,
+            "min": 8,
+            "max": 19,
+            "initial": 9
+          },
+          "endHour": {
+            "type": "integer",
+            "source": "input",
+            "label": "结束时间（时）",
+            "required": true,
+            "min": 9,
+            "max": 20,
+            "initial": 10
+          }
+        }
+      }
+    },
+    "queries": {
+      "list": {
+        "permission": "list",
+        "scope": "visible",
+        "operation": "listBookings"
+      },
+      "detail": {
+        "permission": "query",
+        "scope": "visible",
+        "operation": "getBooking"
+      },
+      "history": {
+        "permission": "history",
+        "scope": "visible",
+        "operation": "getBookingHistory"
+      },
+      "catalog": {
+        "permission": "list",
+        "scope": "catalog",
+        "operation": "getRoomCatalog",
+        "provider": "office.rooms",
+        "columns": [
+          "roomCode",
+          "roomName"
+        ]
+      }
+    },
+    "access": {
+      "permissionPrefix": "erp:booking:",
+      "roles": {
+        "owner": {
+          "actorMatches": "applicantId"
+        },
+        "reviewer": {
+          "activeGroup": "BOOKING_REVIEWER"
+        }
+      },
+      "policies": {
+        "visible": {
+          "any": [
+            {
+              "role": "owner"
+            },
+            {
+              "role": "reviewer"
+            }
+          ]
+        },
+        "reviewOther": {
+          "all": [
+            {
+              "role": "reviewer"
+            },
+            {
+              "not": {
+                "role": "owner"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "lifecycle": {
+      "stateField": "status",
+      "states": {
+        "DRAFT": "草稿",
+        "PENDING": "待审批",
+        "RESERVED": "已预约",
+        "CANCELLED": "已取消"
+      },
+      "inputs": {
+        "save": {
+          "project": "aggregateInputs"
+        },
+        "decision": {
+          "fields": {
+            "note": {
+              "type": "string",
+              "maxLength": 200,
+              "label": "意见"
+            }
+          }
+        },
+        "release": {
+          "fields": {
+            "note": {
+              "type": "string",
+              "required": true,
+              "nonBlank": true,
+              "maxLength": 200,
+              "label": "取消原因"
+            }
+          }
+        }
+      },
+      "actions": {
+        "add": {
+          "label": "申请",
+          "operation": "addBooking",
+          "input": "save",
+          "create": true,
+          "to": "DRAFT"
+        },
+        "edit": {
+          "label": "编辑",
+          "operation": "editBooking",
+          "input": "save",
+          "from": [
+            "DRAFT"
+          ],
+          "to": "$same",
+          "guard": {
+            "role": "owner"
+          }
+        },
+        "submit": {
+          "label": "提交",
+          "operation": "submitBooking",
+          "input": "decision",
+          "from": [
+            "DRAFT"
+          ],
+          "to": "PENDING",
+          "guard": {
+            "role": "owner"
+          }
+        },
+        "approve": {
+          "label": "确认预约",
+          "operation": "approveBooking",
+          "input": "decision",
+          "from": [
+            "PENDING"
+          ],
+          "to": "RESERVED",
+          "guard": {
+            "policy": "reviewOther"
+          },
+          "requireNonBlank": [
+            "note"
+          ]
+        },
+        "reject": {
+          "label": "退回草稿",
+          "operation": "rejectBooking",
+          "input": "decision",
+          "from": [
+            "PENDING"
+          ],
+          "to": "DRAFT",
+          "guard": {
+            "policy": "reviewOther"
+          },
+          "requireNonBlank": [
+            "note"
+          ]
+        },
+        "cancel": {
+          "label": "取消预约",
+          "operation": "cancelBooking",
+          "input": "release",
+          "from": [
+            "RESERVED"
+          ],
+          "to": "CANCELLED",
+          "guard": {
+            "role": "owner"
+          },
+          "requireNonBlank": [
+            "note"
+          ]
+        }
+      }
+    },
+    "execution": {
+      "actor": "session.current",
+      "actionPermission": "actionKey",
+      "existingRecordScope": "visible",
+      "revision": {
+        "field": "version",
+        "initial": 1,
+        "increment": 1,
+        "onCreate": "omit",
+        "onUpdate": "required",
+        "check": "expectedVersionAndState"
+      },
+      "idempotency": {
+        "handler": "booking.requests",
+        "header": "Idempotency-Key",
+        "pattern": "^[a-z0-9_-]{16,64}$",
+        "key": [
+          "actor.id",
+          "operationCode",
+          "requestId"
+        ],
+        "operationPrefix": "booking.",
+        "compare": [
+          "targetId",
+          "boundInput"
+        ],
+        "replay": "firstReceipt"
+      },
+      "transaction": {
+        "unit": "oneAction",
+        "lockOrder": [
+          "idempotencyRecord",
+          "existingRoot",
+          "roomCatalog",
+          "slots"
+        ],
+        "atomic": [
+          "aggregate",
+          "slots",
+          "history",
+          "changes",
+          "receipt"
+        ]
+      },
+      "handlers": {
+        "byInput": {
+          "save": "booking.save",
+          "decision": "booking.review",
+          "release": "booking.cancel"
+        }
+      },
+      "receipt": [
+        "id",
+        "version",
+        "status"
+      ]
+    },
+    "audit": {
+      "history": {
+        "documentType": "booking",
+        "frequency": "perVersion",
+        "order": "versionAsc",
+        "columns": [
+          "version",
+          "actionCode",
+          "toStatus"
+        ]
+      },
+      "changes": {
+        "handler": "system.changeRecorder",
+        "module": "booking",
+        "businessKey": "id",
+        "mode": "changedOnly",
+        "fields": [
+          "status",
+          "purpose",
+          "meetingDate"
+        ],
+        "rows": {
+          "rooms": {
+            "fields": [
+              "roomCode",
+              "roomName",
+              "startHour",
+              "endHour"
+            ]
+          }
+        }
+      }
+    },
+    "views": {
+      "list": {
+        "query": "list",
+        "columns": [
+          "id",
+          "purpose",
+          "meetingDate",
+          "status"
+        ],
+        "createAction": "add",
+        "rowActions": "allowedActions",
+        "inspect": "detail"
+      },
+      "form": {
+        "create": "add",
+        "update": "edit",
+        "load": "detail",
+        "summary": [
+          "applicantId",
+          "status",
+          "version"
+        ],
+        "fields": [
+          "purpose",
+          "meetingDate",
+          "rooms"
+        ],
+        "tables": {
+          "rooms": {
+            "columns": [
+              "roomCode",
+              "startHour",
+              "endHour"
+            ],
+            "optionLabel": [
+              "roomCode",
+              "roomName"
+            ],
+            "initialRows": 1,
+            "controls": [
+              "append",
+              "remove"
+            ]
+          }
+        }
+      },
+      "detail": {
+        "layout": "form",
+        "readOnly": true,
+        "optionalTimeline": "history"
+      },
+      "dialogs": {
+        "byInput": {
+          "decision": "confirm",
+          "release": "confirm"
+        }
+      }
+    }
+  },
+  "4": {
+    "formatVersion": "0.2",
+    "application": {
+      "id": "erp.booking",
+      "definitionVersion": "4.0.0",
+      "label": "会议室预约",
+      "root": "booking",
+      "scope": "singleOrganization"
+    },
+    "entities": {
+      "booking": {
+        "key": "id",
+        "fields": {
+          "id": {
+            "type": "id",
+            "label": "预约单 ID",
+            "source": "generated"
+          },
+          "applicantId": {
+            "type": "id",
+            "label": "预约人",
+            "source": "actor.id",
+            "capture": "create"
+          },
+          "purpose": {
+            "type": "string",
+            "label": "会议主题",
+            "source": "input",
+            "required": true,
+            "nonBlank": true,
+            "maxLength": 200
+          },
+          "status": {
+            "type": "state",
+            "label": "状态",
+            "source": "transition"
+          },
+          "version": {
+            "type": "integer",
+            "label": "版本",
+            "source": "revision",
+            "min": 1
+          },
+          "allowedActions": {
+            "type": "actionSet",
+            "source": "authorization",
+            "transient": true
+          },
+          "meetingDate": {
+            "type": "date",
+            "source": "input",
+            "label": "会议日期",
+            "required": true
+          }
+        },
+        "collections": {
+          "rooms": {
+            "entity": "bookingLine",
+            "label": "会议室与使用时段（整点）",
+            "ownership": "exclusive",
+            "minItems": 1,
+            "maxItems": 8,
+            "uniqueBy": [
+              "roomCode"
+            ],
+            "write": "replaceAll",
+            "rowKey": {
+              "new": "omit",
+              "retained": "echoOwnedPositiveId"
+            },
+            "catalog": {
+              "query": "catalog",
+              "key": "roomCode",
+              "capture": "newRow"
+            }
+          }
+        }
+      },
+      "bookingLine": {
+        "key": "id",
+        "fields": {
+          "id": {
+            "type": "id",
+            "source": "generated"
+          },
+          "roomCode": {
+            "type": "string",
+            "label": "会议室",
+            "source": "input",
+            "required": true,
+            "nonBlank": true,
+            "immutable": true,
+            "maxLength": 32
+          },
+          "roomName": {
+            "type": "string",
+            "source": "snapshot",
+            "label": "名称"
+          },
+          "startHour": {
+            "type": "integer",
+            "source": "input",
+            "label": "开始时间（时）",
+            "required": true,
+            "min": 8,
+            "max": 19,
+            "initial": 9
+          },
+          "endHour": {
+            "type": "integer",
+            "source": "input",
+            "label": "结束时间（时）",
+            "required": true,
+            "min": 9,
+            "max": 20,
+            "initial": 10
+          }
+        }
+      }
+    },
+    "queries": {
+      "list": {
+        "permission": "list",
+        "scope": "visible",
+        "operation": "listBookings"
+      },
+      "detail": {
+        "permission": "query",
+        "scope": "visible",
+        "operation": "getBooking"
+      },
+      "history": {
+        "permission": "history",
+        "scope": "visible",
+        "operation": "getBookingHistory"
+      },
+      "catalog": {
+        "permission": "list",
+        "scope": "catalog",
+        "operation": "getRoomCatalog",
+        "provider": "office.rooms",
+        "columns": [
+          "roomCode",
+          "roomName"
+        ]
+      }
+    },
+    "access": {
+      "permissionPrefix": "erp:booking:",
+      "roles": {
+        "owner": {
+          "actorMatches": "applicantId"
+        },
+        "reviewer": {
+          "activeGroup": "BOOKING_REVIEWER"
+        }
+      },
+      "policies": {
+        "visible": {
+          "any": [
+            {
+              "role": "owner"
+            },
+            {
+              "role": "reviewer"
+            }
+          ]
+        },
+        "reviewOther": {
+          "all": [
+            {
+              "role": "reviewer"
+            },
+            {
+              "not": {
+                "role": "owner"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "lifecycle": {
+      "stateField": "status",
+      "states": {
+        "DRAFT": "草稿",
+        "PENDING": "待审批",
+        "RESERVED": "已预约",
+        "CANCELLED": "已取消"
+      },
+      "inputs": {
+        "save": {
+          "project": "aggregateInputs"
+        },
+        "decision": {
+          "fields": {
+            "note": {
+              "type": "string",
+              "maxLength": 200,
+              "label": "意见"
+            }
+          }
+        },
+        "release": {
+          "fields": {
+            "note": {
+              "type": "string",
+              "required": true,
+              "nonBlank": true,
+              "maxLength": 200,
+              "label": "取消原因"
+            }
+          }
+        }
+      },
+      "actions": {
+        "add": {
+          "label": "申请",
+          "operation": "addBooking",
+          "input": "save",
+          "create": true,
+          "to": "DRAFT"
+        },
+        "edit": {
+          "label": "编辑",
+          "operation": "editBooking",
+          "input": "save",
+          "from": [
+            "DRAFT"
+          ],
+          "to": "$same",
+          "guard": {
+            "role": "owner"
+          }
+        },
+        "submit": {
+          "label": "填写说明并提交",
+          "operation": "submitBooking",
+          "input": "decision",
+          "from": [
+            "DRAFT"
+          ],
+          "to": "PENDING",
+          "guard": {
+            "role": "owner"
+          },
+          "requireNonBlank": [
+            "note"
+          ]
+        },
+        "approve": {
+          "label": "确认预约",
+          "operation": "approveBooking",
+          "input": "decision",
+          "from": [
+            "PENDING"
+          ],
+          "to": "RESERVED",
+          "guard": {
+            "policy": "reviewOther"
+          },
+          "requireNonBlank": [
+            "note"
+          ]
+        },
+        "reject": {
+          "label": "退回草稿",
+          "operation": "rejectBooking",
+          "input": "decision",
+          "from": [
+            "PENDING"
+          ],
+          "to": "DRAFT",
+          "guard": {
+            "policy": "reviewOther"
+          },
+          "requireNonBlank": [
+            "note"
+          ]
+        },
+        "cancel": {
+          "label": "取消预约",
+          "operation": "cancelBooking",
+          "input": "release",
+          "from": [
+            "RESERVED"
+          ],
+          "to": "CANCELLED",
+          "guard": {
+            "role": "owner"
+          },
+          "requireNonBlank": [
+            "note"
+          ]
+        }
+      }
+    },
+    "execution": {
+      "actor": "session.current",
+      "actionPermission": "actionKey",
+      "existingRecordScope": "visible",
+      "revision": {
+        "field": "version",
+        "initial": 1,
+        "increment": 1,
+        "onCreate": "omit",
+        "onUpdate": "required",
+        "check": "expectedVersionAndState"
+      },
+      "idempotency": {
+        "handler": "booking.requests",
+        "header": "Idempotency-Key",
+        "pattern": "^[a-z0-9_-]{16,64}$",
+        "key": [
+          "actor.id",
+          "operationCode",
+          "requestId"
+        ],
+        "operationPrefix": "booking.",
+        "compare": [
+          "targetId",
+          "boundInput"
+        ],
+        "replay": "firstReceipt"
+      },
+      "transaction": {
+        "unit": "oneAction",
+        "lockOrder": [
+          "idempotencyRecord",
+          "existingRoot",
+          "roomCatalog",
+          "slots"
+        ],
+        "atomic": [
+          "aggregate",
+          "slots",
+          "history",
+          "changes",
+          "receipt"
+        ]
+      },
+      "handlers": {
+        "byInput": {
+          "save": "booking.save",
+          "decision": "booking.review",
+          "release": "booking.cancel"
+        }
+      },
+      "receipt": [
+        "id",
+        "version",
+        "status"
+      ]
+    },
+    "audit": {
+      "history": {
+        "documentType": "booking",
+        "frequency": "perVersion",
+        "order": "versionAsc",
+        "columns": [
+          "version",
+          "actionCode",
+          "toStatus"
+        ]
+      },
+      "changes": {
+        "handler": "system.changeRecorder",
+        "module": "booking",
+        "businessKey": "id",
+        "mode": "changedOnly",
+        "fields": [
+          "status",
+          "purpose",
+          "meetingDate"
+        ],
+        "rows": {
+          "rooms": {
+            "fields": [
+              "roomCode",
+              "roomName",
+              "startHour",
+              "endHour"
+            ]
+          }
+        }
+      }
+    },
+    "views": {
+      "list": {
+        "query": "list",
+        "columns": [
+          "id",
+          "purpose",
+          "meetingDate",
+          "status"
+        ],
+        "createAction": "add",
+        "rowActions": "allowedActions",
+        "inspect": "detail"
+      },
+      "form": {
+        "create": "add",
+        "update": "edit",
+        "load": "detail",
+        "summary": [
+          "applicantId",
+          "status",
+          "version"
+        ],
+        "fields": [
+          "purpose",
+          "meetingDate",
+          "rooms"
+        ],
+        "tables": {
+          "rooms": {
+            "columns": [
+              "roomCode",
+              "startHour",
+              "endHour"
+            ],
+            "optionLabel": [
+              "roomCode",
+              "roomName"
+            ],
+            "initialRows": 1,
+            "controls": [
+              "append",
+              "remove"
+            ]
+          }
+        }
+      },
+      "detail": {
+        "layout": "form",
+        "readOnly": true,
+        "optionalTimeline": "history"
+      },
+      "dialogs": {
+        "byInput": {
+          "decision": "confirm",
+          "release": "confirm"
+        }
+      }
+    }
+  }
+}

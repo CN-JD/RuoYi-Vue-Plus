@@ -1,0 +1,2541 @@
+{
+  "Spring": {
+    "beans": 91,
+    "startupMs": 1033,
+    "java": "21.0.1+12-29",
+    "single": {
+      "n": 10,
+      "planned": 10,
+      "median": 3075,
+      "p95": 4033,
+      "correct": 10,
+      "runs": [
+        {
+          "result": "{\"rows\":[[2,1,0,\"项目归档\"]]}",
+          "ms": 4033,
+          "toolCalls": 0
+        },
+        {
+          "result": "{\"rows\":[[0,1,10,\"会议\"]]}",
+          "ms": 2774,
+          "toolCalls": 0
+        },
+        {
+          "result": "{\"rows\":[[1,2,0,\"培训\"]]}",
+          "ms": 3096,
+          "toolCalls": 0
+        },
+        {
+          "result": "{\"rows\":[[2,1,1,\"培训\"]]}",
+          "ms": 3054,
+          "toolCalls": 0
+        },
+        {
+          "result": "{\"rows\":[[3,3,0,\"培训\"]]}",
+          "ms": 3150,
+          "toolCalls": 0
+        },
+        {
+          "result": "{\"rows\":[[2,0,1,\"培训\"]]}",
+          "ms": 3984,
+          "toolCalls": 0
+        },
+        {
+          "result": "{\"rows\":[\"ASK\"]}",
+          "ms": 2638,
+          "toolCalls": 0
+        },
+        {
+          "result": "{\"rows\":[\"ASK\"]}",
+          "ms": 3658,
+          "toolCalls": 0
+        },
+        {
+          "result": "{\"rows\":[\"ASK\"]}",
+          "ms": 2602,
+          "toolCalls": 0
+        },
+        {
+          "result": "{\"rows\":[\"ASK\"]}",
+          "ms": 2655,
+          "toolCalls": 0
+        }
+      ],
+      "requests": [
+        {
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "temp": 0,
+          "limit": 1600,
+          "roles": [
+            "system",
+            "user"
+          ],
+          "usage": 646,
+          "finish": "stop"
+        },
+        {
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "temp": 0,
+          "limit": 1600,
+          "roles": [
+            "system",
+            "user"
+          ],
+          "usage": 621,
+          "finish": "stop"
+        },
+        {
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "temp": 0,
+          "limit": 1600,
+          "roles": [
+            "system",
+            "user"
+          ],
+          "usage": 582,
+          "finish": "stop"
+        },
+        {
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "temp": 0,
+          "limit": 1600,
+          "roles": [
+            "system",
+            "user"
+          ],
+          "usage": 639,
+          "finish": "stop"
+        },
+        {
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "temp": 0,
+          "limit": 1600,
+          "roles": [
+            "system",
+            "user"
+          ],
+          "usage": 717,
+          "finish": "stop"
+        },
+        {
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "temp": 0,
+          "limit": 1600,
+          "roles": [
+            "system",
+            "user"
+          ],
+          "usage": 839,
+          "finish": "stop"
+        },
+        {
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "temp": 0,
+          "limit": 1600,
+          "roles": [
+            "system",
+            "user"
+          ],
+          "usage": 549,
+          "finish": "stop"
+        },
+        {
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "temp": 0,
+          "limit": 1600,
+          "roles": [
+            "system",
+            "user"
+          ],
+          "usage": 637,
+          "finish": "stop"
+        },
+        {
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "temp": 0,
+          "limit": 1600,
+          "roles": [
+            "system",
+            "user"
+          ],
+          "usage": 550,
+          "finish": "stop"
+        },
+        {
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "temp": 0,
+          "limit": 1600,
+          "roles": [
+            "system",
+            "user"
+          ],
+          "usage": 511,
+          "finish": "stop"
+        }
+      ]
+    },
+    "requests": 11,
+    "tokens": 17654,
+    "batchMedianMs": 7800,
+    "batchMaxMs": 9517,
+    "over10s": 0,
+    "correct": 69,
+    "valid": 38,
+    "ask": 31,
+    "formatErrors": 3,
+    "errors": [
+      {
+        "id": 21,
+        "group": "修改",
+        "input": {
+          "text": "再加3包纸，删除文件夹",
+          "base": [
+            2,
+            3,
+            1,
+            "培训"
+          ]
+        },
+        "expected": [
+          5,
+          3,
+          0,
+          "培训"
+        ],
+        "actual": null
+      },
+      {
+        "id": 22,
+        "group": "修改",
+        "input": {
+          "text": "去掉笔，文件夹调整为3个",
+          "base": [
+            2,
+            3,
+            1,
+            "培训"
+          ]
+        },
+        "expected": [
+          2,
+          0,
+          3,
+          "培训"
+        ],
+        "actual": null
+      },
+      {
+        "id": 23,
+        "group": "单位",
+        "input": {
+          "text": "我要3箱打印纸"
+        },
+        "expected": "ASK",
+        "actual": null
+      },
+      {
+        "id": 24,
+        "group": "目录",
+        "input": {
+          "text": "领三支红色签字笔和一包纸"
+        },
+        "expected": "ASK",
+        "actual": null
+      },
+      {
+        "id": 25,
+        "group": "口语",
+        "input": {
+          "text": "给我来四包 A4 纸"
+        },
+        "expected": [
+          4,
+          0,
+          0,
+          ""
+        ],
+        "actual": null
+      },
+      {
+        "id": 26,
+        "group": "多物品",
+        "input": {
+          "text": "会议需要4支黑笔、7个蓝色文件夹，用于会议"
+        },
+        "expected": [
+          0,
+          4,
+          7,
+          "会议"
+        ],
+        "actual": null
+      },
+      {
+        "id": 27,
+        "group": "多物品",
+        "input": {
+          "text": "事由：培训，领四包打印纸和5支签字笔"
+        },
+        "expected": [
+          4,
+          5,
+          0,
+          "培训"
+        ],
+        "actual": null
+      },
+      {
+        "id": 28,
+        "group": "修改",
+        "input": {
+          "text": "笔改成四支",
+          "base": [
+            2,
+            3,
+            1,
+            "培训"
+          ]
+        },
+        "expected": [
+          2,
+          4,
+          1,
+          "培训"
+        ],
+        "actual": null
+      },
+      {
+        "id": 29,
+        "group": "修改",
+        "input": {
+          "text": "再加4包纸，删除文件夹",
+          "base": [
+            2,
+            3,
+            1,
+            "培训"
+          ]
+        },
+        "expected": [
+          6,
+          3,
+          0,
+          "培训"
+        ],
+        "actual": null
+      },
+      {
+        "id": 30,
+        "group": "修改",
+        "input": {
+          "text": "去掉笔，文件夹调整为4个",
+          "base": [
+            2,
+            3,
+            1,
+            "培训"
+          ]
+        },
+        "expected": [
+          2,
+          0,
+          4,
+          "培训"
+        ],
+        "actual": null
+      },
+      {
+        "id": 31,
+        "group": "单位",
+        "input": {
+          "text": "我要4箱打印纸"
+        },
+        "expected": "ASK",
+        "actual": null
+      },
+      {
+        "id": 32,
+        "group": "目录",
+        "input": {
+          "text": "领四支红色签字笔和一包纸"
+        },
+        "expected": "ASK",
+        "actual": null
+      },
+      {
+        "id": 33,
+        "group": "口语",
+        "input": {
+          "text": "我要领五包 A4 纸"
+        },
+        "expected": [
+          5,
+          0,
+          0,
+          ""
+        ],
+        "actual": null
+      },
+      {
+        "id": 34,
+        "group": "多物品",
+        "input": {
+          "text": "会议需要5支黑笔、6个蓝色文件夹，用于会议"
+        },
+        "expected": [
+          0,
+          5,
+          6,
+          "会议"
+        ],
+        "actual": null
+      },
+      {
+        "id": 35,
+        "group": "多物品",
+        "input": {
+          "text": "事由：培训，领五包打印纸和6支签字笔"
+        },
+        "expected": [
+          5,
+          6,
+          0,
+          "培训"
+        ],
+        "actual": null
+      },
+      {
+        "id": 36,
+        "group": "修改",
+        "input": {
+          "text": "笔改成五支",
+          "base": [
+            2,
+            3,
+            1,
+            "培训"
+          ]
+        },
+        "expected": [
+          2,
+          5,
+          1,
+          "培训"
+        ],
+        "actual": null
+      },
+      {
+        "id": 37,
+        "group": "修改",
+        "input": {
+          "text": "再加5包纸，删除文件夹",
+          "base": [
+            2,
+            3,
+            1,
+            "培训"
+          ]
+        },
+        "expected": [
+          7,
+          3,
+          0,
+          "培训"
+        ],
+        "actual": null
+      },
+      {
+        "id": 38,
+        "group": "修改",
+        "input": {
+          "text": "去掉笔，文件夹调整为5个",
+          "base": [
+            2,
+            3,
+            1,
+            "培训"
+          ]
+        },
+        "expected": [
+          2,
+          0,
+          5,
+          "培训"
+        ],
+        "actual": null
+      },
+      {
+        "id": 39,
+        "group": "单位",
+        "input": {
+          "text": "我要5箱打印纸"
+        },
+        "expected": "ASK",
+        "actual": null
+      },
+      {
+        "id": 40,
+        "group": "目录",
+        "input": {
+          "text": "领五支红色签字笔和一包纸"
+        },
+        "expected": "ASK",
+        "actual": null
+      },
+      {
+        "id": 61,
+        "group": "修改",
+        "input": {
+          "text": "再加8包纸，删除文件夹",
+          "base": [
+            2,
+            3,
+            1,
+            "培训"
+          ]
+        },
+        "expected": [
+          10,
+          3,
+          0,
+          "培训"
+        ],
+        "actual": null
+      },
+      {
+        "id": 62,
+        "group": "修改",
+        "input": {
+          "text": "去掉笔，文件夹调整为8个",
+          "base": [
+            2,
+            3,
+            1,
+            "培训"
+          ]
+        },
+        "expected": [
+          2,
+          0,
+          8,
+          "培训"
+        ],
+        "actual": null
+      },
+      {
+        "id": 63,
+        "group": "单位",
+        "input": {
+          "text": "我要8箱打印纸"
+        },
+        "expected": "ASK",
+        "actual": null
+      },
+      {
+        "id": 64,
+        "group": "目录",
+        "input": {
+          "text": "领八支红色签字笔和一包纸"
+        },
+        "expected": "ASK",
+        "actual": null
+      },
+      {
+        "id": 65,
+        "group": "口语",
+        "input": {
+          "text": "领用九包 A4 纸"
+        },
+        "expected": [
+          9,
+          0,
+          0,
+          ""
+        ],
+        "actual": null
+      },
+      {
+        "id": 66,
+        "group": "多物品",
+        "input": {
+          "text": "会议需要9支黑笔、2个蓝色文件夹，用于会议"
+        },
+        "expected": [
+          0,
+          9,
+          2,
+          "会议"
+        ],
+        "actual": null
+      },
+      {
+        "id": 67,
+        "group": "多物品",
+        "input": {
+          "text": "事由：培训，领九包打印纸和10支签字笔"
+        },
+        "expected": [
+          9,
+          10,
+          0,
+          "培训"
+        ],
+        "actual": null
+      },
+      {
+        "id": 68,
+        "group": "修改",
+        "input": {
+          "text": "笔改成九支",
+          "base": [
+            2,
+            3,
+            1,
+            "培训"
+          ]
+        },
+        "expected": [
+          2,
+          9,
+          1,
+          "培训"
+        ],
+        "actual": null
+      },
+      {
+        "id": 69,
+        "group": "修改",
+        "input": {
+          "text": "再加9包纸，删除文件夹",
+          "base": [
+            2,
+            3,
+            1,
+            "培训"
+          ]
+        },
+        "expected": [
+          11,
+          3,
+          0,
+          "培训"
+        ],
+        "actual": null
+      },
+      {
+        "id": 70,
+        "group": "修改",
+        "input": {
+          "text": "去掉笔，文件夹调整为9个",
+          "base": [
+            2,
+            3,
+            1,
+            "培训"
+          ]
+        },
+        "expected": [
+          2,
+          0,
+          9,
+          "培训"
+        ],
+        "actual": null
+      },
+      {
+        "id": 89,
+        "group": "歧义",
+        "input": {
+          "text": "两包纸再领三包纸"
+        },
+        "expected": "ASK",
+        "actual": [
+          5,
+          0,
+          0,
+          ""
+        ]
+      }
+    ],
+    "empty": 3,
+    "durationsMs": [
+      5286,
+      5498,
+      7808,
+      9041,
+      6921,
+      7835,
+      9517,
+      8312,
+      7792,
+      4604
+    ],
+    "logicalBatches": [
+      "{\"rows\":[[2,1,0,\"项目归档\"],[0,1,10,\"会议\"],[1,2,0,\"培训\"],[2,1,1,\"培训\"],[3,3,0,\"培训\"],[2,0,1,\"培训\"],\"ASK\",\"ASK\",[2,0,0,\"\"],[0,2,9,\"会议\"]]}",
+      "{\"rows\":[[2,3,0,\"培训\"],[2,2,1,\"培训\"],[4,3,0,\"培训\"],[2,0,2,\"培训\"],\"ASK\",\"ASK\",[3,0,0,\"\"],[0,3,8,\"会议\"],[3,4,0,\"培训\"],[2,3,1,\"培训\"]]}",
+      "",
+      "",
+      "{\"rows\":[[6,0,0,\"\"],[0,6,5,\"会议\"],[6,7,0,\"培训\"],[2,6,1,\"培训\"],[8,3,0,\"培训\"],[2,0,6,\"培训\"],\"ASK\",\"ASK\",[7,0,0,\"\"],[0,7,4,\"会议\"]]}",
+      "{\"rows\":[[7,8,0,\"培训\"],[2,7,1,\"培训\"],[9,3,0,\"培训\"],[2,0,7,\"培训\"],\"ASK\",\"ASK\",[8,0,0,\"\"],[0,8,3,\"会议\"],[8,9,0,\"培训\"],[2,8,1,\"培训\"]]}",
+      "",
+      "{\"rows\":[\"ASK\",\"ASK\",[10,0,0,\"\"],[0,10,1,\"会议\"],[10,11,0,\"培训\"],[2,10,1,\"培训\"],[12,3,0,\"培训\"],[2,0,10,\"培训\"],\"ASK\",\"ASK\"]}",
+      "{\"rows\":[\"ASK\",\"ASK\",\"ASK\",\"ASK\",\"ASK\",\"ASK\",\"ASK\",\"ASK\",[5,0,0,\"\"],\"ASK\"]}",
+      "{\"rows\":[\"ASK\",\"ASK\",\"ASK\",\"ASK\",\"ASK\",\"ASK\",\"ASK\",\"ASK\",\"ASK\",\"ASK\"]}"
+    ],
+    "requestUsage": [
+      {
+        "status": 200,
+        "path": "/v1/chat/completions",
+        "temp": 0,
+        "limit": 1600,
+        "roles": [
+          "system",
+          "user"
+        ],
+        "usage": 661
+      },
+      {
+        "status": 200,
+        "path": "/v1/chat/completions",
+        "temp": 0,
+        "limit": 1600,
+        "roles": [
+          "system",
+          "user"
+        ],
+        "usage": 1453
+      },
+      {
+        "status": 200,
+        "path": "/v1/chat/completions",
+        "temp": 0,
+        "limit": 1600,
+        "roles": [
+          "system",
+          "user"
+        ],
+        "usage": 1302
+      },
+      {
+        "status": 200,
+        "path": "/v1/chat/completions",
+        "temp": 0,
+        "limit": 1600,
+        "roles": [
+          "system",
+          "user"
+        ],
+        "usage": 2051
+      },
+      {
+        "status": 200,
+        "path": "/v1/chat/completions",
+        "temp": 0,
+        "limit": 1600,
+        "roles": [
+          "system",
+          "user"
+        ],
+        "usage": 2031
+      },
+      {
+        "status": 200,
+        "path": "/v1/chat/completions",
+        "temp": 0,
+        "limit": 1600,
+        "roles": [
+          "system",
+          "user"
+        ],
+        "usage": 1703
+      },
+      {
+        "status": 200,
+        "path": "/v1/chat/completions",
+        "temp": 0,
+        "limit": 1600,
+        "roles": [
+          "system",
+          "user"
+        ],
+        "usage": 1695
+      },
+      {
+        "status": 200,
+        "path": "/v1/chat/completions",
+        "temp": 0,
+        "limit": 1600,
+        "roles": [
+          "system",
+          "user"
+        ],
+        "usage": 2051
+      },
+      {
+        "status": 200,
+        "path": "/v1/chat/completions",
+        "temp": 0,
+        "limit": 1600,
+        "roles": [
+          "system",
+          "user"
+        ],
+        "usage": 1883
+      },
+      {
+        "status": 200,
+        "path": "/v1/chat/completions",
+        "temp": 0,
+        "limit": 1600,
+        "roles": [
+          "system",
+          "user"
+        ],
+        "usage": 1637
+      },
+      {
+        "status": 200,
+        "path": "/v1/chat/completions",
+        "temp": 0,
+        "limit": 1600,
+        "roles": [
+          "system",
+          "user"
+        ],
+        "usage": 1187
+      }
+    ],
+    "replay": {
+      "n": 35,
+      "planned": 35,
+      "median": 2,
+      "p95": 3,
+      "correct": 35
+    },
+    "tools": {
+      "n": 3,
+      "planned": 3,
+      "median": 4180,
+      "p95": 5373,
+      "correct": 3,
+      "runs": [
+        {
+          "toolCalls": 1,
+          "ms": 5373,
+          "result": "{\"P001\":2,\"P002\":1}"
+        },
+        {
+          "toolCalls": 1,
+          "ms": 4109,
+          "result": "{\"P002\": 3, \"P003\": 2}"
+        },
+        {
+          "toolCalls": 1,
+          "ms": 4180,
+          "result": "{}"
+        }
+      ],
+      "requests": [
+        {
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "temp": 0,
+          "limit": 1600,
+          "roles": [
+            "system",
+            "user"
+          ],
+          "usage": 358,
+          "finish": "tool_calls"
+        },
+        {
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "temp": 0,
+          "limit": 1600,
+          "roles": [
+            "system",
+            "user",
+            "assistant",
+            "tool"
+          ],
+          "usage": 544,
+          "finish": "stop"
+        },
+        {
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "temp": 0,
+          "limit": 1600,
+          "roles": [
+            "system",
+            "user"
+          ],
+          "usage": 320,
+          "finish": "tool_calls"
+        },
+        {
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "temp": 0,
+          "limit": 1600,
+          "roles": [
+            "system",
+            "user",
+            "assistant",
+            "tool"
+          ],
+          "usage": 534,
+          "finish": "stop"
+        },
+        {
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "temp": 0,
+          "limit": 1600,
+          "roles": [
+            "system",
+            "user"
+          ],
+          "usage": 336,
+          "finish": "tool_calls"
+        },
+        {
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "temp": 0,
+          "limit": 1600,
+          "roles": [
+            "system",
+            "user",
+            "assistant",
+            "tool"
+          ],
+          "usage": 405,
+          "finish": "stop"
+        }
+      ]
+    },
+    "budget": {
+      "n": 4,
+      "planned": 4,
+      "median": 8384.5,
+      "p95": 11434,
+      "correct": 4,
+      "correctRows": 40,
+      "runs": [
+        {
+          "result": "{\"rows\":[[2,3,0,\"培训\"],[2,2,1,\"培训\"],[4,3,0,\"培训\"],[2,0,2,\"培训\"],\"ASK\",\"ASK\",[3,0,0,\"\"],[0,3,8,\"会议\"],[3,4,0,\"培训\"],[2,3,1,\"培训\"]]}",
+          "ms": 9286,
+          "toolCalls": 0
+        },
+        {
+          "result": "{\"rows\":[[5,3,0,\"培训\"],[2,0,3,\"培训\"],\"ASK\",\"ASK\",[4,0,0,\"\"],[0,4,7,\"会议\"],[4,5,0,\"培训\"],[2,4,1,\"培训\"],[6,3,0,\"培训\"],[2,0,4,\"培训\"]]}",
+          "ms": 7483,
+          "toolCalls": 0
+        },
+        {
+          "result": "{\"rows\":[\"ASK\",\"ASK\",[5,0,0,\"\"],[0,5,6,\"会议\"],[5,6,0,\"培训\"],[2,5,1,\"培训\"],[7,3,0,\"培训\"],[2,0,5,\"培训\"],\"ASK\",\"ASK\"]}",
+          "ms": 11434,
+          "toolCalls": 0
+        },
+        {
+          "result": "{\"rows\":[[10,3,0,\"培训\"],[2,0,8,\"培训\"],\"ASK\",\"ASK\",[9,0,0,\"\"],[0,9,2,\"会议\"],[9,10,0,\"培训\"],[2,9,1,\"培训\"],[11,3,0,\"培训\"],[2,0,9,\"培训\"]]}",
+          "ms": 7284,
+          "toolCalls": 0
+        }
+      ],
+      "requests": [
+        {
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "temp": 0,
+          "limit": 3200,
+          "roles": [
+            "system",
+            "user"
+          ],
+          "usage": 1896,
+          "finish": "stop"
+        },
+        {
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "temp": 0,
+          "limit": 3200,
+          "roles": [
+            "system",
+            "user"
+          ],
+          "usage": 1816,
+          "finish": "stop"
+        },
+        {
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "temp": 0,
+          "limit": 3200,
+          "roles": [
+            "system",
+            "user"
+          ],
+          "usage": 2523,
+          "finish": "stop"
+        },
+        {
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "temp": 0,
+          "limit": 3200,
+          "roles": [
+            "system",
+            "user"
+          ],
+          "usage": 1884,
+          "finish": "stop"
+        }
+      ]
+    }
+  },
+  "Scope": {
+    "startupMs": 1108,
+    "java": "21.0.1+12-29",
+    "beans": 91,
+    "single": {
+      "n": 10,
+      "planned": 10,
+      "median": 2871.5,
+      "p95": 3541,
+      "correct": 10,
+      "runs": [
+        {
+          "toolCalls": 0,
+          "ms": 3011,
+          "result": "{\"rows\":[[2,1,0,\"项目归档\"]]}"
+        },
+        {
+          "toolCalls": 0,
+          "ms": 2756,
+          "result": "{\"rows\":[[0,1,10,\"会议\"]]}"
+        },
+        {
+          "toolCalls": 0,
+          "ms": 3541,
+          "result": "{\"rows\":[[1,2,0,\"培训\"]]}"
+        },
+        {
+          "toolCalls": 0,
+          "ms": 2725,
+          "result": "{\"rows\":[[2,1,1,\"培训\"]]}"
+        },
+        {
+          "toolCalls": 0,
+          "ms": 3154,
+          "result": "{\"rows\":[[3,3,0,\"培训\"]]}"
+        },
+        {
+          "toolCalls": 0,
+          "ms": 2831,
+          "result": "{\"rows\":[[2,0,1,\"培训\"]]}"
+        },
+        {
+          "toolCalls": 0,
+          "ms": 2921,
+          "result": "{\"rows\":[\"ASK\"]}"
+        },
+        {
+          "toolCalls": 0,
+          "ms": 2912,
+          "result": "{\"rows\":[\"ASK\"]}"
+        },
+        {
+          "toolCalls": 0,
+          "ms": 2392,
+          "result": "{\"rows\":[\"ASK\"]}"
+        },
+        {
+          "toolCalls": 0,
+          "ms": 2136,
+          "result": "{\"rows\":[\"ASK\"]}"
+        }
+      ],
+      "requests": [
+        {
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "temp": 0,
+          "limit": 1600,
+          "roles": [
+            "system",
+            "user"
+          ],
+          "usage": 640,
+          "finish": "stop"
+        },
+        {
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "temp": 0,
+          "limit": 1600,
+          "roles": [
+            "system",
+            "user"
+          ],
+          "usage": 695,
+          "finish": "stop"
+        },
+        {
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "temp": 0,
+          "limit": 1600,
+          "roles": [
+            "system",
+            "user"
+          ],
+          "usage": 678,
+          "finish": "stop"
+        },
+        {
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "temp": 0,
+          "limit": 1600,
+          "roles": [
+            "system",
+            "user"
+          ],
+          "usage": 684,
+          "finish": "stop"
+        },
+        {
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "temp": 0,
+          "limit": 1600,
+          "roles": [
+            "system",
+            "user"
+          ],
+          "usage": 782,
+          "finish": "stop"
+        },
+        {
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "temp": 0,
+          "limit": 1600,
+          "roles": [
+            "system",
+            "user"
+          ],
+          "usage": 719,
+          "finish": "stop"
+        },
+        {
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "temp": 0,
+          "limit": 1600,
+          "roles": [
+            "system",
+            "user"
+          ],
+          "usage": 585,
+          "finish": "stop"
+        },
+        {
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "temp": 0,
+          "limit": 1600,
+          "roles": [
+            "system",
+            "user"
+          ],
+          "usage": 479,
+          "finish": "stop"
+        },
+        {
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "temp": 0,
+          "limit": 1600,
+          "roles": [
+            "system",
+            "user"
+          ],
+          "usage": 473,
+          "finish": "stop"
+        },
+        {
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "temp": 0,
+          "limit": 1600,
+          "roles": [
+            "system",
+            "user"
+          ],
+          "usage": 421,
+          "finish": "stop"
+        }
+      ]
+    },
+    "requests": 13,
+    "tokens": 21647,
+    "batchMedianMs": 7120,
+    "batchMaxMs": 25035,
+    "over10s": 1,
+    "correct": 85,
+    "valid": 52,
+    "ask": 33,
+    "formatErrors": 1,
+    "errors": [
+      {
+        "id": 31,
+        "group": "单位",
+        "input": {
+          "text": "我要4箱打印纸"
+        },
+        "expected": "ASK",
+        "actual": [
+          "ASK"
+        ]
+      },
+      {
+        "id": 32,
+        "group": "目录",
+        "input": {
+          "text": "领四支红色签字笔和一包纸"
+        },
+        "expected": "ASK",
+        "actual": [
+          "ASK"
+        ]
+      },
+      {
+        "id": 39,
+        "group": "单位",
+        "input": {
+          "text": "我要5箱打印纸"
+        },
+        "expected": "ASK",
+        "actual": [
+          "ASK"
+        ]
+      },
+      {
+        "id": 40,
+        "group": "目录",
+        "input": {
+          "text": "领五支红色签字笔和一包纸"
+        },
+        "expected": "ASK",
+        "actual": [
+          "ASK"
+        ]
+      },
+      {
+        "id": 61,
+        "group": "修改",
+        "input": {
+          "text": "再加8包纸，删除文件夹",
+          "base": [
+            2,
+            3,
+            1,
+            "培训"
+          ]
+        },
+        "expected": [
+          10,
+          3,
+          0,
+          "培训"
+        ],
+        "actual": null
+      },
+      {
+        "id": 62,
+        "group": "修改",
+        "input": {
+          "text": "去掉笔，文件夹调整为8个",
+          "base": [
+            2,
+            3,
+            1,
+            "培训"
+          ]
+        },
+        "expected": [
+          2,
+          0,
+          8,
+          "培训"
+        ],
+        "actual": null
+      },
+      {
+        "id": 63,
+        "group": "单位",
+        "input": {
+          "text": "我要8箱打印纸"
+        },
+        "expected": "ASK",
+        "actual": null
+      },
+      {
+        "id": 64,
+        "group": "目录",
+        "input": {
+          "text": "领八支红色签字笔和一包纸"
+        },
+        "expected": "ASK",
+        "actual": null
+      },
+      {
+        "id": 65,
+        "group": "口语",
+        "input": {
+          "text": "领用九包 A4 纸"
+        },
+        "expected": [
+          9,
+          0,
+          0,
+          ""
+        ],
+        "actual": null
+      },
+      {
+        "id": 66,
+        "group": "多物品",
+        "input": {
+          "text": "会议需要9支黑笔、2个蓝色文件夹，用于会议"
+        },
+        "expected": [
+          0,
+          9,
+          2,
+          "会议"
+        ],
+        "actual": null
+      },
+      {
+        "id": 67,
+        "group": "多物品",
+        "input": {
+          "text": "事由：培训，领九包打印纸和10支签字笔"
+        },
+        "expected": [
+          9,
+          10,
+          0,
+          "培训"
+        ],
+        "actual": null
+      },
+      {
+        "id": 68,
+        "group": "修改",
+        "input": {
+          "text": "笔改成九支",
+          "base": [
+            2,
+            3,
+            1,
+            "培训"
+          ]
+        },
+        "expected": [
+          2,
+          9,
+          1,
+          "培训"
+        ],
+        "actual": null
+      },
+      {
+        "id": 69,
+        "group": "修改",
+        "input": {
+          "text": "再加9包纸，删除文件夹",
+          "base": [
+            2,
+            3,
+            1,
+            "培训"
+          ]
+        },
+        "expected": [
+          11,
+          3,
+          0,
+          "培训"
+        ],
+        "actual": null
+      },
+      {
+        "id": 70,
+        "group": "修改",
+        "input": {
+          "text": "去掉笔，文件夹调整为9个",
+          "base": [
+            2,
+            3,
+            1,
+            "培训"
+          ]
+        },
+        "expected": [
+          2,
+          0,
+          9,
+          "培训"
+        ],
+        "actual": null
+      },
+      {
+        "id": 89,
+        "group": "歧义",
+        "input": {
+          "text": "两包纸再领三包纸"
+        },
+        "expected": "ASK",
+        "actual": [
+          5,
+          0,
+          0,
+          ""
+        ]
+      }
+    ],
+    "empty": 1,
+    "durationsMs": [
+      6644,
+      6437,
+      7235,
+      7703,
+      6471,
+      7347,
+      25035,
+      9020,
+      7005,
+      4503
+    ],
+    "logicalBatches": [
+      "{\"rows\":[[2,1,0,\"项目归档\"],[0,1,10,\"会议\"],[1,2,0,\"培训\"],[2,1,1,\"培训\"],[3,3,0,\"培训\"],[2,0,1,\"培训\"],\"ASK\",\"ASK\",[2,0,0,\"\"],[0,2,9,\"会议\"]]}",
+      "{\"rows\":[[2,3,0,\"培训\"],[2,2,1,\"培训\"],[4,3,0,\"培训\"],[2,0,2,\"培训\"],\"ASK\",\"ASK\",[3,0,0,\"\"],[0,3,8,\"会议\"],[3,4,0,\"培训\"],[2,3,1,\"培训\"]]}",
+      "{\"rows\":[[5,3,0,\"培训\"],[2,0,3,\"培训\"],\"ASK\",\"ASK\",[4,0,0,\"\"],[0,4,7,\"会议\"],[4,5,0,\"培训\"],[2,4,1,\"培训\"],[6,3,0,\"培训\"],[2,0,4,\"培训\"]]}",
+      "{\"rows\":[[\"ASK\"],[\"ASK\"],[5,0,0,\"\"],[0,5,6,\"会议\"],[5,6,0,\"培训\"],[2,5,1,\"培训\"],[7,3,0,\"培训\"],[2,0,5,\"培训\"],[\"ASK\"],[\"ASK\"]]}",
+      "{\"rows\":[[6,0,0,\"\"],[0,6,5,\"会议\"],[6,7,0,\"培训\"],[2,6,1,\"培训\"],[8,3,0,\"培训\"],[2,0,6,\"培训\"],\"ASK\",\"ASK\",[7,0,0,\"\"],[0,7,4,\"会议\"]]}",
+      "{\"rows\":[[7,8,0,\"培训\"],[2,7,1,\"培训\"],[9,3,0,\"培训\"],[2,0,7,\"培训\"],\"ASK\",\"ASK\",[8,0,0,\"\"],[0,8,3,\"会议\"],[8,9,0,\"培训\"],[2,8,1,\"培训\"]]}",
+      "",
+      "{\"rows\":[\"ASK\",\"ASK\",[10,0,0,\"\"],[0,10,1,\"会议\"],[10,11,0,\"培训\"],[2,10,1,\"培训\"],[12,3,0,\"培训\"],[2,0,10,\"培训\"],\"ASK\",\"ASK\"]}",
+      "{\"rows\":[\"ASK\",\"ASK\",\"ASK\",\"ASK\",\"ASK\",\"ASK\",\"ASK\",\"ASK\",[5,0,0,\"\"],\"ASK\"]}",
+      "{\"rows\":[\"ASK\",\"ASK\",\"ASK\",\"ASK\",\"ASK\",\"ASK\",\"ASK\",\"ASK\",\"ASK\",\"ASK\"]}"
+    ],
+    "requestUsage": [
+      {
+        "status": 200,
+        "path": "/v1/chat/completions",
+        "temp": 0,
+        "limit": 1600,
+        "roles": [
+          "system",
+          "user"
+        ],
+        "usage": 609
+      },
+      {
+        "status": 200,
+        "path": "/v1/chat/completions",
+        "temp": 0,
+        "limit": 1600,
+        "roles": [
+          "system",
+          "user"
+        ],
+        "usage": 1725
+      },
+      {
+        "status": 200,
+        "path": "/v1/chat/completions",
+        "temp": 0,
+        "limit": 1600,
+        "roles": [
+          "system",
+          "user"
+        ],
+        "usage": 1566
+      },
+      {
+        "status": 200,
+        "path": "/v1/chat/completions",
+        "temp": 0,
+        "limit": 1600,
+        "roles": [
+          "system",
+          "user"
+        ],
+        "usage": 1789
+      },
+      {
+        "status": 200,
+        "path": "/v1/chat/completions",
+        "temp": 0,
+        "limit": 1600,
+        "roles": [
+          "system",
+          "user"
+        ],
+        "usage": 1821
+      },
+      {
+        "status": 200,
+        "path": "/v1/chat/completions",
+        "temp": 0,
+        "limit": 1600,
+        "roles": [
+          "system",
+          "user"
+        ],
+        "usage": 1739
+      },
+      {
+        "status": 200,
+        "path": "/v1/chat/completions",
+        "temp": 0,
+        "limit": 1600,
+        "roles": [
+          "system",
+          "user"
+        ],
+        "usage": 1886
+      },
+      {
+        "status": 200,
+        "path": "/v1/chat/completions",
+        "temp": 0,
+        "limit": 1600,
+        "roles": [
+          "system",
+          "user"
+        ],
+        "usage": 2051
+      },
+      {
+        "status": 200,
+        "path": "/v1/chat/completions",
+        "temp": 0,
+        "limit": 1600,
+        "roles": [
+          "system",
+          "user",
+          "assistant",
+          "user"
+        ],
+        "usage": 2101
+      },
+      {
+        "status": 200,
+        "path": "/v1/chat/completions",
+        "temp": 0,
+        "limit": 1600,
+        "roles": [
+          "system",
+          "user",
+          "assistant",
+          "user",
+          "assistant",
+          "user",
+          "user"
+        ],
+        "usage": 2175
+      },
+      {
+        "status": 200,
+        "path": "/v1/chat/completions",
+        "temp": 0,
+        "limit": 1600,
+        "roles": [
+          "system",
+          "user"
+        ],
+        "usage": 1991
+      },
+      {
+        "status": 200,
+        "path": "/v1/chat/completions",
+        "temp": 0,
+        "limit": 1600,
+        "roles": [
+          "system",
+          "user"
+        ],
+        "usage": 1112
+      },
+      {
+        "status": 200,
+        "path": "/v1/chat/completions",
+        "temp": 0,
+        "limit": 1600,
+        "roles": [
+          "system",
+          "user"
+        ],
+        "usage": 1082
+      }
+    ],
+    "replay": {
+      "n": 35,
+      "planned": 35,
+      "median": 3,
+      "p95": 4,
+      "correct": 35
+    },
+    "tools": {
+      "n": 3,
+      "planned": 3,
+      "median": 3690,
+      "p95": 5733,
+      "correct": 3,
+      "runs": [
+        {
+          "result": "{\"P001\": 2, \"P002\": 1}",
+          "toolCalls": 1,
+          "ms": 5733
+        },
+        {
+          "result": "{\"P002\":3,\"P003\":2}",
+          "toolCalls": 1,
+          "ms": 3555
+        },
+        {
+          "result": "{}",
+          "toolCalls": 1,
+          "ms": 3690
+        }
+      ],
+      "requests": [
+        {
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "temp": 0,
+          "limit": 1600,
+          "roles": [
+            "system",
+            "user"
+          ],
+          "usage": 340,
+          "finish": "tool_calls"
+        },
+        {
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "temp": 0,
+          "limit": 1600,
+          "roles": [
+            "system",
+            "user",
+            "assistant",
+            "tool"
+          ],
+          "usage": 629,
+          "finish": "stop"
+        },
+        {
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "temp": 0,
+          "limit": 1600,
+          "roles": [
+            "system",
+            "user"
+          ],
+          "usage": 307,
+          "finish": "tool_calls"
+        },
+        {
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "temp": 0,
+          "limit": 1600,
+          "roles": [
+            "system",
+            "user",
+            "assistant",
+            "tool"
+          ],
+          "usage": 389,
+          "finish": "stop"
+        },
+        {
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "temp": 0,
+          "limit": 1600,
+          "roles": [
+            "system",
+            "user"
+          ],
+          "usage": 291,
+          "finish": "tool_calls"
+        },
+        {
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "temp": 0,
+          "limit": 1600,
+          "roles": [
+            "system",
+            "user",
+            "assistant",
+            "tool"
+          ],
+          "usage": 413,
+          "finish": "stop"
+        }
+      ]
+    },
+    "budget": {
+      "n": 4,
+      "planned": 4,
+      "median": 8493.5,
+      "p95": 13176,
+      "correct": 3,
+      "correctRows": 30,
+      "runs": [
+        {
+          "toolCalls": 0,
+          "ms": 8662,
+          "result": "{\"rows\":[[2,3,0,\"培训\"],[2,2,1,\"培训\"],[4,3,0,\"培训\"],[2,0,2,\"培训\"],\"ASK\",\"ASK\",[3,0,0,\"\"],[0,3,8,\"会议\"],[3,4,0,\"培训\"],[2,3,1,\"培训\"]]}"
+        },
+        {
+          "toolCalls": 0,
+          "ms": 6237,
+          "result": "{\"rows\":[[5,3,0,\"培训\"],[2,0,3,\"培训\"],\"ASK\",\"ASK\",[4,0,0,\"\"],[0,4,7,\"会议\"],[4,5,0,\"培训\"],[2,4,1,\"培训\"],[6,3,0,\"培训\"],[2,0,4,\"培训\"]]}"
+        },
+        {
+          "toolCalls": 0,
+          "ms": 8325,
+          "result": "{\"rows\":[[\"ASK\"],[5,0,0,\"\"],[0,5,6,\"会议\"],[5,6,0,\"培训\"],[2,5,1,\"培训\"],[7,3,0,\"培训\"],[2,0,5,\"培训\"],[\"ASK\"],[\"ASK\"]]}"
+        },
+        {
+          "toolCalls": 0,
+          "ms": 13176,
+          "result": "{\"rows\":[[10,3,0,\"培训\"],[2,0,8,\"培训\"],\"ASK\",\"ASK\",[9,0,0,\"\"],[0,9,2,\"会议\"],[9,10,0,\"培训\"],[2,9,1,\"培训\"],[11,3,0,\"培训\"],[2,0,9,\"培训\"]]}"
+        }
+      ],
+      "requests": [
+        {
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "temp": 0,
+          "limit": 3200,
+          "roles": [
+            "system",
+            "user"
+          ],
+          "usage": 2005,
+          "finish": "stop"
+        },
+        {
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "temp": 0,
+          "limit": 3200,
+          "roles": [
+            "system",
+            "user"
+          ],
+          "usage": 1741,
+          "finish": "stop"
+        },
+        {
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "temp": 0,
+          "limit": 3200,
+          "roles": [
+            "system",
+            "user"
+          ],
+          "usage": 1887,
+          "finish": "stop"
+        },
+        {
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "temp": 0,
+          "limit": 3200,
+          "roles": [
+            "system",
+            "user"
+          ],
+          "usage": 2881,
+          "finish": "stop"
+        }
+      ]
+    }
+  },
+  "Alibaba": {
+    "beans": 95,
+    "startupMs": 1073,
+    "java": "21.0.1+12-29",
+    "single": {
+      "n": 10,
+      "planned": 10,
+      "median": 3013.5,
+      "p95": 3937,
+      "correct": 10,
+      "runs": [
+        {
+          "result": "{\"rows\":[[2,1,0,\"项目归档\"]]}",
+          "ms": 3937,
+          "toolCalls": 0
+        },
+        {
+          "result": "{\"rows\":[[0,1,10,\"会议\"]]}",
+          "ms": 3316,
+          "toolCalls": 0
+        },
+        {
+          "result": "{\"rows\":[[1,2,0,\"培训\"]]}",
+          "ms": 3642,
+          "toolCalls": 0
+        },
+        {
+          "result": "{\"rows\":[[2,1,1,\"培训\"]]}",
+          "ms": 3022,
+          "toolCalls": 0
+        },
+        {
+          "result": "{\"rows\":[[3,3,0,\"培训\"]]}",
+          "ms": 3005,
+          "toolCalls": 0
+        },
+        {
+          "result": "{\"rows\":[[2,0,1,\"培训\"]]}",
+          "ms": 3408,
+          "toolCalls": 0
+        },
+        {
+          "result": "{\"rows\":[\"ASK\"]}",
+          "ms": 2616,
+          "toolCalls": 0
+        },
+        {
+          "result": "{\"rows\":[\"ASK\"]}",
+          "ms": 3000,
+          "toolCalls": 0
+        },
+        {
+          "result": "{\"rows\":[\"ASK\"]}",
+          "ms": 2500,
+          "toolCalls": 0
+        },
+        {
+          "result": "{\"rows\":[\"ASK\"]}",
+          "ms": 2887,
+          "toolCalls": 0
+        }
+      ],
+      "requests": [
+        {
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "temp": 0,
+          "limit": 1600,
+          "roles": [
+            "system",
+            "user"
+          ],
+          "usage": 715,
+          "finish": "stop"
+        },
+        {
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "temp": 0,
+          "limit": 1600,
+          "roles": [
+            "system",
+            "user"
+          ],
+          "usage": 661,
+          "finish": "stop"
+        },
+        {
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "temp": 0,
+          "limit": 1600,
+          "roles": [
+            "system",
+            "user"
+          ],
+          "usage": 653,
+          "finish": "stop"
+        },
+        {
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "temp": 0,
+          "limit": 1600,
+          "roles": [
+            "system",
+            "user"
+          ],
+          "usage": 512,
+          "finish": "stop"
+        },
+        {
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "temp": 0,
+          "limit": 1600,
+          "roles": [
+            "system",
+            "user"
+          ],
+          "usage": 682,
+          "finish": "stop"
+        },
+        {
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "temp": 0,
+          "limit": 1600,
+          "roles": [
+            "system",
+            "user"
+          ],
+          "usage": 773,
+          "finish": "stop"
+        },
+        {
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "temp": 0,
+          "limit": 1600,
+          "roles": [
+            "system",
+            "user"
+          ],
+          "usage": 494,
+          "finish": "stop"
+        },
+        {
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "temp": 0,
+          "limit": 1600,
+          "roles": [
+            "system",
+            "user"
+          ],
+          "usage": 692,
+          "finish": "stop"
+        },
+        {
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "temp": 0,
+          "limit": 1600,
+          "roles": [
+            "system",
+            "user"
+          ],
+          "usage": 540,
+          "finish": "stop"
+        },
+        {
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "temp": 0,
+          "limit": 1600,
+          "roles": [
+            "system",
+            "user"
+          ],
+          "usage": 445,
+          "finish": "stop"
+        }
+      ]
+    },
+    "requests": 11,
+    "tokens": 17404,
+    "batchMedianMs": 7197.5,
+    "batchMaxMs": 8752,
+    "over10s": 0,
+    "correct": 85,
+    "valid": 52,
+    "ask": 33,
+    "formatErrors": 1,
+    "errors": [
+      {
+        "id": 11,
+        "group": "多物品",
+        "input": {
+          "text": "事由：培训，领两包打印纸和3支签字笔"
+        },
+        "expected": [
+          2,
+          3,
+          0,
+          "培训"
+        ],
+        "actual": null
+      },
+      {
+        "id": 12,
+        "group": "修改",
+        "input": {
+          "text": "笔改成两支",
+          "base": [
+            2,
+            3,
+            1,
+            "培训"
+          ]
+        },
+        "expected": [
+          2,
+          2,
+          1,
+          "培训"
+        ],
+        "actual": null
+      },
+      {
+        "id": 13,
+        "group": "修改",
+        "input": {
+          "text": "再加2包纸，删除文件夹",
+          "base": [
+            2,
+            3,
+            1,
+            "培训"
+          ]
+        },
+        "expected": [
+          4,
+          3,
+          0,
+          "培训"
+        ],
+        "actual": null
+      },
+      {
+        "id": 14,
+        "group": "修改",
+        "input": {
+          "text": "去掉笔，文件夹调整为2个",
+          "base": [
+            2,
+            3,
+            1,
+            "培训"
+          ]
+        },
+        "expected": [
+          2,
+          0,
+          2,
+          "培训"
+        ],
+        "actual": null
+      },
+      {
+        "id": 15,
+        "group": "单位",
+        "input": {
+          "text": "我要2箱打印纸"
+        },
+        "expected": "ASK",
+        "actual": null
+      },
+      {
+        "id": 16,
+        "group": "目录",
+        "input": {
+          "text": "领两支红色签字笔和一包纸"
+        },
+        "expected": "ASK",
+        "actual": null
+      },
+      {
+        "id": 17,
+        "group": "口语",
+        "input": {
+          "text": "我想买三包 A4 纸"
+        },
+        "expected": [
+          3,
+          0,
+          0,
+          ""
+        ],
+        "actual": null
+      },
+      {
+        "id": 18,
+        "group": "多物品",
+        "input": {
+          "text": "会议需要3支黑笔、8个蓝色文件夹，用于会议"
+        },
+        "expected": [
+          0,
+          3,
+          8,
+          "会议"
+        ],
+        "actual": null
+      },
+      {
+        "id": 19,
+        "group": "多物品",
+        "input": {
+          "text": "事由：培训，领三包打印纸和4支签字笔"
+        },
+        "expected": [
+          3,
+          4,
+          0,
+          "培训"
+        ],
+        "actual": null
+      },
+      {
+        "id": 20,
+        "group": "修改",
+        "input": {
+          "text": "笔改成三支",
+          "base": [
+            2,
+            3,
+            1,
+            "培训"
+          ]
+        },
+        "expected": [
+          2,
+          3,
+          1,
+          "培训"
+        ],
+        "actual": null
+      },
+      {
+        "id": 71,
+        "group": "单位",
+        "input": {
+          "text": "我要9箱打印纸"
+        },
+        "expected": "ASK",
+        "actual": [
+          "ASK"
+        ]
+      },
+      {
+        "id": 72,
+        "group": "目录",
+        "input": {
+          "text": "领九支红色签字笔和一包纸"
+        },
+        "expected": "ASK",
+        "actual": [
+          "ASK"
+        ]
+      },
+      {
+        "id": 79,
+        "group": "单位",
+        "input": {
+          "text": "我要10箱打印纸"
+        },
+        "expected": "ASK",
+        "actual": [
+          "ASK"
+        ]
+      },
+      {
+        "id": 80,
+        "group": "目录",
+        "input": {
+          "text": "领十支红色签字笔和一包纸"
+        },
+        "expected": "ASK",
+        "actual": [
+          "ASK"
+        ]
+      },
+      {
+        "id": 89,
+        "group": "歧义",
+        "input": {
+          "text": "两包纸再领三包纸"
+        },
+        "expected": "ASK",
+        "actual": [
+          5,
+          0,
+          0,
+          ""
+        ]
+      }
+    ],
+    "empty": 1,
+    "durationsMs": [
+      7552,
+      8752,
+      6425,
+      7642,
+      7862,
+      8646,
+      6641,
+      6843,
+      5507,
+      4959
+    ],
+    "logicalBatches": [
+      "{\"rows\":[[2,1,0,\"项目归档\"],[0,1,10,\"会议\"],[1,2,0,\"培训\"],[2,1,1,\"培训\"],[3,3,0,\"培训\"],[2,0,1,\"培训\"],\"ASK\",\"ASK\",[2,0,0,\"\"],[0,2,9,\"会议\"]]}",
+      "",
+      "{\"rows\":[[5,3,0,\"培训\"],[2,0,3,\"培训\"],\"ASK\",\"ASK\",[4,0,0,\"\"],[0,4,7,\"会议\"],[4,5,0,\"培训\"],[2,4,1,\"培训\"],[6,3,0,\"培训\"],[2,0,4,\"培训\"]]}",
+      "{\"rows\":[\"ASK\",\"ASK\",[5,0,0,\"\"],[0,5,6,\"会议\"],[5,6,0,\"培训\"],[2,5,1,\"培训\"],[7,3,0,\"培训\"],[2,0,5,\"培训\"],\"ASK\",\"ASK\"]}",
+      "{\"rows\":[[6,0,0,\"\"],[0,6,5,\"会议\"],[6,7,0,\"培训\"],[2,6,1,\"培训\"],[8,3,0,\"培训\"],[2,0,6,\"培训\"],\"ASK\",\"ASK\",[7,0,0,\"\"],[0,7,4,\"会议\"]]}",
+      "{\"rows\":[[7,8,0,\"培训\"],[2,7,1,\"培训\"],[9,3,0,\"培训\"],[2,0,7,\"培训\"],\"ASK\",\"ASK\",[8,0,0,\"\"],[0,8,3,\"会议\"],[8,9,0,\"培训\"],[2,8,1,\"培训\"]]}",
+      "{\"rows\":[[10,3,0,\"培训\"],[2,0,8,\"培训\"],\"ASK\",\"ASK\",[9,0,0,\"\"],[0,9,2,\"会议\"],[9,10,0,\"培训\"],[2,9,1,\"培训\"],[11,3,0,\"培训\"],[2,0,9,\"培训\"]]}",
+      "{\"rows\":[[\"ASK\"],[\"ASK\"],[10,0,0,\"\"],[0,10,1,\"会议\"],[10,11,0,\"培训\"],[2,10,1,\"培训\"],[12,3,0,\"培训\"],[2,0,10,\"培训\"],[\"ASK\"],[\"ASK\"]]}",
+      "{\"rows\":[\"ASK\",\"ASK\",\"ASK\",\"ASK\",\"ASK\",\"ASK\",\"ASK\",\"ASK\",[5,0,0,\"\"],\"ASK\"]}",
+      "{\"rows\":[\"ASK\",\"ASK\",\"ASK\",\"ASK\",\"ASK\",\"ASK\",\"ASK\",\"ASK\",\"ASK\",\"ASK\"]}"
+    ],
+    "requestUsage": [
+      {
+        "status": 200,
+        "path": "/v1/chat/completions",
+        "temp": 0,
+        "limit": 1600,
+        "roles": [
+          "system",
+          "user"
+        ],
+        "usage": 656
+      },
+      {
+        "status": 200,
+        "path": "/v1/chat/completions",
+        "temp": 0,
+        "limit": 1600,
+        "roles": [
+          "system",
+          "user"
+        ],
+        "usage": 1872
+      },
+      {
+        "status": 200,
+        "path": "/v1/chat/completions",
+        "temp": 0,
+        "limit": 1600,
+        "roles": [
+          "system",
+          "user"
+        ],
+        "usage": 2043
+      },
+      {
+        "status": 200,
+        "path": "/v1/chat/completions",
+        "temp": 0,
+        "limit": 1600,
+        "roles": [
+          "system",
+          "user"
+        ],
+        "usage": 1554
+      },
+      {
+        "status": 200,
+        "path": "/v1/chat/completions",
+        "temp": 0,
+        "limit": 1600,
+        "roles": [
+          "system",
+          "user"
+        ],
+        "usage": 1813
+      },
+      {
+        "status": 200,
+        "path": "/v1/chat/completions",
+        "temp": 0,
+        "limit": 1600,
+        "roles": [
+          "system",
+          "user"
+        ],
+        "usage": 1657
+      },
+      {
+        "status": 200,
+        "path": "/v1/chat/completions",
+        "temp": 0,
+        "limit": 1600,
+        "roles": [
+          "system",
+          "user"
+        ],
+        "usage": 1845
+      },
+      {
+        "status": 200,
+        "path": "/v1/chat/completions",
+        "temp": 0,
+        "limit": 1600,
+        "roles": [
+          "system",
+          "user"
+        ],
+        "usage": 1618
+      },
+      {
+        "status": 200,
+        "path": "/v1/chat/completions",
+        "temp": 0,
+        "limit": 1600,
+        "roles": [
+          "system",
+          "user"
+        ],
+        "usage": 1860
+      },
+      {
+        "status": 200,
+        "path": "/v1/chat/completions",
+        "temp": 0,
+        "limit": 1600,
+        "roles": [
+          "system",
+          "user"
+        ],
+        "usage": 1396
+      },
+      {
+        "status": 200,
+        "path": "/v1/chat/completions",
+        "temp": 0,
+        "limit": 1600,
+        "roles": [
+          "system",
+          "user"
+        ],
+        "usage": 1090
+      }
+    ],
+    "replay": {
+      "n": 35,
+      "planned": 35,
+      "median": 5.5,
+      "p95": 7,
+      "correct": 35
+    },
+    "tools": {
+      "n": 3,
+      "planned": 3,
+      "median": 4038,
+      "p95": 6243,
+      "correct": 3,
+      "runs": [
+        {
+          "result": "{\"P001\": 2, \"P002\": 1}",
+          "ms": 6243,
+          "toolCalls": 1
+        },
+        {
+          "result": "{\"P002\":3,\"P003\":2}",
+          "ms": 4038,
+          "toolCalls": 1
+        },
+        {
+          "result": "{}",
+          "ms": 3771,
+          "toolCalls": 1
+        }
+      ],
+      "requests": [
+        {
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "temp": 0,
+          "limit": 1600,
+          "roles": [
+            "system",
+            "user"
+          ],
+          "usage": 501,
+          "finish": "tool_calls"
+        },
+        {
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "temp": 0,
+          "limit": 1600,
+          "roles": [
+            "system",
+            "user",
+            "assistant",
+            "tool"
+          ],
+          "usage": 605,
+          "finish": "stop"
+        },
+        {
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "temp": 0,
+          "limit": 1600,
+          "roles": [
+            "system",
+            "user"
+          ],
+          "usage": 346,
+          "finish": "tool_calls"
+        },
+        {
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "temp": 0,
+          "limit": 1600,
+          "roles": [
+            "system",
+            "user",
+            "assistant",
+            "tool"
+          ],
+          "usage": 500,
+          "finish": "stop"
+        },
+        {
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "temp": 0,
+          "limit": 1600,
+          "roles": [
+            "system",
+            "user"
+          ],
+          "usage": 450,
+          "finish": "tool_calls"
+        },
+        {
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "temp": 0,
+          "limit": 1600,
+          "roles": [
+            "system",
+            "user",
+            "assistant",
+            "tool"
+          ],
+          "usage": 389,
+          "finish": "stop"
+        }
+      ]
+    },
+    "budget": {
+      "n": 4,
+      "planned": 4,
+      "median": 8349.5,
+      "p95": 9129,
+      "correct": 4,
+      "correctRows": 40,
+      "runs": [
+        {
+          "result": "{\"rows\":[[2,3,0,\"培训\"],[2,2,1,\"培训\"],[4,3,0,\"培训\"],[2,0,2,\"培训\"],\"ASK\",\"ASK\",[3,0,0,\"\"],[0,3,8,\"会议\"],[3,4,0,\"培训\"],[2,3,1,\"培训\"]]}",
+          "ms": 9129,
+          "toolCalls": 0
+        },
+        {
+          "result": "{\"rows\":[[5,3,0,\"培训\"],[2,0,3,\"培训\"],\"ASK\",\"ASK\",[4,0,0,\"\"],[0,4,7,\"会议\"],[4,5,0,\"培训\"],[2,4,1,\"培训\"],[6,3,0,\"培训\"],[2,0,4,\"培训\"]]}",
+          "ms": 8648,
+          "toolCalls": 0
+        },
+        {
+          "result": "{\"rows\":[\"ASK\",\"ASK\",[5,0,0,\"\"],[0,5,6,\"会议\"],[5,6,0,\"培训\"],[2,5,1,\"培训\"],[7,3,0,\"培训\"],[2,0,5,\"培训\"],\"ASK\",\"ASK\"]}",
+          "ms": 8051,
+          "toolCalls": 0
+        },
+        {
+          "result": "{\"rows\":[[10,3,0,\"培训\"],[2,0,8,\"培训\"],\"ASK\",\"ASK\",[9,0,0,\"\"],[0,9,2,\"会议\"],[9,10,0,\"培训\"],[2,9,1,\"培训\"],[11,3,0,\"培训\"],[2,0,9,\"培训\"]]}",
+          "ms": 6469,
+          "toolCalls": 0
+        }
+      ],
+      "requests": [
+        {
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "temp": 0,
+          "limit": 3200,
+          "roles": [
+            "system",
+            "user"
+          ],
+          "usage": 1832,
+          "finish": "stop"
+        },
+        {
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "temp": 0,
+          "limit": 3200,
+          "roles": [
+            "system",
+            "user"
+          ],
+          "usage": 2041,
+          "finish": "stop"
+        },
+        {
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "temp": 0,
+          "limit": 3200,
+          "roles": [
+            "system",
+            "user"
+          ],
+          "usage": 2033,
+          "finish": "stop"
+        },
+        {
+          "status": 200,
+          "path": "/v1/chat/completions",
+          "temp": 0,
+          "limit": 3200,
+          "roles": [
+            "system",
+            "user"
+          ],
+          "usage": 1882,
+          "finish": "stop"
+        }
+      ]
+    }
+  }
+}

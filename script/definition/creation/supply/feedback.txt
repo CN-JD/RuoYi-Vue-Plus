@@ -1,0 +1,1 @@
+将 summary 调整为版本 version、状态 status、申请人 applicantName。approveLabel 必须为“批准并签注”。opinion 保持 required。tests 必须包括有意见批准、空白意见拒绝且不新增历史、本人自审拒绝。

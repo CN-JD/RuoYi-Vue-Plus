@@ -1,0 +1,52 @@
+{
+  "domain": [
+    "",
+    "bo",
+    "vo"
+  ],
+  "actor": "Operator",
+  "session": [
+    "id",
+    "dept",
+    "name",
+    "admin",
+    "permissions"
+  ],
+  "detail": "RequisitionDetailVo",
+  "history": "RequisitionHistoryVo",
+  "catalogs": {
+    "supplies": "SupplyVo"
+  },
+  "inputs": {
+    "save": "RequisitionSaveBo",
+    "decision": "RequisitionActionBo"
+  },
+  "dispatch": {
+    "save": "save",
+    "decision": "transition"
+  },
+  "actionEnum": "RequisitionAction",
+  "flow": {
+    "title": "物品领用审批",
+    "reviewer": "部门审批",
+    "code": "managed_req",
+    "category": "1762300000000000100",
+    "versions": [
+      {
+        "version": 3,
+        "definitionId": 8301300,
+        "reviewNode": "review"
+      },
+      {
+        "version": 4,
+        "definitionId": 8301400,
+        "reviewNode": "departmentReview"
+      },
+      {
+        "version": 6,
+        "definitionId": 8301600,
+        "reviewNode": "reviewWithReason"
+      }
+    ]
+  }
+}

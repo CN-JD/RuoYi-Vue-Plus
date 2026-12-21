@@ -1,0 +1,35 @@
+{
+  "inputs": {
+    "decision": "Decision",
+    "release": "Cancellation"
+  },
+  "catalogs": {
+    "catalog": "RoomOption"
+  },
+  "lines": {
+    "rooms": "RoomInput"
+  },
+  "page": "standard",
+  "flow": {
+    "title": "会议室预约审批",
+    "reviewer": "会议室管理员",
+    "category": "1762300000000000100",
+    "versions": [
+      {
+        "version": 1,
+        "definitionId": 8321100,
+        "reviewNode": "review"
+      },
+      {
+        "version": 2,
+        "definitionId": 8321200,
+        "reviewNode": "officeReview"
+      },
+      {
+        "version": 4,
+        "definitionId": 8321400,
+        "reviewNode": "reviewWithReason"
+      }
+    ]
+  }
+}

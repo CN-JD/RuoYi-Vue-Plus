@@ -1,0 +1,140 @@
+[
+  {
+    "key": "add",
+    "label": "新增申请",
+    "from": [],
+    "to": "DRAFT",
+    "guard": null,
+    "input": {
+      "project": "aggregateInputs"
+    },
+    "required": []
+  },
+  {
+    "key": "edit",
+    "label": "编辑",
+    "from": [
+      "DRAFT",
+      "REJECTED"
+    ],
+    "to": "$same",
+    "guard": {
+      "role": "owner"
+    },
+    "input": {
+      "project": "aggregateInputs"
+    },
+    "required": []
+  },
+  {
+    "key": "submit",
+    "label": "提交",
+    "from": [
+      "DRAFT",
+      "REJECTED"
+    ],
+    "to": "PENDING",
+    "guard": {
+      "role": "owner"
+    },
+    "input": {
+      "fields": {
+        "opinion": {
+          "type": "string",
+          "label": "意见",
+          "maxLength": 200
+        }
+      }
+    },
+    "required": []
+  },
+  {
+    "key": "withdraw",
+    "label": "撤回",
+    "from": [
+      "PENDING"
+    ],
+    "to": "DRAFT",
+    "guard": {
+      "role": "owner"
+    },
+    "input": {
+      "fields": {
+        "opinion": {
+          "type": "string",
+          "label": "意见",
+          "maxLength": 200
+        }
+      }
+    },
+    "required": []
+  },
+  {
+    "key": "approve",
+    "label": "批准并签注",
+    "from": [
+      "PENDING"
+    ],
+    "to": "APPROVED",
+    "guard": {
+      "policy": "reviewOther"
+    },
+    "input": {
+      "fields": {
+        "opinion": {
+          "type": "string",
+          "label": "意见",
+          "maxLength": 200
+        }
+      }
+    },
+    "required": [
+      "opinion"
+    ]
+  },
+  {
+    "key": "reject",
+    "label": "驳回",
+    "from": [
+      "PENDING"
+    ],
+    "to": "REJECTED",
+    "guard": {
+      "policy": "reviewOther"
+    },
+    "input": {
+      "fields": {
+        "opinion": {
+          "type": "string",
+          "label": "意见",
+          "maxLength": 200
+        }
+      }
+    },
+    "required": [
+      "opinion"
+    ]
+  },
+  {
+    "key": "void",
+    "label": "作废",
+    "from": [
+      "DRAFT",
+      "REJECTED"
+    ],
+    "to": "VOIDED",
+    "guard": {
+      "role": "owner"
+    },
+    "input": {
+      "fields": {
+        "opinion": {
+          "type": "string",
+          "label": "意见",
+          "maxLength": 200
+        }
+      }
+    },
+    "required": []
+  }
+]

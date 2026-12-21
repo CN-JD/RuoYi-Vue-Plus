@@ -1,0 +1,10 @@
+{
+  "applicationId": "example.equipmentLoan",
+  "root": "loan",
+  "collections": { "devices": "loanLine" },
+  "sources": {
+    "loan": { "id": "generated", "borrowerId": "actor.id", "status": "transition", "version": "revision", "allowedActions": "authorization" },
+    "loanLine": { "id": "generated" }
+  },
+  "outcomes": { "receive": ["outstanding", "settled"] }
+}

@@ -1,0 +1,16 @@
+{
+  "profile": "document",
+  "applicationId": "erp.booking",
+  "root": "booking",
+  "collections": {
+    "rooms": "bookingLine"
+  },
+  "sources": {
+    "booking": {
+      "applicantId": "actor.id"
+    },
+    "bookingLine": {
+      "roomName": "snapshot"
+    }
+  }
+}

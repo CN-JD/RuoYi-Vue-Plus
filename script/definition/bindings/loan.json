@@ -1,0 +1,31 @@
+{
+  "inputs": {
+    "handover": "Handover",
+    "receipt": "ReceiptInput"
+  },
+  "flow": {
+    "title": "设备借用审批",
+    "reviewer": "借用审批",
+    "category": "1762300000000000100",
+    "versions": [
+      {
+        "version": 3,
+        "definitionId": 8311300,
+        "reviewNode": "review"
+      },
+      {
+        "version": 4,
+        "definitionId": 8311400,
+        "reviewNode": "departmentReview"
+      },
+      {
+        "version": 6,
+        "definitionId": 8311600,
+        "reviewNode": "reviewWithReason"
+      }
+    ]
+  },
+  "lines": {
+    "devices": "Device"
+  }
+}

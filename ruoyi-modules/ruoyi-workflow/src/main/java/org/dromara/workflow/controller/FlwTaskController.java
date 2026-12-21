@@ -36,6 +36,7 @@ import java.util.List;
 @RequestMapping("/workflow/task")
 public class FlwTaskController extends BaseController {
 
+    private final org.dromara.workflow.service.ManagedDocumentGuard guard;
     private final IFlwTaskService flwTaskService;
 
     /**
@@ -48,6 +49,8 @@ public class FlwTaskController extends BaseController {
     @RepeatSubmit()
     @PostMapping("/startWorkFlow")
     public R<StartProcessReturnDTO> startWorkFlow(@Validated(AddGroup.class) @RequestBody StartProcessBo startProcessBo) {
+        guard.business(startProcessBo.getBusinessId());
+        guard.code(startProcessBo.getFlowCode());
         StartProcessReturnDTO startProcessReturn = flwTaskService.startWorkFlow(startProcessBo);
         return R.ok("提交成功", startProcessReturn);
     }
@@ -62,6 +65,7 @@ public class FlwTaskController extends BaseController {
     @RepeatSubmit()
     @PostMapping("/completeTask")
     public R<Void> completeTask(@Validated(AddGroup.class) @RequestBody CompleteTaskBo completeTaskBo) {
+        guard.task(completeTaskBo.getTaskId());
         return toAjax(flwTaskService.completeTask(completeTaskBo));
     }
 
@@ -159,6 +163,7 @@ public class FlwTaskController extends BaseController {
     @RepeatSubmit()
     @PostMapping("/terminationTask")
     public R<Boolean> terminationTask(@RequestBody FlowTerminationBo bo) {
+        guard.task(bo.taskId());
         return R.ok(flwTaskService.terminationTask(bo));
     }
 
@@ -173,6 +178,7 @@ public class FlwTaskController extends BaseController {
     @RepeatSubmit
     @PostMapping("/taskOperation/{taskOperation}")
     public R<Void> taskOperation(@Validated @RequestBody TaskOperationBo bo, @PathVariable String taskOperation) {
+        guard.task(bo.getTaskId());
         return toAjax(flwTaskService.taskOperation(bo, taskOperation));
     }
 
@@ -188,6 +194,7 @@ public class FlwTaskController extends BaseController {
     @SaCheckPermission("workflow:task:edit")
     @PutMapping("/updateAssignee/{userId}")
     public R<Void> updateAssignee(@RequestBody List<Long> taskIdList, @PathVariable String userId) {
+        taskIdList.forEach(guard::task);
         return toAjax(flwTaskService.updateAssignee(taskIdList, userId));
     }
 
@@ -201,6 +208,7 @@ public class FlwTaskController extends BaseController {
     @RepeatSubmit()
     @PostMapping("/backProcess")
     public R<Void> backProcess(@Validated({AddGroup.class}) @RequestBody BackProcessBo bo) {
+        guard.task(bo.getTaskId());
         return toAjax(flwTaskService.backProcess(bo));
     }
 

@@ -1,0 +1,38 @@
+[
+  {
+    "type": "stocktake",
+    "version": 1,
+    "flowCode": "managed_stocktake_1",
+    "definitionId": 8331100,
+    "applicationNode": "apply",
+    "reviewNode": "review",
+    "path": "/erp/stocktake"
+  },
+  {
+    "type": "stocktake",
+    "version": 2,
+    "flowCode": "managed_stocktake_2",
+    "definitionId": 8331200,
+    "applicationNode": "apply",
+    "reviewNode": "officeReview",
+    "path": "/erp/stocktake"
+  },
+  {
+    "type": "stocktake",
+    "version": 3,
+    "flowCode": "managed_stocktake_2",
+    "definitionId": 8331200,
+    "applicationNode": "apply",
+    "reviewNode": "officeReview",
+    "path": "/erp/stocktake"
+  },
+  {
+    "type": "stocktake",
+    "version": 4,
+    "flowCode": "managed_stocktake_4",
+    "definitionId": 8331400,
+    "applicationNode": "apply",
+    "reviewNode": "reviewWithReason",
+    "path": "/erp/stocktake"
+  }
+]

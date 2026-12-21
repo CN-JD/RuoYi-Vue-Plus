@@ -1,3 +1,4 @@
+import {area} from '../baseline/registry.mjs';
 import {createHash} from 'node:crypto';
 import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
@@ -41,8 +42,8 @@ export function sync(action, source, ui, keys, root = '.') {
     if (!/^[a-z]\w*$/.test(key)) throw Error('Invalid module ' + key);
     const spec = contract(source, key);
     const files = {'openapi.json': json(spec), ...render(spec)};
-    const base = join(root, 'openapi/system', key);
-    const generated = join(ui, 'src/api/system', key, 'generated');
+    const base = join(root, 'openapi', area(key), key);
+    const generated = join(ui, 'src/api', area(key), key, 'generated');
     const manifest = join(base, 'sha256.json');
     const previous = read(manifest);
     const hashes = previous === undefined ? {} : JSON.parse(previous);

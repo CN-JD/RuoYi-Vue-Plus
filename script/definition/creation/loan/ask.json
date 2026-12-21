@@ -1,0 +1,24 @@
+{
+  "model": "Qwen3-1.7B-Q8_0",
+  "ms": 9028,
+  "usage": {
+    "completion_tokens": 67,
+    "prompt_tokens": 140,
+    "total_tokens": 207,
+    "prompt_tokens_details": {
+      "cached_tokens": 30
+    }
+  },
+  "output": {
+    "questions": [
+      "借出时点是否明确？",
+      "累计按行归还与结清条件是否清晰？",
+      "并发超还处理机制是否有效？"
+    ],
+    "risks": [
+      "事务处理是否幂等？",
+      "是否存在并发超还导致重复处理风险？",
+      "是否能准确判断同一行是否已归清？"
+    ]
+  }
+}

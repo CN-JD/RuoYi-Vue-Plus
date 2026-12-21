@@ -1,0 +1,38 @@
+[
+  {
+    "type": "booking",
+    "version": 1,
+    "flowCode": "managed_booking_1",
+    "definitionId": 8321100,
+    "applicationNode": "apply",
+    "reviewNode": "review",
+    "path": "/erp/booking"
+  },
+  {
+    "type": "booking",
+    "version": 2,
+    "flowCode": "managed_booking_2",
+    "definitionId": 8321200,
+    "applicationNode": "apply",
+    "reviewNode": "officeReview",
+    "path": "/erp/booking"
+  },
+  {
+    "type": "booking",
+    "version": 3,
+    "flowCode": "managed_booking_2",
+    "definitionId": 8321200,
+    "applicationNode": "apply",
+    "reviewNode": "officeReview",
+    "path": "/erp/booking"
+  },
+  {
+    "type": "booking",
+    "version": 4,
+    "flowCode": "managed_booking_4",
+    "definitionId": 8321400,
+    "applicationNode": "apply",
+    "reviewNode": "reviewWithReason",
+    "path": "/erp/booking"
+  }
+]

@@ -1,0 +1,18 @@
+{
+  "applicationId": "example.equipmentLoan",
+  "entities": {
+    "loan": {
+      "table": "loan",
+      "columns": { "id": "id", "borrowerId": "borrower_id", "purpose": "purpose", "version": "version", "status": "status" }
+    },
+    "loanLine": {
+      "table": "line",
+      "columns": { "id": "id", "deviceCode": "device_code", "quantity": "qty" }
+    }
+  },
+  "collections": { "devices": { "foreignKey": "loan_id" } },
+  "external": {
+    "movements": { "resource": "movement", "access": "appendOnly", "owner": "loan.movements" },
+    "balances": { "resource": "balances", "access": "derived", "owner": "loan.movements" }
+  }
+}

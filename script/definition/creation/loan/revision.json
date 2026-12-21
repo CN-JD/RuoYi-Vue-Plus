@@ -1,0 +1,135 @@
+{
+  "previous": {
+    "fields": [
+      "purpose",
+      "devices"
+    ],
+    "columns": [
+      "deviceCode",
+      "quantity"
+    ],
+    "summary": [
+      "status",
+      "version"
+    ],
+    "approveLabel": "批准",
+    "opinion": "optional",
+    "workflow": [
+      "add",
+      "edit",
+      "submit",
+      "approve",
+      "issue",
+      "receive"
+    ],
+    "tests": [
+      {
+        "action": "add",
+        "scenario": "创建新借用单",
+        "expected": "成功创建并标记为 DRAFT 状态"
+      },
+      {
+        "action": "submit",
+        "scenario": "提交借用单",
+        "expected": "状态更新为 PENDING，且未批准"
+      },
+      {
+        "action": "approve",
+        "scenario": "批准借用单",
+        "expected": "状态更新为 APPROVED，整单借出并标记为 ISSUED"
+      }
+    ]
+  },
+  "feedback": "批准后只能进入 APPROVED，不得直接借出。意见为 optional。测试必须包括批准后无借出流水，保管员整单借出，分别归还部分设备时不得结清，同一版本并发归还只能成功一次。",
+  "model": "Qwen3-1.7B-Q8_0",
+  "ms": 52881,
+  "usage": {
+    "completion_tokens": 488,
+    "prompt_tokens": 221,
+    "total_tokens": 709,
+    "prompt_tokens_details": {
+      "cached_tokens": 26
+    }
+  },
+  "output": {
+    "fields": [
+      "purpose",
+      "devices"
+    ],
+    "columns": [
+      "deviceCode",
+      "quantity"
+    ],
+    "summary": [
+      "status",
+      "version"
+    ],
+    "approveLabel": "批准",
+    "opinion": "optional",
+    "workflow": [
+      "add",
+      "edit",
+      "submit",
+      "approve",
+      "issue",
+      "receive"
+    ],
+    "tests": [
+      {
+        "action": "add",
+        "scenario": "创建新借用单",
+        "expected": "成功创建并标记为 DRAFT 状态"
+      },
+      {
+        "action": "submit",
+        "scenario": "提交借用单",
+        "expected": "状态更新为 PENDING，且未批准"
+      },
+      {
+        "action": "approve",
+        "scenario": "批准借用单",
+        "expected": "状态更新为 APPROVED，整单借出并标记为 ISSUED"
+      },
+      {
+        "action": "approve",
+        "scenario": "批准借用单",
+        "expected": "状态更新为 APPROVED，整单借出并标记为 ISSUED"
+      },
+      {
+        "action": "issue",
+        "scenario": "整单借出",
+        "expected": "状态更新为 ISSUED，整单借出"
+      },
+      {
+        "action": "issue",
+        "scenario": "整单借出",
+        "expected": "状态更新为 ISSUED，整单借出"
+      },
+      {
+        "action": "receive",
+        "scenario": "接收借用单",
+        "expected": "状态更新为 RECEIVED，整单归还"
+      },
+      {
+        "action": "receive",
+        "scenario": "接收借用单",
+        "expected": "状态更新为 RECEIVED，整单归还"
+      },
+      {
+        "action": "issue",
+        "scenario": "部分设备归还",
+        "expected": "状态更新为 ISSUED，部分设备归还"
+      },
+      {
+        "action": "issue",
+        "scenario": "部分设备归还",
+        "expected": "状态更新为 ISSUED，部分设备归还"
+      },
+      {
+        "action": "issue",
+        "scenario": "同一版本并发归还",
+        "expected": "仅成功一次，其他并发请求失败"
+      }
+    ]
+  }
+}

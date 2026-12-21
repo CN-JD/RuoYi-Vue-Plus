@@ -47,6 +47,31 @@ class FeatureTemplateTest {
                 String key = module.get("key").asString();
                 var fixture = table(db, module.get("table").asString(), key, module.get("model").asString(),
                     module.get("template").asString());
+                if ("document".equals(fixture.getTplCategory())) {
+                    var detail = table(db, module.get("detailTable").asString(), key, fixture.getClassName() + "Item", "crud");
+                    var actions = new ArrayList<String>();
+                    module.get("actions").forEach(action -> actions.add(action.asString()));
+                    String fk = module.get("foreignKey").asString();
+                    var archive = Path.of("../ruoyi-erp/src/main/resources/models/"+key+".releases.json");
+                    var definition = JsonMapper.builder().build().readTree(archive.toFile()).path("1");
+                    var files = DocumentTemplates.render(fixture, detail, fk, actions, definition);
+                    for (String invalid : List.of("missing_id","id","line_no")) {
+                        assertThrows(IllegalArgumentException.class, () -> DocumentTemplates.render(fixture, detail, invalid, actions, definition));
+                    }
+                    assertThrows(IllegalArgumentException.class, () -> DocumentTemplates.render(fixture, detail, fk, List.of("delete"), definition));
+                    String controller = files.entrySet().stream().filter(e -> e.getKey().endsWith("Controller.java"))
+                        .findFirst().orElseThrow().getValue();
+                    for (var action : actions) assertTrue(controller.contains("erp:" + key + ":" + action));
+                    assertEquals(actions.size() + 2, controller.split("Idempotency-Key", -1).length - 1);
+                    assertEquals(16, files.size());
+                    for (var file : files.entrySet()) {
+                        var path = OUTPUT.resolve("feature").resolve(file.getKey());
+                        Files.createDirectories(path.getParent());
+                        Files.writeString(path, file.getValue());
+                        if (file.getKey().endsWith(".java")) sources.add(path);
+                    }
+                    continue;
+                }
                 sources.addAll(render(fixture));
                 if (key.equals("serial")) legacy = fixture;
             }

@@ -1,0 +1,32 @@
+[
+  {
+    "path": "/application/definitionVersion",
+    "before": "0.1.0",
+    "after": "0.2.0"
+  },
+  {
+    "path": "/views/form/summary",
+    "before": [
+      "applicantName",
+      "status",
+      "version"
+    ],
+    "after": [
+      "version",
+      "status",
+      "applicantName"
+    ]
+  },
+  {
+    "path": "/lifecycle/actions/approve/label",
+    "before": "批准",
+    "after": "批准并签注"
+  },
+  {
+    "path": "/lifecycle/actions/approve/requireNonBlank",
+    "before": null,
+    "after": [
+      "opinion"
+    ]
+  }
+]

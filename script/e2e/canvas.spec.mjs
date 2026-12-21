@@ -1,0 +1,212 @@
+import {test,expect,login,button,dialog,row,request} from './browser.mjs';
+
+test('流程画布 · 拖动连线、组合条件、组织逐级、并行汇聚与回退',async ({page,browser},info)=>{
+  test.setTimeout(320000);
+  const [owner,first,second]=await Promise.all(Array.from({length:3},()=>browser.newPage({baseURL:info.project.use.baseURL})));
+  const title='组织审批'+info.project.name;
+  const hub='/erp/apps';
+  const tab=name=>page.getByRole('tab',{name,exact:true}).click();
+  const confirm=()=>button(page.locator('.el-message-box:visible'),'确定').click();
+  const studio=page.locator('.studio');
+  const block=i=>studio.locator('.block').nth(i);
+  const add=async (kind,name,user)=>{
+    await button(page,'＋ '+kind).click();
+    if(name) await studio.getByPlaceholder('节点名称').fill(name);
+    if(user) {
+      await studio.locator('aside .el-select').first().click();
+      await page.getByRole('option',{name:new RegExp(user)}).click();
+      await page.keyboard.press('Escape');
+    }
+  };
+  const publish=async v=>{
+    await button(page,'发布新版本').click();
+    const [response]=await Promise.all([page.waitForResponse(r=>r.request().method()==='PUT' && r.url().includes('/biz/apps/')),confirm()]);
+    const result=await response.json();
+    expect(result.code,result.msg).toBe(200);
+    await expect(dialog(page)).toContainText('当前发布 V'+v);
+  };
+  const send=async count=>{
+    await owner.goto(hub);
+    await button(owner.locator('.card').filter({hasText:title}),'发起申请').click();
+    await owner.getByPlaceholder('填写数量').fill(count);
+    const id=await request(owner,'POST','/biz/apps/requests',()=>button(owner,'提交申请').click());
+    await expect(dialog(owner)).toContainText('pilot_signer');
+    return id;
+  };
+  const open=async(p,id,name)=>{
+    await p.goto('/task/taskWaiting');
+    await button(row(p,id).first(),'办理').click();
+    await expect(dialog(p).locator('.status')).toContainText(name);
+  };
+  const approve=async(p,id,name)=>{
+    if(name) await open(p,id,name);
+    await p.getByPlaceholder('请填写审批意见').fill('已核对');
+    await request(p,'POST','/biz/apps/requests/'+id+'/decision',()=>button(p,'批准').click());
+    await expect(dialog(p)).toHaveCount(0);
+  };
+  const check=async (id,state)=>{
+    await owner.goto(hub);
+    await owner.getByRole('tab',{name:'常规应用办理记录'}).click();
+    await button(row(owner,id),'查看办理').click();
+    await expect(dialog(owner).locator('.status')).toContainText(state);
+  };
+  try {
+    await login(page,'pilot_designer',[]);
+    await page.goto(hub);
+    await button(page,'新建应用').click();
+    await page.getByPlaceholder('请输入应用名称').fill(title);
+    await button(page,'开始设计').click();
+    await tab('表单设计');
+    await button(page,'＋ 数字').click();
+    await page.getByPlaceholder('字段名称 1').fill('数量');
+    await page.locator('.field .el-checkbox').click();
+    await tab('审批流程');
+    await button(page,'新建空白画布').click();
+    await confirm();
+    await add('逐级审批','直属');
+    await add('并行分发');
+    await add('审批节点','甲审核','pilot_signer');
+    await add('审批节点','乙审核','pilot_cosigner');
+    await add('并行汇聚');
+    await add('审批节点','终审','pilot_signer');
+    for(const [i,j] of [[0,2],[2,3],[3,4],[3,5],[4,6],[5,6],[6,7],[7,1]]) {
+      await block(i).locator('.port').dragTo(block(j));
+    }
+    await expect(studio.locator('.wire')).toHaveCount(8);
+    await block(3).click();
+    await button(studio,'添加条件').click();
+    await button(studio,'＋ 且').click();
+    await button(studio,'＋ 或条件组').click();
+    const rules=studio.locator('.rule');
+    await rules.nth(1).locator('.el-select').nth(1).click();
+    await page.getByRole('option',{name:'<',exact:true}).click();
+    for(const [i,v] of ['3','6','9'].entries())await rules.nth(i).getByPlaceholder('比较值').fill(v);
+    await tab('发布前试跑');
+    const trial=page.locator('.trial');
+    await trial.locator('.sample > .el-select').click();
+    await page.getByRole('option',{name:/pilot_org/}).click();
+    await trial.getByPlaceholder('填写数量').fill('9');
+    await button(trial,'开始试跑').click();
+    await expect(trial.locator('.live')).toContainText('pilot_signer');
+    await button(trial,'模拟通过').click();
+    await expect(trial.locator('.live')).toContainText('pilot_cosigner');
+    await button(trial,'模拟通过').click();
+    await expect(trial.locator('.live')).toHaveCount(2);
+    await button(trial,'撤销上一步').click();
+    await expect(trial.locator('.live')).toHaveCount(1);
+    await trial.getByPlaceholder('填写数量').fill('6');
+    await expect(trial.locator('.stage')).toHaveCount(0);
+    await button(trial,'开始试跑').click();
+    await expect(trial.locator('.stage').filter({hasText:'跳过'})).toHaveCount(2);
+    await publish(1);
+    await tab('审批流程');
+    await expect(studio.locator('.wire')).toHaveCount(8);
+    await block(7).click();
+    await studio.getByPlaceholder('节点名称').fill('新版终审');
+    await publish(2);
+    await login(owner,'pilot_org',[]);
+    await login(first,'pilot_signer',[]);
+    await login(second,'pilot_cosigner',[]);
+    const skip=await send('6'), hit=await send('9');
+    for(const id of [skip,hit]){
+      await approve(first,id,'直属 · 1级');
+      await approve(second,id,'直属 · 2级');
+    }
+    await check(skip,'新版终审');
+    await expect(dialog(owner).locator('.status p')).toHaveCount(1);
+    await expect(dialog(owner).locator('.status p')).toContainText('新版终审');
+    await approve(first,skip,'新版终审');
+    await check(skip,'已批准');
+    const trace=owner.locator('.tracking');
+    const showGraph=async()=>{
+      await button(owner,'查看办理流程图').click();
+      await expect(trace).toBeVisible();
+    };
+    await showGraph();
+    await expect(trace.locator('.block.done').filter({hasText:'新版终审'})).toHaveCount(1);
+    await expect(trace.locator('.block.skip').filter({hasText:'甲审核'})).toHaveCount(1);
+    await trace.locator('.block.ladder').click();
+    await expect(trace.locator('.selected article')).toHaveCount(2);
+    await check(hit,'甲审核');
+    await showGraph();
+    await expect(trace.locator('.block.live')).toHaveCount(2);
+    await open(first,hit,'甲审核');
+    await open(second,hit,'乙审核');
+    const draft=first.getByPlaceholder('请填写审批意见');
+    await draft.fill('尚未提交的意见');
+    await approve(second,hit);
+    await expect(trace.locator('.block.waiting')).toContainText('1/2',{timeout:12000});
+    await expect(trace.locator('.block.live')).toContainText('甲审核');
+    await expect(dialog(first).locator('.status p')).toHaveCount(1);
+    await expect(draft).toHaveValue('尚未提交的意见');
+    await check(hit,'甲审核');
+    const current=dialog(owner).locator('.status p');
+    await expect(current).toHaveCount(1);
+    await expect(current).toContainText('甲审核');
+    await expect(current).not.toContainText('新版终审');
+    await expect(dialog(owner).locator('.status')).toContainText('后续审批　新版终审');
+    await showGraph();
+    await expect(trace.locator('.block.live')).toContainText('甲审核');
+    await expect(trace.locator('.handler')).toContainText('pilot_signer');
+    await expect(trace.locator('.block.waiting')).toContainText('1/2');
+    await trace.locator('.block.done').filter({hasText:'乙审核'}).click();
+    await expect(trace.locator('.selected')).toContainText('已核对');
+    await button(dialog(page),'切换版本').click();
+    await confirm();
+    await expect(dialog(page)).toContainText('当前发布 V1');
+    await approve(first,hit);
+    await expect(trace.locator('.block.live')).toContainText('新版终审',{timeout:12000});
+    await check(hit,'新版终审');
+    await expect(current).toHaveCount(1);
+    await expect(current).toContainText('新版终审');
+    await approve(first,hit,'新版终审');
+    await check(hit,'已批准');
+    await expect(dialog(owner).locator('.el-timeline-item')).toHaveCount(6);
+
+    // Replace the design, keeping earlier versions and completed requests available.
+    await tab('审批流程');
+    await button(page,'切回单级').click();
+    await confirm();
+    await button(page,'新建空白画布').click();
+    await confirm();
+    await add('条件分支');
+    await button(studio,'添加条件').click();
+    await studio.getByPlaceholder('比较值').fill('3');
+    await add('并行分发');
+    await add('并行分发');
+    await add('审批节点','内审甲','pilot_signer');
+    await add('审批节点','内审乙','pilot_cosigner');
+    await add('并行汇聚');
+    await studio.getByText('任一',{exact:true}).click();
+    await add('审批节点','内审复核','pilot_signer');
+    await add('审批节点','外审','pilot_cosigner');
+    await add('并行汇聚');
+    await add('条件合并');
+    await add('审批节点','归档','pilot_signer');
+    for(let i=0;i<6;i++)await button(page,'−').click();
+    const edges=[[0,2],[2,3],[2,11],[3,4],[3,9],[4,5],[4,6],[5,7],[6,7],[7,8],[8,10],[9,10],[10,11],[11,12],[12,1]];
+    for(const [i,j] of edges)await block(i).locator('.port').dragTo(block(j));
+    await expect(studio.locator('.wire')).toHaveCount(edges.length);
+    await button(page,'自动排版').click();
+    await publish(3);
+    const nested=await send('5');
+    await approve(first,nested,'内审甲');
+    await check(nested,'内审复核');
+    await expect(dialog(owner)).toContainText('内审乙');
+    await expect(current).toHaveCount(2);
+    await showGraph();
+    await expect(trace.locator('.block.closed')).toContainText('内审乙');
+    await expect(trace.locator('.block.live')).toHaveCount(2);
+    await approve(second,nested,'外审');
+    await check(nested,'内审复核');
+    await expect(current).toHaveCount(1);
+    await approve(first,nested,'内审复核');
+    await approve(first,nested,'归档');
+    await check(nested,'已批准');
+    const direct=await send('1');
+    await approve(first,direct,'归档');
+    await check(direct,'已批准');
+  } finally {
+    await Promise.all([owner,first,second].map(p=>p.close()));
+  }
+});

@@ -1,0 +1,121 @@
+[
+  {
+    "key": "add",
+    "label": "申请",
+    "from": [],
+    "to": "DRAFT",
+    "guard": null,
+    "input": {
+      "project": "aggregateInputs"
+    },
+    "required": []
+  },
+  {
+    "key": "edit",
+    "label": "编辑",
+    "from": [
+      "DRAFT"
+    ],
+    "to": "$same",
+    "guard": {
+      "role": "owner"
+    },
+    "input": {
+      "project": "aggregateInputs"
+    },
+    "required": []
+  },
+  {
+    "key": "submit",
+    "label": "提交",
+    "from": [
+      "DRAFT"
+    ],
+    "to": "PENDING",
+    "guard": {
+      "role": "owner"
+    },
+    "input": {
+      "fields": {
+        "note": {
+          "type": "string",
+          "maxLength": 200
+        }
+      }
+    },
+    "required": []
+  },
+  {
+    "key": "approve",
+    "label": "批准",
+    "from": [
+      "PENDING"
+    ],
+    "to": "APPROVED",
+    "guard": {
+      "policy": "reviewOther"
+    },
+    "input": {
+      "fields": {
+        "note": {
+          "type": "string",
+          "maxLength": 200
+        }
+      }
+    },
+    "required": []
+  },
+  {
+    "key": "issue",
+    "label": "整单借出",
+    "from": [
+      "APPROVED"
+    ],
+    "to": "ISSUED",
+    "guard": {
+      "role": "custodian"
+    },
+    "input": {
+      "fields": {
+        "reference": {
+          "type": "string",
+          "required": true,
+          "nonBlank": true
+        }
+      }
+    },
+    "required": []
+  },
+  {
+    "key": "receive",
+    "label": "登记归还",
+    "from": [
+      "ISSUED",
+      "PARTIAL"
+    ],
+    "to": {
+      "byOutcome": {
+        "outstanding": "PARTIAL",
+        "settled": "CLOSED"
+      }
+    },
+    "guard": {
+      "role": "custodian"
+    },
+    "input": {
+      "fields": {
+        "lineId": {
+          "type": "id",
+          "required": true
+        },
+        "amount": {
+          "type": "integer",
+          "required": true,
+          "min": 1,
+          "max": 1000
+        }
+      }
+    },
+    "required": []
+  }
+]

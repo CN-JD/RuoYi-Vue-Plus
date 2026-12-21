@@ -23,6 +23,7 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.PropertySource;
 import org.springframework.context.annotation.Role;
+import org.springframework.core.env.Environment;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 
 /**
@@ -104,13 +105,17 @@ public class MybatisPlusConfig {
         return new InjectionMetaObjectHandler();
     }
 
-    /**
-     * 使用网卡信息绑定雪花生成器
-     * 防止集群雪花ID重复
-     */
+    /** 共享数据库的进程应各配置唯一节点号，避免同机多实例自动推导到同一编号。 */
     @Bean
-    public IdentifierGenerator idGenerator() {
-        return new DefaultIdentifierGenerator(NetUtil.getLocalhost());
+    public IdentifierGenerator idGenerator(Environment environment) {
+        Integer node = environment.getProperty("ruoyi.snowflake.node-id", Integer.class);
+        if (node == null) {
+            return new DefaultIdentifierGenerator(NetUtil.getLocalhost());
+        }
+        if (node < 0 || node > 1023) {
+            throw new IllegalArgumentException("ruoyi.snowflake.node-id 必须在 0 到 1023 之间");
+        }
+        return new DefaultIdentifierGenerator(node % 32, node / 32);
     }
 
     /**

@@ -1,0 +1,86 @@
+# 用于宿主机上已存在其他 MySQL/Redis 的场景：
+# 采用 bridge 网络 + 独立容器名 + 独立宿主机端口，避免覆盖既有服务。
+# 宿主机：HOST（本次 82.156.11.84）
+# 端口：MySQL 13306、Redis 16379、MinIO 9000/9001、Nginx 80/443
+name: ruoyi-isolated
+
+services:
+  ruoyi-mysql:
+    image: mysql:8.4.9
+    container_name: ruoyi-mysql
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Shanghai
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: ry-vue
+    ports:
+      - "13306:3306"
+    volumes:
+      - /docker/ruoyi/mysql/data:/var/lib/mysql/
+      - /docker/ruoyi/mysql/conf:/etc/mysql/conf.d/
+    command: >-
+      --character-set-server=utf8mb4
+      --collation-server=utf8mb4_general_ci
+      --explicit_defaults_for_timestamp=true
+      --lower_case_table_names=1
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h127.0.0.1 -uroot -proot | grep -q 'is alive'"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 40s
+
+  ruoyi-redis:
+    image: redis:8.6.3
+    container_name: ruoyi-redis
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Shanghai
+    ports:
+      - "16379:6379"
+    volumes:
+      - /docker/ruoyi/redis/data:/data
+    command: redis-server --requirepass ruoyi123 --appendonly yes
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a ruoyi123 ping 2>/dev/null | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  ruoyi-minio:
+    image: pgsty/minio:RELEASE.2026-04-17T00-00-00Z
+    container_name: ruoyi-minio
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Shanghai
+      MINIO_ROOT_USER: ruoyi
+      MINIO_ROOT_PASSWORD: ruoyi123
+      MINIO_COMPRESS: "off"
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - /docker/ruoyi/minio/data:/data
+      - /docker/ruoyi/minio/config:/root/.minio/
+    command: server --address ':9000' --console-address ':9001' /data
+
+  ruoyi-nginx:
+    image: nginx:1.31.1
+    container_name: ruoyi-nginx
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Shanghai
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - /docker/ruoyi/nginx/cert:/etc/nginx/cert
+      - /docker/ruoyi/nginx/conf/nginx.conf:/etc/nginx/nginx.conf:ro
+      - /docker/ruoyi/nginx/html:/usr/share/nginx/html
+      - /docker/ruoyi/nginx/log:/var/log/nginx
+    healthcheck:
+      test: ["CMD-SHELL", "nginx -t"]
+      interval: 10s
+      timeout: 5s
+      retries: 10

@@ -335,7 +335,7 @@ public class TemplateEngineUtils {
      * @param templatePath 模板路径
      * @return 带路径名的模板
      */
-    private static PathNamedTemplate getTemplate(String templatePath) {
+    static PathNamedTemplate getTemplate(String templatePath) {
         PathNamedTemplate template = TEMPLATE_MAPPER.get(templatePath);
         if (ObjectUtil.isNotNull(template)) {
             return template;

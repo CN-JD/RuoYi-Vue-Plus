@@ -1,0 +1,149 @@
+{
+  "application": "erp.booking",
+  "records": [
+    {
+      "id": 1,
+      "version": "1.0.0",
+      "definition": "da0dbe40cf25decbafad3640072d72e44011b44fc6131fe312edf307890fb9e2",
+      "view": "e83315e2fc6e9d39fab005989c557759ff0b94cb7e53d99733b28faf3f2f1363"
+    },
+    {
+      "id": 2,
+      "version": "2.0.0",
+      "definition": "33b748e39a17876c08fde284e05aa3731ad90ae6da35c013b3e9f5905f34ae3f",
+      "view": "c3d5d12e771707cd04201716f337011470c09c2537851eeb850e87677140c39a"
+    },
+    {
+      "id": 3,
+      "version": "3.0.0",
+      "definition": "0ccdeb114c5a313e07be8f4553952d3a4f791271d1381e37ce9fc07755f8d60c",
+      "view": "7026a31d949fcbee14ead67354ce37f63638c0667f053ee52f96e090d4e808c2"
+    },
+    {
+      "id": 4,
+      "version": "4.0.0",
+      "definition": "d31ad53c9e5461124c56de97b19e0a05e4213335cd185f6e31f74bf9af1ebbea",
+      "view": "fe1183569553d1966833f3b5502c0ae73c2619e22dc8567624278e9020b2422c"
+    }
+  ],
+  "changes": [
+    [
+      {
+        "path": "/application/definitionVersion",
+        "before": "1.0.0",
+        "after": "2.0.0"
+      },
+      {
+        "path": "/lifecycle/actions/approve/label",
+        "before": "批准并预约",
+        "after": "核准并预约"
+      }
+    ],
+    [
+      {
+        "path": "/application/definitionVersion",
+        "before": "2.0.0",
+        "after": "3.0.0"
+      },
+      {
+        "path": "/views/form/summary",
+        "before": [
+          "status",
+          "version",
+          "applicantId"
+        ],
+        "after": [
+          "applicantId",
+          "status",
+          "version"
+        ]
+      },
+      {
+        "path": "/lifecycle/actions/approve/label",
+        "before": "核准并预约",
+        "after": "确认预约"
+      }
+    ],
+    [
+      {
+        "path": "/application/definitionVersion",
+        "before": "3.0.0",
+        "after": "4.0.0"
+      },
+      {
+        "path": "/lifecycle/actions/submit/label",
+        "before": "提交",
+        "after": "填写说明并提交"
+      },
+      {
+        "path": "/lifecycle/actions/submit/requireNonBlank",
+        "before": null,
+        "after": [
+          "note"
+        ]
+      }
+    ]
+  ],
+  "service": "9f0f5dadae29ed5115ba5d0e3fbf18af9ea49dd657a205b7045a76cb261c7270",
+  "renderer": "24c4bca6e1c285aaf7ebe5555930ecfecf22def6065695ae509810dbff70f135",
+  "dependencies": {
+    "ruoyi-modules/ruoyi-erp/src/main/resources/models/booking.contract.json": "43e376c30bd37e2780c70b9a16045ee0779917e933b28e3bccfef6a18bc806d8",
+    "ruoyi-modules/ruoyi-erp/src/main/resources/models/booking.storage.json": "4a8bc36dc33c2dc1677cb1273a206e840b0269c8da69cecf5a9b9502e8ffadce",
+    "openapi/erp/booking/openapi.json": "c69f36d2cdf73196a563b705de6d1b8527e58029d260ce863aa71c2e0a9e89be",
+    "script/definition/document-release.mjs": "25d8b4eb9ea1040d03e27d59a14400461a4641e16c53c1514eb90c611164d32b",
+    "script/definition/standard.vue.tpl": "2cae19a1775a465e957326024067caeb77dd19072eebc365267851384df4bdea",
+    "ruoyi-modules/ruoyi-erp/src/main/resources/models/booking.approval.json": "3741145e0159a979916101174222a2ae98f8d5b3b3c9293b4083c04194c777ae",
+    "script/sql/workflow/booking.sql": "71d632a8692e43e6482847d3207b37df81ab41b3200ff323837fd5f8a3eb11d9",
+    "script/sql/workflow/approval.sql": "455eb711e8aca66ff644df4cd0d436e76f221cd7d5c7ec756f6ce2b56cfbcfd1",
+    "ruoyi-modules/ruoyi-erp/src/main/resources/models/booking.definition.json": "a024698df19203de82a8c5941d124ff63eef4f247f02cda0963e38e893ae97c3",
+    "script/definition/registration.mjs": "23407def40a29e0b2dd734b972fd5a97efd886e3681671646a9b10beeda17924",
+    "script/definition/codegen.mjs": "f1bb847a2c7aa67f8b8a69c7e04e2ff4fad696a9383f95a5c2f86df1af4ec1bc",
+    "script/definition/document-target.mjs": "cfe9053a432b230d980438c646830d0ba4c4d4d9c8dfff4aebc019e0ab9f32ca",
+    "script/definition/bindings/booking.json": "c7216973147dd2fde345c1ec1e90f52982abb8465adcf27953d300cbd2f67bc8",
+    "ruoyi-api/src/main/java/org/dromara/workflow/api/DocumentApproval.java": "f3dc5ce23a4d6aa1f6995c035d9238a8fcfbc7dd6a2a72748a0382ac3893a4a4",
+    "ruoyi-modules/ruoyi-workflow/src/main/java/org/dromara/workflow/service/impl/FlwDefinitionServiceImpl.java": "7669eab3d048bc590d3bba014b138a9673b105f380ce01fab8032a77bbec5c68",
+    "ruoyi-modules/ruoyi-workflow/src/main/java/org/dromara/workflow/mapper/FlwTaskMapper.java": "de0076b72edcbde6f439305ae2b5ac322026255fca0661f2c6fdc29619e9e1b9",
+    "ruoyi-modules/ruoyi-workflow/src/main/java/org/dromara/workflow/service/impl/DocumentApprovalAdapter.java": "c8ada6303ee6e343fc255708057811af8b65e63f6a3bcf585228c6d938cd26d9",
+    "ruoyi-modules/ruoyi-workflow/src/main/java/org/dromara/workflow/service/ManagedDocumentGuard.java": "a396837cd41afd62bf78ec9df9ef7b6a66de1c591a4ae467545863e453d245e2",
+    "ruoyi-modules/ruoyi-workflow/src/main/java/org/dromara/workflow/listener/WorkflowSideEffectListener.java": "66a518df3788191f6715ef09c4d266f9d6a1e4c4354578ab39abe88003245711",
+    "ruoyi-modules/ruoyi-workflow/src/main/java/org/dromara/workflow/controller/FlwTaskController.java": "1d2dd2b12322eb55abd32b25ab1fee26361e624b9f00b2ebb7be0f9366f7a6f8",
+    "ruoyi-modules/ruoyi-workflow/src/main/java/org/dromara/workflow/controller/FlwInstanceController.java": "c834afad43f028c953e49a0cfbdf3ac99c0477d7644d569229c83e7548b3c143",
+    "ruoyi-modules/ruoyi-workflow/src/main/java/org/dromara/workflow/controller/FlwDefinitionController.java": "da1ec7a0e31033b198c2e23984fa32b10f221dbac47a473a98b520352aa1b7ae",
+    "script/definition/release.mjs": "2f29b1e1ed149a1cd6b85fd2c327ac46dfe87b5bc3d7fe95b3c3f8f08e24b5d4",
+    "script/definition/release-switch.mjs": "3a794f1fba150df6776b3f3bc98f932794f0d9a653cbc52f82f897f80808e4a8",
+    "script/definition/check.mjs": "e33ecf5695601d6053c6b6dc689bae2d749e28c1492377dcd224a189ab39b391",
+    "script/definition/schema.mjs": "efe338a87d2f5f118ce22a1e32518e9559b317acfa0d81351694f80a477c347c",
+    "script/definition/semantics.mjs": "50208d7b03cbfd0bfa847a46aef233557a31a97cafc078ff4c46933a68a9508a",
+    "script/definition/storage.mjs": "00b07c1cf85ef5c06c17d8b680c2dac81ac9c74b5378c47b9f0033c9a9de1c08",
+    "script/definition/view.mjs": "beb571bdee606d4247d278b5b519add29749d5f3d064884ba5af0d970a70f3da",
+    "script/definition/package-lock.json": "9505f378a322f20d602cb77d95cb359fdf5cc38521c4a9da0c14da9fb918b68a",
+    "script/sql/update/V20261218_001__serial_rule.sql": "fd07ba003892e42ad0891b2921092be97dbc66177b351e06eca20c805abc0c3e",
+    "script/sql/update/V20261218_002__groups_categories_changes.sql": "1ef6b915bd18894c4a389b047e055e5dfac5dc199693a87897e7b1e3fc37b4bc",
+    "script/sql/update/V20261218_003__foundation_audit.sql": "4bec0664cc76dad08e54b5479a1062b42f26a8adf9fb556d2665b385ac757865",
+    "script/sql/install/document.sql": "2a6f3d511d75399ceb608f4faf21c61f57b59c2e9b3bdadbd2ab92c657c934cd",
+    "script/sql/update/V20261220_007__erp_booking.sql": "e39cb588cbc5d5db33b8989c537e69ad6e64c123d4312457d630452506e3fa27",
+    "script/sql/update/V20261220_009__application_center.sql": "b12e0afdf7a034ce001144b10efd16b534da1fa2260bf041920b1fac87b82ea9",
+    "script/sql/update/V20261220_010__request_route.sql": "8a67aa7dd7c0cfdbd2ab3c3346c0135ef02959f832d33918f7afc35208c87732",
+    "script/sql/update/V20261221_011__purchase_budget.sql": "79f4bec12d26add162fa464541a603c70877fdc0fcf9b8f7d01137eed846aa38",
+    "script/sql/update/V20261221_012__equipment_repair.sql": "77c67be83e2ebdebdc3be8983d24c92b60336727231aa5a7886d6dd675e25882",
+    "script/sql/update/V20261221_013__repair_policy.sql": "2a2e675ece4b13b18618e5287470962938a64bf9a0af4d4bba17f3174f5b68a9"
+  },
+  "approvals": [
+    {
+      "version": 1,
+      "digest": "4780b2f7382b3371f906b1aeec777be064786cb8e9cbed5e0ac40ee6e192dbc6"
+    },
+    {
+      "version": 2,
+      "digest": "ad5bee20e6742e85de7b51b33c25a3cf6ccc783d9d76f3e0781bd4285912683e"
+    },
+    {
+      "version": 3,
+      "digest": "ad5bee20e6742e85de7b51b33c25a3cf6ccc783d9d76f3e0781bd4285912683e"
+    },
+    {
+      "version": 4,
+      "digest": "6d61240156fe9853683ab684437418c8dab61534553d313dbd780248d62f432b"
+    }
+  ]
+}

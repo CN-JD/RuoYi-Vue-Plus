@@ -1,0 +1,19 @@
+{
+  "profile": "document",
+  "applicationId": "erp.loan",
+  "root": "loan",
+  "collections": {
+    "devices": "loanLine"
+  },
+  "sources": {
+    "loan": {
+      "borrowerId": "actor.id"
+    }
+  },
+  "outcomes": {
+    "receive": [
+      "outstanding",
+      "settled"
+    ]
+  }
+}

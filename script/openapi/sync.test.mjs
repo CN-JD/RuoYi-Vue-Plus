@@ -77,7 +77,7 @@ test('wire types retain nullability, enums and long precision', () => {
   assert.match(types('userGroup'), /userIds: \(number \| string\)\[\];/);
 });
 
-for (const {key, model: name, paged, readOnly, removable} of modules) {
+for (const {key, model: name, paged, readOnly, removable, module = "system", template, actions} of modules) {
   test(key + ' request mapping', () => {
     const api = {};
     const code = render(contract(source, key))['api.ts'];
@@ -87,10 +87,24 @@ for (const {key, model: name, paged, readOnly, removable} of modules) {
       return {__esModule: true, default: options => options};
     };
     new Function('exports', 'require', js)(api, mock);
-    const url = '/system/' + key;
+    const url = '/' + module + '/' + key;
     const params = {pageNum: 2};
     const data = {code: 'DEMO'};
-    assert.deepEqual(api['list' + name](params), {url: url + '/list', method: 'get', ...(paged ? {params} : {})});
+    const list = contract(source,key).paths[url+'/list'].get.operationId;
+    assert.deepEqual(api[list](params), {url: url + '/list', method: 'get', ...(paged ? {params} : {})});
+    if (template === 'document') {
+      if (key === 'requisition') {
+        const signal = new AbortController().signal;
+        assert.deepEqual(api.previewRequisition(data,signal),{url:url+'/assistant/preview',method:'post',headers:{repeatSubmit:false},data,signal});
+      }
+      const headers = {'Idempotency-Key':'key',repeatSubmit:false};
+      assert.deepEqual(api['add'+name]('key',data),{url,method:'post',headers,data});
+      assert.deepEqual(api['edit'+name]('42','key',data),{url:url+'/42',method:'put',headers,data});
+      for (const action of actions) {
+        assert.deepEqual(api[action+name]('42','key',data),{url:url+'/42/'+action,method:'post',headers,data});
+      }
+      return;
+    }
     if (readOnly) return assert.deepEqual(Object.keys(api), ['list' + name]);
     assert.deepEqual(api['add' + name](data), {url, method: 'post', data});
     assert.deepEqual(api['edit' + name](data), {url, method: 'put', data});

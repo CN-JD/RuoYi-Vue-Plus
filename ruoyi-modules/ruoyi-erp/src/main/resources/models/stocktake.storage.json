@@ -1,0 +1,44 @@
+{
+  "applicationId": "erp.stocktake",
+  "entities": {
+    "stocktake": {
+      "table": "erp_stocktake",
+      "columns": {
+        "id": "id",
+        "applicantId": "applicant_id",
+        "purpose": "purpose",
+        "status": "status",
+        "version": "version",
+        "countDate": "count_date"
+      },
+      "managed": [
+        "definition_version"
+      ]
+    },
+    "stocktakeLine": {
+      "table": "erp_stocktake_line",
+      "columns": {
+        "id": "id",
+        "skuCode": "sku_code",
+        "skuName": "sku_name",
+        "counted": "counted",
+        "bookQty": "book_qty"
+      },
+      "managed": [
+        "stock_version"
+      ]
+    }
+  },
+  "collections": {
+    "items": {
+      "foreignKey": "stocktake_id"
+    }
+  },
+  "external": {
+    "stock": {
+      "resource": "erp_stock",
+      "access": "native",
+      "owner": "warehouse.stock"
+    }
+  }
+}

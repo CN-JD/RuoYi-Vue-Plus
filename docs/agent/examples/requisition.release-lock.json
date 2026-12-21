@@ -1,0 +1,190 @@
+{
+  "application": "erp.requisition",
+  "records": [
+    {
+      "id": 1,
+      "version": "0.1.0",
+      "definition": "183d5fca8c64efc0d55f1f2163be42e16fcd27a899fca61fd06737b1eb473389",
+      "view": "e5a7735506eee5877feda88b37b0302bfdbdd06af51d3d27fc52cddc9bda382d"
+    },
+    {
+      "id": 2,
+      "version": "0.2.0",
+      "definition": "6d63093290d0fec65c88dbd07f2ba0ec8ebdba1b4dccc01d051c31e577faac4b",
+      "view": "e200e4e2d1edfe1c8bffc6bacfbefa2f541bb72c4ec154b143e8b2d1f1f9e370"
+    },
+    {
+      "id": 3,
+      "version": "0.3.0",
+      "definition": "f946f6003b7479f47eaf0dd80002191ad344770d7f9f3e14ea8ca53bf847ff07",
+      "view": "a672848e6744c6e3f7a5110a570c616c6d2e49e5832907fbabe4dcc91e4727c2"
+    },
+    {
+      "id": 4,
+      "version": "0.4.0",
+      "definition": "1dd18a0bf4b6ccbb9ee7c1eccb995f42d3637f0328da695652bd3ed94590bbea",
+      "view": "6b0d710ef0fb41987231f3a859af42a1d319dc02a55ca94e12f5e4b9261e7a0d"
+    },
+    {
+      "id": 5,
+      "version": "0.5.0",
+      "definition": "a335e3bdf6c2e3e94fa269a45db0ab7de90b8ae1b633ad711a8e94fdcaffe658",
+      "view": "1c881d5cde4c876552650b156712a66dd0e1eead0cf20146a85a475f71aa35ad"
+    },
+    {
+      "id": 6,
+      "version": "0.6.0",
+      "definition": "02df57f17677a6cc8adac41daf73899425bbb0c10ed8755567d45ff49e97bb2a",
+      "view": "0bbf37cd4ca7bc02e3ba4e8b77cf38805d3d254ba6995d69c4bf4eda2d9c0d60"
+    }
+  ],
+  "changes": [
+    [
+      {
+        "path": "/application/definitionVersion",
+        "before": "0.1.0",
+        "after": "0.2.0"
+      },
+      {
+        "path": "/views/form/summary",
+        "before": [
+          "applicantName",
+          "status",
+          "version"
+        ],
+        "after": [
+          "version",
+          "status",
+          "applicantName"
+        ]
+      },
+      {
+        "path": "/lifecycle/actions/approve/label",
+        "before": "批准",
+        "after": "批准并签注"
+      },
+      {
+        "path": "/lifecycle/actions/approve/requireNonBlank",
+        "before": null,
+        "after": [
+          "opinion"
+        ]
+      }
+    ],
+    [
+      {
+        "path": "/application/definitionVersion",
+        "before": "0.2.0",
+        "after": "0.3.0"
+      },
+      {
+        "path": "/lifecycle/actions/approve/label",
+        "before": "批准并签注",
+        "after": "批准领用"
+      }
+    ],
+    [
+      {
+        "path": "/application/definitionVersion",
+        "before": "0.3.0",
+        "after": "0.4.0"
+      },
+      {
+        "path": "/lifecycle/actions/approve/label",
+        "before": "批准领用",
+        "after": "核准领用"
+      }
+    ],
+    [
+      {
+        "path": "/application/definitionVersion",
+        "before": "0.4.0",
+        "after": "0.5.0"
+      },
+      {
+        "path": "/lifecycle/actions/approve/label",
+        "before": "核准领用",
+        "after": "确认领用"
+      }
+    ],
+    [
+      {
+        "path": "/application/definitionVersion",
+        "before": "0.5.0",
+        "after": "0.6.0"
+      },
+      {
+        "path": "/lifecycle/actions/submit/label",
+        "before": "提交",
+        "after": "填写说明并提交"
+      },
+      {
+        "path": "/lifecycle/actions/submit/requireNonBlank",
+        "before": null,
+        "after": [
+          "opinion"
+        ]
+      }
+    ]
+  ],
+  "service": "a16c38c03f6aebe068bab2188bc32d1638873fd0a5b284b588e9b379a527fc89",
+  "renderer": "c2bbb0a12f50485cf29f43db937cb4529d536a2dcc4f0af6dfafb8fc2b6d2647",
+  "dependencies": {
+    "docs/agent/examples/requisition.contract.json": "b053750ec89530b2a1fceaedd05fdb1fbdc265d00dc3945a23afd15200af527c",
+    "docs/agent/examples/requisition.storage.json": "98e32af2432427997df88e8805e63a4fd6dac45fbd83e310b4a69445113b8240",
+    "openapi/erp/requisition/openapi.json": "d31d2481e946ba90015a0f6e7a9bd71a99cc60e55ab1e77f1ba3421cb6a5ded2",
+    "ruoyi-modules/ruoyi-erp/src/main/resources/models/requisition.approval.json": "00038d64f5f9892e352ef5e9d9443dbee115053245a92e37175740fcbd85bc4b",
+    "script/sql/workflow/requisition.sql": "f050136ae8098177841f391244d537c88c75471905faff11cf3b622917686dd1",
+    "script/sql/workflow/approval.sql": "455eb711e8aca66ff644df4cd0d436e76f221cd7d5c7ec756f6ce2b56cfbcfd1",
+    "docs/agent/examples/requisition.definition.json": "e4f6bc9f4aeb541a295844d2479278aab907bb2f7545b71a040c4e1a4da8bc33",
+    "script/definition/registration.mjs": "23407def40a29e0b2dd734b972fd5a97efd886e3681671646a9b10beeda17924",
+    "script/definition/codegen.mjs": "f1bb847a2c7aa67f8b8a69c7e04e2ff4fad696a9383f95a5c2f86df1af4ec1bc",
+    "script/definition/document-target.mjs": "cfe9053a432b230d980438c646830d0ba4c4d4d9c8dfff4aebc019e0ab9f32ca",
+    "script/definition/bindings/requisition.json": "0dbccf1c09367415e7c5f8f620a40ee0a912b77d65ce2929191e5be0d7c3b291",
+    "ruoyi-api/src/main/java/org/dromara/workflow/api/DocumentApproval.java": "f3dc5ce23a4d6aa1f6995c035d9238a8fcfbc7dd6a2a72748a0382ac3893a4a4",
+    "ruoyi-modules/ruoyi-workflow/src/main/java/org/dromara/workflow/service/impl/FlwDefinitionServiceImpl.java": "7669eab3d048bc590d3bba014b138a9673b105f380ce01fab8032a77bbec5c68",
+    "ruoyi-modules/ruoyi-workflow/src/main/java/org/dromara/workflow/mapper/FlwTaskMapper.java": "de0076b72edcbde6f439305ae2b5ac322026255fca0661f2c6fdc29619e9e1b9",
+    "ruoyi-modules/ruoyi-workflow/src/main/java/org/dromara/workflow/service/impl/DocumentApprovalAdapter.java": "c8ada6303ee6e343fc255708057811af8b65e63f6a3bcf585228c6d938cd26d9",
+    "ruoyi-modules/ruoyi-workflow/src/main/java/org/dromara/workflow/service/ManagedDocumentGuard.java": "a396837cd41afd62bf78ec9df9ef7b6a66de1c591a4ae467545863e453d245e2",
+    "ruoyi-modules/ruoyi-workflow/src/main/java/org/dromara/workflow/listener/WorkflowSideEffectListener.java": "66a518df3788191f6715ef09c4d266f9d6a1e4c4354578ab39abe88003245711",
+    "ruoyi-modules/ruoyi-workflow/src/main/java/org/dromara/workflow/controller/FlwTaskController.java": "1d2dd2b12322eb55abd32b25ab1fee26361e624b9f00b2ebb7be0f9366f7a6f8",
+    "ruoyi-modules/ruoyi-workflow/src/main/java/org/dromara/workflow/controller/FlwInstanceController.java": "c834afad43f028c953e49a0cfbdf3ac99c0477d7644d569229c83e7548b3c143",
+    "ruoyi-modules/ruoyi-workflow/src/main/java/org/dromara/workflow/controller/FlwDefinitionController.java": "da1ec7a0e31033b198c2e23984fa32b10f221dbac47a473a98b520352aa1b7ae",
+    "script/definition/release.mjs": "2f29b1e1ed149a1cd6b85fd2c327ac46dfe87b5bc3d7fe95b3c3f8f08e24b5d4",
+    "script/definition/release-switch.mjs": "3a794f1fba150df6776b3f3bc98f932794f0d9a653cbc52f82f897f80808e4a8",
+    "script/definition/check.mjs": "e33ecf5695601d6053c6b6dc689bae2d749e28c1492377dcd224a189ab39b391",
+    "script/definition/schema.mjs": "efe338a87d2f5f118ce22a1e32518e9559b317acfa0d81351694f80a477c347c",
+    "script/definition/semantics.mjs": "50208d7b03cbfd0bfa847a46aef233557a31a97cafc078ff4c46933a68a9508a",
+    "script/definition/storage.mjs": "00b07c1cf85ef5c06c17d8b680c2dac81ac9c74b5378c47b9f0033c9a9de1c08",
+    "script/definition/view.mjs": "beb571bdee606d4247d278b5b519add29749d5f3d064884ba5af0d970a70f3da",
+    "script/definition/package-lock.json": "9505f378a322f20d602cb77d95cb359fdf5cc38521c4a9da0c14da9fb918b68a",
+    "script/sql/update/V20261218_001__serial_rule.sql": "fd07ba003892e42ad0891b2921092be97dbc66177b351e06eca20c805abc0c3e",
+    "script/sql/update/V20261218_002__groups_categories_changes.sql": "1ef6b915bd18894c4a389b047e055e5dfac5dc199693a87897e7b1e3fc37b4bc",
+    "script/sql/update/V20261218_003__foundation_audit.sql": "4bec0664cc76dad08e54b5479a1062b42f26a8adf9fb556d2665b385ac757865",
+    "script/sql/install/document.sql": "2a6f3d511d75399ceb608f4faf21c61f57b59c2e9b3bdadbd2ab92c657c934cd",
+    "script/sql/install/requisition.sql": "8f740b23d2824bbcd17420ec279d513b6b8379b652843ff5c396d943686c5f73",
+    "script/sql/update/V20261220_009__application_center.sql": "b12e0afdf7a034ce001144b10efd16b534da1fa2260bf041920b1fac87b82ea9",
+    "script/sql/update/V20261220_010__request_route.sql": "8a67aa7dd7c0cfdbd2ab3c3346c0135ef02959f832d33918f7afc35208c87732",
+    "script/sql/update/V20261221_011__purchase_budget.sql": "79f4bec12d26add162fa464541a603c70877fdc0fcf9b8f7d01137eed846aa38",
+    "script/sql/update/V20261221_012__equipment_repair.sql": "77c67be83e2ebdebdc3be8983d24c92b60336727231aa5a7886d6dd675e25882",
+    "script/sql/update/V20261221_013__repair_policy.sql": "2a2e675ece4b13b18618e5287470962938a64bf9a0af4d4bba17f3174f5b68a9"
+  },
+  "approvals": [
+    {
+      "version": 3,
+      "digest": "6b48feb29a91314561687f2eb89667eabb338d892e83753e03f3e010d19b8445"
+    },
+    {
+      "version": 4,
+      "digest": "290f338e26efe9939e2a2bd04ed86ed7883634f194fafbf536dbdf30c1a44085"
+    },
+    {
+      "version": 5,
+      "digest": "290f338e26efe9939e2a2bd04ed86ed7883634f194fafbf536dbdf30c1a44085"
+    },
+    {
+      "version": 6,
+      "digest": "a5639387527ea7de84a9c74382581aff0824b95e92f25c320cd2fd346534b502"
+    }
+  ]
+}

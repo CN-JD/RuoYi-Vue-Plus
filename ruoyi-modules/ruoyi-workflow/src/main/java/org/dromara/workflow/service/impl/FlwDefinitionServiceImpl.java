@@ -55,6 +55,7 @@ import java.util.List;
 public class FlwDefinitionServiceImpl implements IFlwDefinitionService {
 
     private final DefService defService;
+    private final org.dromara.workflow.service.ManagedDocumentGuard guard;
     private final FlowDefinitionMapper flowDefinitionMapper;
     private final FlowHisTaskMapper flowHisTaskMapper;
     private final FlowNodeMapper flowNodeMapper;
@@ -155,6 +156,8 @@ public class FlwDefinitionServiceImpl implements IFlwDefinitionService {
     public boolean importJson(MultipartFile file, String category) {
         try {
             DefJson defJson = JsonUtils.parseObject(file.getBytes(), DefJson.class);
+            guard.code(defJson.getFlowCode());
+            if (defJson.getId() != null) guard.definition(defJson.getId());
             defJson.setCategory(category);
             defService.importDef(defJson);
         } catch (IOException e) {

@@ -1,6 +1,6 @@
-# 四个试点的浏览器回归
+# 六个试点的浏览器回归
 
-入口为后端根目录的 dev.ps1。每个用例在全新的浏览器上下文中通过登录表单认证，校验当前用户以及四个动态菜单组件各自的可见性，再访问前端路由。Playwright 观察浏览器发出的真实 HTTP 请求，检查 HTTP 状态、业务状态、列表回读和页面展示。测试不注入登录令牌，也不拦截或模拟业务接口。
+入口为后端根目录的 dev.ps1。每个用例在全新的浏览器上下文中通过登录表单认证，校验当前用户以及六个动态菜单组件各自的可见性，再访问前端路由。Playwright 观察浏览器发出的真实 HTTP 请求，检查 HTTP 状态、业务状态、列表回读和页面展示。测试不注入登录令牌，业务结果均来自真实后端。领用重试场景使用 Playwright 转发同一请求 20 次并中断首次响应，验证原请求号重试。
 
 ## 准备环境
 
@@ -15,6 +15,8 @@ $env:PILOT_REDIS_HOME = 'D:\tools\redis'
 ./dev.ps1 verify permissions
 ./dev.ps1 verify e2e
 ./dev.ps1 verify all -WithE2E
+./dev.ps1 verify all -WithCluster
+./dev.ps1 verify all -WithCluster -BrowserWorkers 2
 node script/e2e/node_modules/@playwright/test/cli.js install firefox webkit
 ./dev.ps1 verify browsers
 ./dev.ps1 verify cluster
@@ -32,19 +34,30 @@ node script/e2e/node_modules/@playwright/test/cli.js install chromium
 | 命令 | 浏览器 | 后端进程数 | 浏览器用例数 |
 | --- | --- | --- | --- |
 | verify permissions | Edge 或 Chromium | 1 | 12 |
-| verify e2e | Edge 或 Chromium | 1 | 16 |
-| verify browsers | Chromium 系、Firefox、WebKit | 1 | 48 |
-| verify cluster | Edge 或 Chromium | 2 | 17 |
-| verify e2e -WithMatrix | Chromium 系、Firefox、WebKit | 2 | 51 |
-| verify all -WithMatrix | 三引擎并包含前置工程验证 | 2 | 51 |
+| verify e2e | Edge 或 Chromium | 1 | 29 |
+| verify browsers | Chromium 系、Firefox、WebKit | 1 | 87 |
+| verify cluster | Edge 或 Chromium | 2 | 30 |
+| verify all -WithCluster | Edge 或 Chromium，包含前置工程验证 | 2 | 30 |
+| verify changed -WithCluster | Edge 或 Chromium，前置工程验证按变更选择 | 2 | 30 |
+| verify e2e -WithMatrix | Chromium 系、Firefox、WebKit | 2 | 90 |
+| verify all -WithMatrix | 三引擎并包含前置工程验证 | 2 | 90 |
+
+以上用例数按 M6.10 时的测试集统计。-WithCluster 与 -WithMatrix 互斥。单浏览器双节点保留全部跨节点测试及数据库终态检查，不能据此判断其他引擎的兼容性。Playwright 禁止 test.only，避免意外只跑部分用例。
 
 三引擎按项目依次执行，Chromium 项目优先使用本机 Edge。Firefox 与 WebKit 使用 Playwright 配套版本。每个项目有独立的流水号、分类、用户组及成员维护编码，结束时按引擎分别回查 MySQL。运行 -WithMatrix 前请安装所有所需浏览器，缺少引擎时必须报错。
 
+## 单浏览器并行
+
+- 在 verify cluster、verify changed -WithCluster 或 verify all -WithCluster 后加 -BrowserWorkers 2。默认 1，可在资源有限或排查先后顺序时使用。-WithMatrix 保持原有三浏览器串行方式。
+- 两组各有一台临时 MySQL、一台 Redis、两个后端节点和各自的预览端口与断流开关。四个后端 JVM 各有 1 GiB 堆上限，另需给数据库、前端构建和浏览器留出内存。复用本轮应用包和一次开发模式静态构建。端口和临时目录随测试释放。
+- Playwright 自动分配整个测试文件，同一文件内仍顺序执行。新测试需自行准备数据，不能依赖另一文件先执行。操作全局发布或触发器的测试仍需在 finally 中恢复状态。并发前先用 --list 读取串行用例标识，结束后核对逐项一致，零跳过、零重试。数据库终态断言按实际分组查库。
+- 并行日志在 ruoyi-admin/target/e2e/worker-0 和 worker-1，共用的 Vite 预览日志在 worker-1/preview.log。单份 playwright.json 记录每个结果的 parallelIndex。详见 [M6.10](../../docs/agent/m610.md)。
+
 ## 执行与隔离
 
-- verify e2e 生成带 e2e 分类器的应用 JAR，启动临时 MySQL，依次导入 ry_vue、ry_workflow、ry_job、ry_ai 与试点 001 至 003 增量 SQL。每次运行重新生成临时登录口令和 BCrypt 哈希。最后载入 roles.sql，该文件只供测试脚本使用，禁止在日常库或生产库执行。
+- verify e2e 生成带 e2e 分类器的应用 JAR，启动临时 MySQL，依次导入 ry_vue、ry_workflow、ry_job、ry_ai、模块登记表的安装脚本与流程 SQL。每次运行重新生成临时登录口令和 BCrypt 哈希。最后载入 roles.sql，该文件只供测试脚本使用，禁止在日常库或生产库执行。
 - Redis、后端和 Vite 使用本地回环地址、临时端口。Vite 使用 plus-ui 的 development 环境变量将静态资源构建到本次临时目录，并在回环地址提供预览。/dev-api 只转发到本次后端。测试后端关闭图形验证码和外部任务等服务，沿用实际账号密码认证、加密、权限和会话逻辑。
-- 每次执行结束后清理测试进程与临时数据目录。单次执行内各用例共享临时库，并使用独立业务编码。不要并发使用同一工作区的构建与报告目录。
+- 每次执行结束后清理测试进程与临时数据目录。同一执行组的用例共享临时库，并使用独立业务编码。不要并发使用同一工作区的构建与报告目录。
 - verify all -WithE2E 先完成 Java、OpenAPI、生成模板、Vue 类型及生产构建验证，再另起隔离环境运行浏览器测试。默认 verify all 继续支持没有 Redis 和浏览器依赖的开发环境。
 
 | 页面 | 关键断言 |
@@ -52,6 +65,8 @@ node script/e2e/node_modules/@playwright/test/cli.js install chromium
 | 流水号管理 | 首号格式、预览后无已发序值、新增、编辑、刷新和按编码查询 |
 | 统一分类 | 添加根节点和下级、父编码回读、编辑、刷新、按先子后父顺序删除 |
 | 用户组 | 通过真实选人组件添加成员、长整型 ID 精度、重载后选中状态、停用和删除 |
+| 办公设备借还 | 借用、审批、保管三账号，切版和回退、意见、借出、同版争用、重放与三次归还，核对余额、历史和 MySQL 流水。 |
+| 办公物品领用申请 | 申请、审批和全域审计三个账号，明细增删和改序、撤回、驳回重提、批准、作废、并发冲突与丢失响应重试。每个引擎单独核对 MySQL 终态、版本、数量、历史、幂等和审计记录。 |
 | 数据变更日志 | 通过流水号页面独立产生修改记录，按模块与编码筛选，核对旧值、新值、操作人和只读操作区 |
 
 ## 角色与成员范围
